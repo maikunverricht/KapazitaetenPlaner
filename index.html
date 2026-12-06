@@ -2557,7 +2557,8 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.35.0";
+var APP_VERSION="3.36.0";
+// v3.36.0: Gantt-Pruefung 06.12.2026 -- Balken in der Wochenansicht eine Woche zu lang (barW); Abhaengigkeitspfeile eingebunden; Vorgaenger-Auswahl mit Suche, WI-ID und Zyklus-Sperre; Ziehen vor den Vorgaenger meldet die Bindung statt eines falschen "verschoben"; Handy: Schublade schliesst nach Info-Ansicht und Import.
 // v3.35.0: Pruefung 06.12.2026 -- Flow-Excel stuerzte ab (Argumente vertauscht); JSON-Sicherung enthaelt jetzt V-Durchlauf, Sprints, geschlossene WIs und Planungsstaende; SWE-Phasen erkennen "SWE.5"; Matrix ohne doppelte Gantt-Zeitachse; Beispiel-Abwesenheiten fallen beim ersten Import weg.
 // v3.34.0: Sprint-Karten zeigen Fortschritt (erledigt = Aufwand minus Rest, 50 %-Regel fuer in Arbeit ohne Rem_Eff); Ringe im Sprint-Sync und Bericht rechnen mit demselben Rest.
 // v3.33.0: Sprints -- in Arbeit ohne Rem_Eff zaehlt 50 % des Aufwands als Rest; Rem_Eff="0" wird uebernommen (fiel vorher auf den Gesamtaufwand zurueck); Liste zeigt "Rest x h".
@@ -3440,8 +3441,11 @@ function barW(s,e,cw,mode){
     // Fallback: ca. 30 Tage pro Monat
     return Math.max(((new Date(e)-new Date(s))/864e5/30+1/30)*cw,4);
   }
-  var ms=mode==="day"?864e5:864e5*7;
-  return safeNum(Math.max(((new Date(e)-new Date(s))/ms+1)*cw,cw),cw);
+  // v3.36.0: in Kalendertagen (inklusive Endtag). Vorher +1 EINHEIT -- in der
+  // Wochenansicht war jeder Balken dadurch eine Woche zu lang.
+  var perDay=mode==="day"?cw:cw/7;
+  var tage=Math.round(dayNum(localDay(e))-dayNum(localDay(s)))+1;
+  return safeNum(Math.max(tage*perDay,perDay),cw);
 }
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
 
@@ -4370,6 +4374,19 @@ function EditPkgModal(p){
   var totalH=Math.max(pkg.hours||0,pkg.remainingHours||0);
   var saved=totalH>0?Math.max(0,Math.min(100,Math.round((1-remH2/totalH)*100))):0;
   var candidatePkgs=allPkgs.filter(function(p){return p.id!==pkg.id;});
+  // v3.36.0: Nachfolger (transitiv) duerfen nicht Vorgaenger werden -- sonst Zyklus
+  var nachfolger=(function(){var m={},st=[pkg.id];
+    while(st.length){var cur=st.pop();allPkgs.forEach(function(q){if(!m[q.id]&&(q.dependencies||[]).indexOf(cur)>=0){m[q.id]=true;st.push(q.id);}});}
+    return m;})();
+  var s_depQ=useState("");var depQ=s_depQ[0],setDepQ=s_depQ[1];
+  var depQl=depQ.trim().toLowerCase();
+  var depListe=candidatePkgs.filter(function(p){
+    if(!depQl)return true;
+    return (String(p.id)+" "+(p.title||"")+" "+(p.rn||"")+" "+(p.cn||"")).toLowerCase().indexOf(depQl)>=0;
+  }).sort(function(a,b){
+    var sa=(pkg.dependencies||[]).indexOf(a.id)>=0?0:1,sb=(pkg.dependencies||[]).indexOf(b.id)>=0?0:1;
+    return sa-sb;
+  });
   // Vorschau: Enddatum aus Start + Restaufwand berechnen
   var previewEnd=calcEndDate(editStart>dateStr(new Date())?editStart:dateStr(new Date()),remH2,empAbs,hoursPerDay);
   var planStart=pkg.start;
@@ -4436,17 +4453,22 @@ function EditPkgModal(p){
 
       React.createElement("div",{style:{marginBottom:14}},
         React.createElement("div",{style:{fontSize:"var(--fs-sm)",color:A.textMid,marginBottom:8,fontWeight:600}},"Vorgaenger (Finish-to-Start)"),
-        React.createElement("div",{style:{maxHeight:150,overflowY:"auto",border:"1.5px solid "+A.border,borderRadius:"var(--r-lg)",padding:8}},
-          candidatePkgs.map(function(p){
-            var isSel=selDeps.indexOf(p.id)>=0;
-            return React.createElement("div",{key:p.id,
-              onClick:function(){setSelDeps(function(prev){return isSel?prev.filter(function(d){return d!==p.id;}):[...prev,p.id];});},
-              style:{display:"flex",alignItems:"center",gap:8,padding:"6px 8px",borderRadius:"var(--r-md)",cursor:"pointer",background:isSel?A.violetLight:"transparent",marginBottom:2}},
+        React.createElement("input",{type:"search",value:depQ,"data-dep-suche":"1",placeholder:"WI-ID, Titel, BC oder FC suchen …",
+          onChange:function(e){setDepQ(e.target.value);},
+          style:{width:"100%",background:A.bg,border:"1.5px solid "+A.border,borderRadius:"var(--r-lg)",padding:"7px 12px",color:A.text,fontSize:"var(--fs-sm)",boxSizing:"border-box",marginBottom:6}}),
+        React.createElement("div",{style:{maxHeight:180,overflowY:"auto",border:"1.5px solid "+A.border,borderRadius:"var(--r-lg)",padding:8}},
+          depListe.map(function(p){
+            var isSel=selDeps.indexOf(p.id)>=0,zyklus=!!nachfolger[p.id];
+            return React.createElement("div",{key:p.id,"data-dep-kand":p.id,"aria-disabled":zyklus?"true":null,
+              title:zyklus?"Hängt (auch über andere) an diesem Workitem — als Vorgänger entstünde ein Kreis":String(p.id),
+              onClick:function(){if(zyklus)return;setSelDeps(function(prev){return isSel?prev.filter(function(d){return d!==p.id;}):[...prev,p.id];});},
+              style:{display:"flex",alignItems:"center",gap:8,padding:"6px 8px",borderRadius:"var(--r-md)",cursor:zyklus?"not-allowed":"pointer",opacity:zyklus?0.45:1,background:isSel?A.violetLight:"transparent",marginBottom:2}},
               React.createElement("div",{style:{width:14,height:14,borderRadius:"var(--r-sm)",border:"2px solid "+(isSel?A.violet:A.borderMid),background:isSel?A.violet:"transparent",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center"}},
                 isSel&&React.createElement("span",{style:{fontSize:"var(--fs-2xs)",color:"var(--c-on-accent)",fontWeight:900}},"✓")
               ),
+              React.createElement("code",{style:{fontSize:"var(--fs-2xs)",color:A.textLight,flexShrink:0}},p.id),
               React.createElement("span",{style:{fontSize:"var(--fs-sm)",color:A.text,fontWeight:isSel?700:400}},p.title),
-              React.createElement("span",{style:{fontSize:"var(--fs-2xs)",color:A.textLight,marginLeft:"auto"}},p.rn||"")
+              React.createElement("span",{style:{fontSize:"var(--fs-2xs)",color:A.textLight,marginLeft:"auto"}},zyklus?"Nachfolger":(p.rn||""))
             );
           })
         )
@@ -7166,7 +7188,7 @@ function Planungstool(){
   var s_dragOver=useState(false);            var dragOver=s_dragOver[0],setDragOver=s_dragOver[1];
   var s_uFilter=useState("all");             var uFilter=s_uFilter[0],setUFilter=s_uFilter[1];
   var s_editPkg=useState(null);              var editPkg=s_editPkg[0],setEditPkg=s_editPkg[1];
-  var s_showDeps=useState(true);             var showDeps=s_showDeps[0],setShowDeps=s_showDeps[1];
+  var s_showDeps=useState(function(){try{return localStorage.getItem("ptool_show_deps")!=="0";}catch(e){return true;}});             var showDeps=s_showDeps[0],setShowDeps=s_showDeps[1];
   var s_simMode=useState(false);             var simMode=s_simMode[0],setSimMode=s_simMode[1];
   var s_umbMode=useState({});  var umbMode=s_umbMode[0],setUmbMode=s_umbMode[1]; // {bcId: true/false}
   var s_hiddenRel=useState(function(){return safeMap("ptool_hidden_rel","Ausgeblendete BCs",lsLoad("ptool_hidden_rel",null),{});});
@@ -8467,6 +8489,7 @@ function Planungstool(){
       return propagateDependencies(updated,absenceMap,pkgId,employees);
     });
   }
+  // (v3.36.0: Zyklen verhindert die Auswahl im Bearbeiten-Fenster)
   // ── v2.62.0: Verschieben per Drag and Drop ────────────────────────
   // Gesetzt wird nur der Start. Das Ende laesst updatePkgDates aus den
   // Reststunden, der Tageskapazitaet und den Abwesenheiten neu rechnen --
@@ -8484,10 +8507,23 @@ function Planungstool(){
             remainingHours:(pk.remainingHours!=null?pk.remainingHours:null),
             hours:(pk.hours!=null?pk.hours:null)};
   }
+  // v3.36.0: Fruehester Start nach den Vorgaengern (Finish-to-Start)
+  function fruehesterStart(pk){
+    var ends={};(releases||[]).forEach(function(r){(r.directPackages||[]).forEach(function(p){ends[p.id]=p.end;});
+      (r.components||[]).forEach(function(c){(c.packages||[]).forEach(function(p){ends[p.id]=p.end;});});});
+    var mx="";(pk.dependencies||[]).forEach(function(d){if(ends[d]&&ends[d]>mx)mx=ends[d];});
+    return mx?nextWorkday(mx):"";
+  }
   function movePkgTo(pk,newStart){
     if(!pk||!newStart||newStart===pk.start)return;
-    setUndoMove(snapPkg(pk,"verschoben",newStart));
-    updatePkgDates(pk.id,newStart,null);
+    var fs=fruehesterStart(pk),ziel=newStart;
+    if(fs&&ziel<fs){
+      ziel=fs;
+      setToast("⛓ An Vorgänger gebunden — frühestens "+fs);setTimeout(function(){setToast(null);},4000);
+      if(ziel===pk.start)return;
+    }
+    setUndoMove(snapPkg(pk,"verschoben",ziel));
+    updatePkgDates(pk.id,ziel,null);
   }
   // Dauer geaendert: aus der aufgezogenen Spanne die Reststunden ableiten.
   // Uebersteigen sie den Gesamtaufwand, waechst dieser mit -- sonst zeigte der
@@ -8621,7 +8657,7 @@ function Planungstool(){
         var rawSheet=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""});
         rawSheet=remapClearQuestColumns(rawSheet);
         if(rawSheet.length)setRawData(normalizeToClearQuestTable(rawSheet));
-        lsSave("ptool_saved_at",new Date().toISOString());setImportState("success");setImportMsg(emps.length+" Mitarbeiter, "+rels.length+" Releases importiert");setModal(null);
+        lsSave("ptool_saved_at",new Date().toISOString());setImportState("success");setImportMsg(emps.length+" Mitarbeiter, "+rels.length+" Releases importiert");setModal(null);try{if(window.innerWidth<768)setSideOpen(false);}catch(e){} // v3.36.0
         if(impPend){setBriefOpen(false);setImpOpen(true);}
       }catch(err){setImportState("error");setImportMsg("Fehler: "+err.message);}
     };
@@ -12269,8 +12305,8 @@ function Planungstool(){
       var cRect=container.getBoundingClientRect();
       setDim({w:container.scrollWidth,h:container.scrollHeight});
       var arrowList=[];
-      var scrollPar=containerRef.current.parentElement;
-      var sL=scrollPar?scrollPar.scrollLeft:0,sT=scrollPar?scrollPar.scrollTop:0;
+      // v3.36.0: cRect wandert beim Rollen mit -- kein Scroll-Versatz addieren.
+      var sL=0,sT=0;
       allPkgs.forEach(function(pkg){
         if(!pkg.dependencies||!pkg.dependencies.length)return;
         var toEl=container.querySelector('[data-pkgid="'+pkg.id+'"]');
@@ -12317,7 +12353,7 @@ function Planungstool(){
       var ro=containerRef.current?new ResizeObserver(recalc):null;
       if(ro)ro.observe(containerRef.current);
       return function(){if(scrollEl)scrollEl.removeEventListener("scroll",recalc);if(ro)ro.disconnect();};
-    },[allPkgs,showDeps,units,zoom,LW]);
+    },[allPkgs,showDeps,units,zoom,LW,exEmp,exR,exC,showWiLevel,auslMode]);
 
     if(!showDeps||!paths.length)return null;
 
@@ -12329,7 +12365,7 @@ function Planungstool(){
     },
       React.createElement("defs",null,
         uniqueColors.map(function(col){
-          var markerId="arr-"+col.replace(/#/g,"");
+          var markerId="arr-"+String(col).replace(/[^a-z0-9]/gi,"");
           return React.createElement("marker",{key:markerId,id:markerId,
             markerWidth:8,markerHeight:8,refX:7,refY:4,orient:"auto",markerUnits:"strokeWidth"},
             React.createElement("path",{d:"M0,0.5 L0,7.5 L8,4 z",fill:col})
@@ -12337,7 +12373,7 @@ function Planungstool(){
         })
       ),
       paths.map(function(p){
-        var markerId="arr-"+p.col.replace(/#/g,"");
+        var markerId="arr-"+String(p.col).replace(/[^a-z0-9]/gi,"");
         var d="M"+p.fx+","+p.fy
            +" C"+p.c1x+","+p.c1y
            +" "+p.c2x+","+p.c2y
@@ -18052,7 +18088,7 @@ function Planungstool(){
                  {key:"anforderungen",label:"\uD83D\uDCD0 Anforderungen"},{key:"testfaelle",label:"\u2705 Testf\u00e4lle"}]
                 .map(function(it){
                   return React.createElement("button",{key:it.key,"data-more-view":it.key,
-                    onClick:function(){setView(it.key);setMoreOpen(false);},
+                    onClick:function(){setView(it.key);setMoreOpen(false);try{if(window.innerWidth<768)setSideOpen(false);}catch(e){}},
                     style:{width:"100%",padding:"7px 10px",borderRadius:"var(--r-md)",cursor:"pointer",fontSize:"var(--fs-sm)",
                       fontWeight:navAkt(it.key)?700:500,textAlign:"left",border:"none",
                       background:navAkt(it.key)?A.mintLight:"transparent",
@@ -18204,6 +18240,15 @@ function Planungstool(){
               background:showWiLevel?A.mintLight:"transparent",
               color:showWiLevel?A.mint:A.textMid,flexShrink:0,whiteSpace:"nowrap"}},
             (showWiLevel?"\u2611 ":"\u2610 ")+"Workitems"), // v2.93.0: Schalter statt Zustandstext
+          // v3.36.0: Abhaengigkeitspfeile ein-/ausblenden (Zustand bleibt gespeichert)
+          view==="auslastung"&&auslMode!=="matrix"&&React.createElement("button",{onClick:function(){setShowDeps(function(v){var n=!v;try{localStorage.setItem("ptool_show_deps",n?"1":"0");}catch(e){}return n;});},
+            "data-deps-toggle":showDeps?"on":"off",
+            title:showDeps?"Abh\u00e4ngigkeitspfeile ausblenden":"Abh\u00e4ngigkeitspfeile (Vorg\u00e4nger \u2192 Nachfolger) einblenden",
+            style:{padding:"5px 12px",borderRadius:"var(--r-pill)",cursor:"pointer",fontSize:"var(--fs-sm)",fontWeight:700,
+              border:"1.5px solid "+(showDeps?A.mint:A.border),
+              background:showDeps?A.mintLight:"transparent",
+              color:showDeps?A.mint:A.textMid,flexShrink:0,whiteSpace:"nowrap"}},
+            (showDeps?"\u2611 ":"\u2610 ")+"Pfeile"),
           // v2.93.0: Der Knopf \"Simulation AN/AUS\" ist entfallen. Allein geschaltet
           // aenderte er nichts -- neu berechnet werden nur BCs mit aktivem \u21c4.
           // ── v2.67.0: Filtermenue ───────────────────────────────────
@@ -18425,7 +18470,9 @@ function Planungstool(){
           React.createElement("div",{id:"main-scroll",style:{flex:1,overflowX:"auto",overflowY:"auto"}},
           view==="report"?React.createElement(ViewHost,{key:"vh-ReportView-"+(canSeeAll?1:0),render:ReportView}):view==="forecast"?React.createElement(ViewHost,{key:"vh-ForecastView-"+(canSeeAll?1:0),render:ForecastView}):view==="sprints"?React.createElement(ViewHost,{key:"vh-SprintsView",render:SprintsView}):view==="szenarien"?React.createElement(ViewHost,{key:"vh-SzenarienView",render:SzenarienView}):view==="planist"?React.createElement(ViewHost,{key:"vh-PlanIstView",render:PlanIstView}):
           view==="dashboard"?React.createElement(ViewHost,{key:"vh-DashboardView",render:DashboardView}):view==="zeit"?React.createElement(ViewHost,{key:"vh-ZeitView",render:ZeitView}):view==="mitarbeiter"?React.createElement(ViewHost,{key:"vh-MitarbeiterView",render:MitarbeiterView}):view==="flow"?React.createElement(ViewHost,{key:"vh-FlowView",render:FlowView}):view==="bcplanung"?React.createElement(ViewHost,{key:"vh-BCPlanungView",render:BCPlanungView}):view==="rohdaten"?React.createElement(RohdatenView,{data:rawData,A:A}):view==="anforderungen"?React.createElement(ViewHost,{key:"vh-AnforderungenView",render:AnforderungenView}):view==="testfaelle"?React.createElement(ViewHost,{key:"vh-TestfaelleView",render:TestfaelleView}):view==="architektur"?React.createElement(ViewHost,{key:"vh-ArchitekturView",render:ArchitekturView}):view==="umplanung"?React.createElement(ViewHost,{key:"vh-UmplanungView",render:UmplanungView}):view==="konflikte"?React.createElement(ViewHost,{key:"vh-KonfliktView",render:KonfliktView}):React.createElement("div",{ref:ganttRef,style:{width:LW+tw,minWidth:LW+tw,position:"relative"}},
-          auslMode!=="matrix"&&React.createElement(ViewHost,{key:"vh-GanttHeader",render:GanttHeader}),React.createElement(ViewHost,{key:"vh-ausl-"+auslMode,render:auslMode==="matrix"?KapazitaetView:auslMode==="bc"?ReleaseView:AuslastungView}))
+          auslMode!=="matrix"&&React.createElement(ViewHost,{key:"vh-GanttHeader",render:GanttHeader}),React.createElement(ViewHost,{key:"vh-ausl-"+auslMode,render:auslMode==="matrix"?KapazitaetView:auslMode==="bc"?ReleaseView:AuslastungView}),
+          // v3.36.0: Abhaengigkeitspfeile endlich eingebunden (V-07)
+          auslMode!=="matrix"&&React.createElement(ViewHost,{key:"vh-deps",render:function(){return DepArrows({containerRef:ganttRef});}}))
         )
         )
       )
