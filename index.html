@@ -2557,7 +2557,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.36.0";
+var APP_VERSION="3.37.0";
 // v3.35.0: Rollen am Mitarbeiter (Product Owner, Entwickler, Kodierer, Tester) -- steuern das Rollen-Dashboard im Kontor; Lesekopie mit Rollen, Teams und Workitems je Schritt.
 // v3.34.0: Sprint-Karten zeigen Fortschritt (erledigt = Aufwand minus Rest, 50 %-Regel fuer in Arbeit ohne Rem_Eff); Ringe im Sprint-Sync und Bericht rechnen mit demselben Rest.
 // v3.33.0: Sprints -- in Arbeit ohne Rem_Eff zaehlt 50 % des Aufwands als Rest; Rem_Eff="0" wird uebernommen (fiel vorher auf den Gesamtaufwand zurueck); Liste zeigt "Rest x h".
@@ -2603,6 +2603,9 @@ var APP_VERSION="3.36.0";
 // v3.7.0: Sprints je Team -- gemeinsamer Takt fuer alle Teams; Team = Abteilung, im Sprint-Reiter anpassbar (mitglied). Liste, Karten, Kapazitaet und Meldungen gelten fuer das gewaehlte Team; Lesekopie mit Team und teams[].
 // v3.6.0: Sprints -- Team-Sprints mit festen Zeiten, Workitems nach Dringlichkeit in Sprints einplanen (auch ueber mehrere Sprints); Workitems im Sprintzeitraum ausserhalb des Sprints melden sich in der Umplanung. Lesekopie wb-kapazitaetenplaner-sprint fuer das Kontor-Widget.
 // v3.5.1: Review-Anteil im Schritt einstellbar (vlauf.review, Standard 20 %).
+// v3.37.0: Schnellbuchung aus dem Kontor -- die Zeiterfassung uebernimmt den Eingang wb-zeit-eingang automatisch:
+//   {min} = Dauer ohne Uhrzeit (Buchung heute, ohne Von/Bis), {start} = Timer auf das Workitem (Auftragswechsel wie gewohnt).
+// v3.37.0: Lesekopie je Mitarbeiter mit Wochenstunden (wstd) und Stunden je Tag (std) -- Kontor rechnet die Zeit-Uhr damit.
 // v3.36.0: Stand je Auftrag -- bei welchem Schritt er gerade steht, Arbeit oder Review. Lesekopie je Schritt mit arbeit- und review-Status,
 //   am Auftrag stand {k,phase,status,ma,text}. Anzeige im Kopf des V-Durchlaufs; Kontor zeigt ihn im Ablauf und im Dashboard.
 // v3.5.0: Rolle Review je Prozessschritt (zweite Ablage im kleinen V, Review-Workitems aus ClearQuest am Titel erkannt); Lesekopie mit entwickler/reviewer je Schritt.
@@ -5059,7 +5062,7 @@ function vlLesekopie(vl,idx,rels,emps,angemeldet,rollen){
     angemeldet:angemeldet||"",heute:dateStr(new Date()),
     // v3.35.0: Rollen und Teams fuer das Rollen-Dashboard im Kontor
     rollen:(rollen&&angemeldet&&rollen[angemeldet])||[],
-    mitarbeiter:(emps||[]).filter(Boolean).map(function(e){return {name:e.name,team:e.department||"",rollen:(rollen&&rollen[e.name])||[]};}),
+    mitarbeiter:(emps||[]).filter(Boolean).map(function(e){return {name:e.name,team:e.department||"",rollen:(rollen&&rollen[e.name])||[],wstd:e.weeklyHours||35,std:dailyCapacity(e)};}),
     schritte:VL_SCHRITTE.map(function(s){return {k:s.k,name:s.n,werkzeug:s.w};}),
     auftraege:ids.map(function(iid){
       var a=au[iid]||{wis:{}},x=ix[iid]||{},wis=Object.keys(a.wis||{}).map(function(k){return a.wis[k];});
@@ -7604,6 +7607,57 @@ function Planungstool(){
     try{if(v==null)localStorage.removeItem(TIME_ACTIVE_KEY);else localStorage.setItem(TIME_ACTIVE_KEY,JSON.stringify(v));}catch(e){}
     s_timeActive[1](v);
   }
+  // v3.37.0: Schnellbuchung aus dem Kontor (Anruf, Teams, Mail ...). Der Kontor legt
+  // Eintraege in den gemeinsamen Eingang wb-zeit-eingang; hier werden sie beim Laden,
+  // beim Zurueckkehren in den Tab und bei Aenderung automatisch uebernommen.
+  // {min}: Dauer ohne Uhrzeit (Von/Bis leer) am Tag der Vormerkung; {start}: Timer starten.
+  // Ohne Workitem wird auf die Auftragsnummer gebucht. Erledigte bleiben markiert (max. 50).
+  var s_zeTick=useState(0);
+  useEffect(function(){
+    function an(e){if(!e||e.key==="wb-zeit-eingang"||e.type==="focus")s_zeTick[1](function(t){return t+1;});}
+    window.addEventListener("storage",an);window.addEventListener("focus",an);
+    return function(){window.removeEventListener("storage",an);window.removeEventListener("focus",an);};
+  },[]);
+  useEffect(function(){
+    var ein;try{ein=JSON.parse(localStorage.getItem("wb-zeit-eingang")||"[]");}catch(e){ein=[];}
+    if(!Array.isArray(ein))return;
+    var neu=ein.filter(function(x){return x&&!x.uebernommen&&(x.wiId||x.auftrag)&&(x.min>0||x.start);});
+    if(!neu.length)return;
+    var user=timeUser();if(!user)return; // erst nach der Anmeldung -- sonst fehlt der Name an der Buchung
+    var add=[],start=null;
+    neu.forEach(function(x){
+      var wid=String(x.wiId||x.auftrag),w=(typeof timeWiById==="object"&&timeWiById)?timeWiById[wid]:null;
+      var com=(x.art||"Schnellbuchung")+" \u00b7 Kontor";
+      if(x.start){start={id:wid,title:(w&&w.title)||x.auftrag||wid,bc:(w&&w.bc)||"",fc:(w&&w.fc)||""};return;}
+      var d=new Date(x.zeit||Date.now());if(isNaN(d.getTime()))d=new Date();
+      add.push({id:uid(),wiId:wid,wiTitle:(w&&w.title)||x.auftrag||"",bc:(w&&w.bc)||"",fc:(w&&w.fc)||"",
+        employeeName:user,date:dateStr(d),start:"",end:"",seconds:Math.round(Number(x.min)*60),
+        comment:com,manual:true,quick:true,billable:acctBillableOf(wid)});
+    });
+    // Erst buchen, dann pruefen, dann im Eingang abhaken -- ohne Lizenz (Beispielmodus)
+    // landet nichts im Speicher; dann bleibt der Eingang stehen und nichts geht verloren.
+    // Timer: wie timeStart (laufenden stoppen und buchen, neuen starten) -- aber in
+    // EINEM Schreibvorgang mit den Kurzbuchungen, sonst ueberschreibt einer den anderen.
+    var gestoppt=[],neuAkt=null;
+    if(start&&!(timeActive&&timeActive.wiId===start.id&&!activeIsPaused(timeActive))){
+      if(timeActive){var act=JSON.parse(JSON.stringify(timeActive)),last=act.segments[act.segments.length-1];
+        if(last&&last.to==null)last.to=Date.now();gestoppt=timeBuildEntries(act,"");}
+      neuAkt={wiId:start.id,wiTitle:start.title||"",bc:start.bc||"",fc:start.fc||"",segments:[{from:Date.now(),to:null}]};
+    }else start=null;
+    if(add.length||gestoppt.length)setTimeEntries((timeEntries||[]).concat(gestoppt,add));
+    if(neuAkt)setTimeActive(neuAkt);
+    var gespeichert=true;
+    try{
+      var ids=JSON.parse(localStorage.getItem(TIME_ENTRIES_KEY)||"[]").map(function(e){return e&&e.id;});
+      if(add.some(function(e){return ids.indexOf(e.id)<0;}))gespeichert=false;
+      if(start){var ak=JSON.parse(localStorage.getItem(TIME_ACTIVE_KEY)||"null");if(!ak||ak.wiId!==start.id)gespeichert=false;}
+    }catch(e){gespeichert=false;}
+    if(!gespeichert){timeToast("\u26a0\ufe0f Schnellbuchungen aus dem Kontor warten \u2013 ohne Lizenz wird nichts gespeichert");return;}
+    var jetzt=new Date().toISOString();
+    var rest=ein.map(function(x){return x&&!x.uebernommen&&neu.indexOf(x)>=0?Object.assign({},x,{uebernommen:jetzt}):x;}).slice(-50);
+    try{localStorage.setItem("wb-zeit-eingang",JSON.stringify(rest));}catch(e){}
+    timeToast("\u2705 "+neu.length+" Schnellbuchung"+(neu.length===1?"":"en")+" aus dem Kontor \u00fcbernommen");
+  },[s_zeTick[0]]);
   // v2.68.0: Eigene Abrechnungsnummern. Direkt im Setter persistiert.
   var s_accounts=useState(function(){var v=lsLoad(ACCOUNTS_KEY,null);return Array.isArray(v)?v:[];});
   var accounts=s_accounts[0];
