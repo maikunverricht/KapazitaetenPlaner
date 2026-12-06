@@ -2557,7 +2557,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.35.0";
+var APP_VERSION="3.36.0";
 // v3.35.0: Rollen am Mitarbeiter (Product Owner, Entwickler, Kodierer, Tester) -- steuern das Rollen-Dashboard im Kontor; Lesekopie mit Rollen, Teams und Workitems je Schritt.
 // v3.34.0: Sprint-Karten zeigen Fortschritt (erledigt = Aufwand minus Rest, 50 %-Regel fuer in Arbeit ohne Rem_Eff); Ringe im Sprint-Sync und Bericht rechnen mit demselben Rest.
 // v3.33.0: Sprints -- in Arbeit ohne Rem_Eff zaehlt 50 % des Aufwands als Rest; Rem_Eff="0" wird uebernommen (fiel vorher auf den Gesamtaufwand zurueck); Liste zeigt "Rest x h".
@@ -2603,6 +2603,8 @@ var APP_VERSION="3.35.0";
 // v3.7.0: Sprints je Team -- gemeinsamer Takt fuer alle Teams; Team = Abteilung, im Sprint-Reiter anpassbar (mitglied). Liste, Karten, Kapazitaet und Meldungen gelten fuer das gewaehlte Team; Lesekopie mit Team und teams[].
 // v3.6.0: Sprints -- Team-Sprints mit festen Zeiten, Workitems nach Dringlichkeit in Sprints einplanen (auch ueber mehrere Sprints); Workitems im Sprintzeitraum ausserhalb des Sprints melden sich in der Umplanung. Lesekopie wb-kapazitaetenplaner-sprint fuer das Kontor-Widget.
 // v3.5.1: Review-Anteil im Schritt einstellbar (vlauf.review, Standard 20 %).
+// v3.36.0: Stand je Auftrag -- bei welchem Schritt er gerade steht, Arbeit oder Review. Lesekopie je Schritt mit arbeit- und review-Status,
+//   am Auftrag stand {k,phase,status,ma,text}. Anzeige im Kopf des V-Durchlaufs; Kontor zeigt ihn im Ablauf und im Dashboard.
 // v3.5.0: Rolle Review je Prozessschritt (zweite Ablage im kleinen V, Review-Workitems aus ClearQuest am Titel erkannt); Lesekopie mit entwickler/reviewer je Schritt.
 // v3.4.3: Auftragsordner – vorhandenen Ordner zur Issue-ID weiterverwenden; beim Oeffnen/Fokus pruefen, ob die Ordner noch da sind (fehlt/umbenannt).
 // v3.4.2: Flow aufgeklappt -- vollstaendige Workitem-Liste (auch closed, Ausgeblendete, ohne Release), keine doppelten Zeilen mehr.
@@ -4771,6 +4773,27 @@ var VL_SCHRITTE=[
 var VL_LAGE={"EIN":[0,0],"SWE.1":[13.5,0],"SWE.2":[21.75,88],"SWE.3":[30,176],"SWE.4":[57.5,176],"SWE.5":[65.75,88],"SWE.6":[74,0],"ABS":[87.5,0]};
 // v3.5.0: Anteil der Review-Workitems am Schrittaufwand (Rest: Entwicklung)
 var VL_REVIEW_ANTEIL=20;
+// v3.36.0: Stand des Auftrags. Schritte in V-Reihenfolge; der erste, dessen Arbeit
+// nicht erledigt ist, ist der Stand ("arbeit"); ist die Arbeit erledigt, das Review
+// aber nicht, steht der Auftrag im Review. n.i.O. heisst: die Arbeit wird wieder
+// geoeffnet -- dann springt der Stand von selbst zurueck. ws: Workitems mit k.
+function vlStand(ws){
+  var alle=(ws||[]).filter(Boolean);if(!alle.length)return null;
+  var txt={"new":"offen","started":"in Arbeit","blocked":"blockiert","closed":"erledigt"};
+  for(var i=0;i<VL_SCHRITTE.length;i++){var s=VL_SCHRITTE[i];
+    var im=alle.filter(function(w){return w.k===s.k;});if(!im.length)continue;
+    var ar=im.filter(function(w){return !vlIstReview(w);}),rv=im.filter(vlIstReview);
+    var sa=vlSchrittStatus(ar),sr=vlSchrittStatus(rv),ph=null,st="",gr=null;
+    if(ar.length&&sa!=="closed"){ph="arbeit";st=sa;gr=ar;}
+    else if(rv.length&&sr!=="closed"){ph="review";st=sr;gr=rv;}
+    if(!ph)continue;
+    var off=gr.filter(function(w){return w.lcs!=="closed";}),ma=vlHaupt(off)||vlHaupt(gr);
+    var name=(s.k==="EIN"||s.k==="ABS")?s.n:s.k+" \u00b7 "+s.n;
+    return {k:s.k,phase:ph,status:st,ma:ma,
+      text:name+(ph==="review"?" \u00b7 Review":"")+" \u00b7 "+(st==="new"&&ph==="review"?"wartet":txt[st]||st)};
+  }
+  return {k:"",phase:"fertig",status:"closed",ma:"",text:"alle Schritte erledigt"};
+}
 function vlIstReview(w){return !!(w&&(w.rolle==="review"||(w.cq&&/review/i.test(String(w.titel||"")))));}
 var VL_ANTEILE={"EIN":0,"SWE.1":15,"SWE.2":10,"SWE.3":30,"SWE.4":10,"SWE.5":10,"SWE.6":25,"ABS":0};
 var VL_STATUS=[["new","offen"],["started","in Arbeit"],["blocked","blockiert"],["closed","erledigt"]];
@@ -5043,10 +5066,11 @@ function vlLesekopie(vl,idx,rels,emps,angemeldet,rollen){
       var sch={},bet=[];
       function dabei(n){if(n&&bet.indexOf(n)<0)bet.push(n);}
       // v3.4.0: zugeordnete ClearQuest-Workitems zaehlen im Schritt mit
-      var cqz=a.cq||{};
+      var cqz=a.cq||{},alleWs=[];
       VL_SCHRITTE.forEach(function(s){
-        var ws=wis.filter(function(w){return w.k===s.k;}).concat(Object.keys(cqz).filter(function(id){return cqz[id]===s.k&&pk[id];}).map(function(id){return vlCqAlsWi(pk[id],nameById);}));
+        var ws=wis.filter(function(w){return w.k===s.k;}).concat(Object.keys(cqz).filter(function(id){return cqz[id]===s.k&&pk[id];}).map(function(id){return Object.assign(vlCqAlsWi(pk[id],nameById),{k:s.k});}));
         if(!ws.length)return;
+        alleWs=alleWs.concat(ws);
         ws.forEach(function(w){dabei(w.ma);});
         sch[s.k]={mitarbeiter:ws.map(function(w){return w.ma;}),status:vlSchrittStatus(ws),
           start:ws.reduce(function(m,w){return w.start&&(!m||w.start<m)?w.start:m;},""),
@@ -5056,7 +5080,14 @@ function vlLesekopie(vl,idx,rels,emps,angemeldet,rollen){
           // v3.35.0: je Workitem Bearbeiter, Rest und Termine (Kontor: "Meine Workitems")
           wis:ws.map(function(w){return {id:w.id,ma:w.ma||"",rest:w.lcs==="closed"?0:(Number(w.rest)||0),start:w.start||"",ende:w.end||"",lcs:w.lcs||""};}),
           // v3.5.0: im Kontor aussen der Entwickler, innen der Reviewer (je der mit dem meisten Aufwand)
-          entwickler:vlHaupt(ws.filter(function(w){return !vlIstReview(w);})),reviewer:vlHaupt(ws.filter(vlIstReview))};
+          entwickler:vlHaupt(ws.filter(function(w){return !vlIstReview(w);})),reviewer:vlHaupt(ws.filter(vlIstReview)),
+          // v3.36.0: Arbeit und Review getrennt -- das Review ist ein eigener Schritt mit eigenem Status
+          arbeit:vlSchrittStatus(ws.filter(function(w){return !vlIstReview(w);})),
+          review:(function(rv){if(!rv.length)return null;
+            return {status:vlSchrittStatus(rv),ma:vlHaupt(rv),
+              start:rv.reduce(function(m,w){return w.start&&(!m||w.start<m)?w.start:m;},""),
+              ende:rv.reduce(function(m,w){return w.end&&w.end>m?w.end:m;},""),
+              rest:rv.reduce(function(m,w){return m+(w.lcs==="closed"?0:(Number(w.rest)||0));},0)};})(ws.filter(vlIstReview))};
       });
       // v3.16.0: Testschritte -- Status auch aus den Testergebnissen
       var tst=(vlErgebnisse(iid)._t)||{};
@@ -5077,7 +5108,7 @@ function vlLesekopie(vl,idx,rels,emps,angemeldet,rollen){
         fcPlan:(x.fcs||[]).filter(function(f){return f.name;}).map(function(f){return {name:f.name,plan:String(f.plan||"").slice(0,10)};}), // v3.4.1
         aufwand:Number(a.aufwand)||x.e||0,imV:wis.length>0,beteiligt:bet,
         l1:l1?[{id:iid+"-L1",t:l1.length>4000?l1.slice(0,4000)+"…":l1}]:[],
-        ordner:a.ordner||{link:""},schritte:sch,
+        ordner:a.ordner||{link:""},schritte:sch,stand:vlStand(alleWs), // v3.36.0
         cq:cq.length?{workitems:cq.length,status:cqSt,
           start:cq.reduce(function(m,p){return p.start&&(!m||p.start<m)?p.start:m;},""),
           ende:cq.reduce(function(m,p){return p.end&&p.end>m?p.end:m;},"")}:null};
@@ -15635,6 +15666,15 @@ function Planungstool(){
     var knopf={background:A.surface,border:"1px solid "+A.border,borderRadius:"var(--r-pill)",padding:"3px 10px",fontSize:"var(--fs-xs)",cursor:"pointer",color:A.text};
     var kopf=React.createElement("div",{style:{display:"flex",gap:12,alignItems:"center",flexWrap:"wrap",marginBottom:8}},
       React.createElement("b",{style:{fontSize:"var(--fs-sm)",color:A.text}},"V-Durchlauf"),
+      // v3.36.0: Stand -- bei welchem Schritt (Arbeit oder Review) der Auftrag gerade steht
+      (function(){var alle=wis.map(function(w){return w;}).concat(cqAlle.filter(function(p){return a&&a.cq&&a.cq[p.id];}).map(function(p){
+          return Object.assign(vlCqAlsWi(p,(function(){var m={};employees.forEach(function(e){m[e.id]=e.name;});return m;})()),{k:a.cq[p.id]});}));
+        var st=vlStand(alle);if(!st)return null;
+        var f=st.phase==="fertig"?A.mint:st.status==="blocked"?(A.coral||"#E8697D"):st.status==="started"?(A.amber||"#E0A030"):A.textMid;
+        return React.createElement("span",{"data-vl-stand":iid,title:"Stand des Auftrags"+(st.ma?" \u00b7 dran: "+st.ma:""),
+          style:{display:"inline-flex",alignItems:"center",gap:6,padding:"2px 10px 2px 4px",borderRadius:"var(--r-pill)",border:"1px solid "+f,fontSize:"var(--fs-xs)",color:A.text}},
+          st.ma?vlAvatar(st.ma,18,{}):React.createElement("span",{style:{width:8,height:8,borderRadius:"50%",background:f,marginLeft:4}}),
+          React.createElement("span",{style:{color:A.textMid}},"steht bei"),React.createElement("b",null,st.text));})(),
       React.createElement("label",{style:Object.assign({},klein,{display:"inline-flex",gap:5,alignItems:"center"})},"Auftragsaufwand",
         React.createElement("input",{type:"number",min:0,step:1,"data-vl-aufwand":iid,"aria-label":"Auftragsaufwand in Stunden",value:a?a.aufwand:(x.e||VL_AUFWAND_STD),
           onChange:function(e){var v=Math.max(0,Number(e.target.value)||0);vlAendern(function(n){var aa=vlAnlegen(n,iid);aa.aufwand=v;VL_SCHRITTE.forEach(function(s){vlVerteilen(n,aa,s.k);});});},
