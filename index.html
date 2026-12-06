@@ -2305,6 +2305,7 @@ var DEMO_ABSENCES = [
   { id:"a2", employee:"e2", employeeName:"Klaus Schmidt", start:"2026-04-01", end:"2026-04-01", type:"krank",     note:"" },
   { id:"a3", employee:"e3", employeeName:"Sara Weber",    start:"2026-04-10", end:"2026-04-11", type:"gleitzeit", note:"" },
 ];
+function istDemoAbsenz(a){return !!a&&DEMO_ABSENCES.some(function(d){return d.id===a.id&&d.start===a.start&&d.end===a.end&&d.type===a.type&&d.employeeName===a.employeeName;});}
 var DEMO_RELEASES = [
   { id:"r1", name:"Release 1.0", dueDate:"2026-04-30", color:PKG_COLORS[0], components:[
     { id:"c1", name:"Login Modul", packages:[
@@ -2556,7 +2557,8 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.34.0";
+var APP_VERSION="3.35.0";
+// v3.35.0: Pruefung 06.12.2026 -- Flow-Excel stuerzte ab (Argumente vertauscht); JSON-Sicherung enthaelt jetzt V-Durchlauf, Sprints, geschlossene WIs und Planungsstaende; SWE-Phasen erkennen "SWE.5"; Matrix ohne doppelte Gantt-Zeitachse; Beispiel-Abwesenheiten fallen beim ersten Import weg.
 // v3.34.0: Sprint-Karten zeigen Fortschritt (erledigt = Aufwand minus Rest, 50 %-Regel fuer in Arbeit ohne Rem_Eff); Ringe im Sprint-Sync und Bericht rechnen mit demselben Rest.
 // v3.33.0: Sprints -- in Arbeit ohne Rem_Eff zaehlt 50 % des Aufwands als Rest; Rem_Eff="0" wird uebernommen (fiel vorher auf den Gesamtaufwand zurueck); Liste zeigt "Rest x h".
 // v3.33.0: Sprint planen -- Kopf (Reiter, Takt, Teams, Hinweis) bleibt beim Rollen stehen (Maik).
@@ -8002,7 +8004,7 @@ function Planungstool(){
   // Topologische Reihenfolge stellt sicher dass Abhängigkeiten eingehalten werden.
   // ── SWE-Phase aus WI-Titel extrahieren ──────────────────────────────
   function getSwePhase(title){
-    var m=String(title||"").match(/SWE(\d)/i);
+    var m=String(title||"").match(/SWE\.?\s*([1-6])\b/i); // v3.35.0: auch "SWE.5" / "SWE 5" (wie vlSchrittAusTitel)
     return m?parseInt(m[1]):null;
   }
 
@@ -8607,7 +8609,9 @@ function Planungstool(){
             impPend=!!dImp;
           }catch(eD){}
         }
-        if(rels.length){var nR={},nC={};rels.forEach(function(r){nR[r.id]=true;r.components.forEach(function(c){nC[c.id]=true;});});setExR(nR);setExC(nC);setReleases(rels);}
+        if(rels.length){var nR={},nC={};rels.forEach(function(r){nR[r.id]=true;r.components.forEach(function(c){nC[c.id]=true;});});setExR(nR);setExC(nC);setReleases(rels);
+          // v3.35.0: Beispiel-Abwesenheiten fallen mit dem ersten echten Import weg (zogen die Zeitachse in den Maerz 2026)
+          setAbsences(function(prev){var l=prev||[],f=l.filter(function(a){return !istDemoAbsenz(a);});return f.length===l.length?prev:f;});}
         var st=parsed.stats||null;
         if(parsed._issueOnlyImport&&window._setImportWarning){window._setImportWarning("Issue-only Export erkannt: keine Workitems/Termine enthalten.\nGantt, Auslastung und Team-Ansicht bleiben leer.\nFür vollständige Planung: CQ-Query mit Workitem-Spalten exportieren.");}
         if(st)setImportStats(st);
@@ -16081,7 +16085,7 @@ function Planungstool(){
       });
       var ws=XLSX.utils.aoa_to_sheet(rows);
       var wb=XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb,"Flow-Ansicht",ws);
+      XLSX.utils.book_append_sheet(wb,ws,"Flow-Ansicht"); // v3.35.0: Argumente vertauscht -- Export brach ab
       XLSX.writeFile(wb,"FlowAnsicht.xlsx");
     }
 
@@ -17496,7 +17500,9 @@ function Planungstool(){
       timeEntries:s.timeEntries, // v2.57.0: Zeitbuchungen im Backup
       accounts:s.accounts, // v2.68.0: eigene Abrechnungsnummern
       holCfg:s.holCfg, // v2.71.0: Feiertagskalender
-      scenarios:s.scenarios // v2.72.0: Szenarien
+      scenarios:s.scenarios, // v2.72.0: Szenarien
+      // v3.35.0: fehlten bisher -- V-Durchlauf, Sprints, geschlossene WIs, Planungsstaende
+      vlauf:vlauf,sprints:sprCfg,closedWis:closedWis,snapshots:snapshots,baselineId:baselineId
     };
     var blob=new Blob([JSON.stringify(payload)],{type:"application/json"});
     var d=new Date();
@@ -17555,6 +17561,12 @@ function Planungstool(){
         if(Array.isArray(p.accounts))setAccounts(p.accounts);
         if(p.holCfg&&typeof p.holCfg==="object")setHolCfg(p.holCfg);
         if(Array.isArray(p.scenarios))setScenarios(p.scenarios);
+        // v3.35.0: V-Durchlauf und Sprints laufen durch dieselben Pruefungen wie beim Start
+        if(p.vlauf&&typeof p.vlauf==="object"&&!Array.isArray(p.vlauf)){try{localStorage.setItem(VL_KEY,JSON.stringify(p.vlauf));}catch(e){}setVlauf(vlLaden());}
+        if(p.sprints&&typeof p.sprints==="object"&&!Array.isArray(p.sprints)){try{localStorage.setItem(SPR_KEY,JSON.stringify(p.sprints));}catch(e){}setSprCfg(sprLaden());}
+        if(Array.isArray(p.closedWis)){setClosedWis(p.closedWis);try{localStorage.setItem("ptool_closed_wis",JSON.stringify(p.closedWis));}catch(e){}}
+        if(Array.isArray(p.snapshots)){setSnapshots(p.snapshots);lsPersist("ptool_snapshots",p.snapshots);}
+        if(typeof p.baselineId==="string"){setBaselineId(p.baselineId);lsPersist("ptool_baseline",p.baselineId);}
         // v2.50.0: Link aus Backup uebernehmen, aber immer normalisiert
         // (Backup-Dateien koennten manipuliert sein -> kein javascript:).
         if(p.cqUrl){var _u=normalizeExternalUrl(p.cqUrl);setCqUrl(_u);lsPersist("ptool_cq_url",_u);}
@@ -18413,7 +18425,7 @@ function Planungstool(){
           React.createElement("div",{id:"main-scroll",style:{flex:1,overflowX:"auto",overflowY:"auto"}},
           view==="report"?React.createElement(ViewHost,{key:"vh-ReportView-"+(canSeeAll?1:0),render:ReportView}):view==="forecast"?React.createElement(ViewHost,{key:"vh-ForecastView-"+(canSeeAll?1:0),render:ForecastView}):view==="sprints"?React.createElement(ViewHost,{key:"vh-SprintsView",render:SprintsView}):view==="szenarien"?React.createElement(ViewHost,{key:"vh-SzenarienView",render:SzenarienView}):view==="planist"?React.createElement(ViewHost,{key:"vh-PlanIstView",render:PlanIstView}):
           view==="dashboard"?React.createElement(ViewHost,{key:"vh-DashboardView",render:DashboardView}):view==="zeit"?React.createElement(ViewHost,{key:"vh-ZeitView",render:ZeitView}):view==="mitarbeiter"?React.createElement(ViewHost,{key:"vh-MitarbeiterView",render:MitarbeiterView}):view==="flow"?React.createElement(ViewHost,{key:"vh-FlowView",render:FlowView}):view==="bcplanung"?React.createElement(ViewHost,{key:"vh-BCPlanungView",render:BCPlanungView}):view==="rohdaten"?React.createElement(RohdatenView,{data:rawData,A:A}):view==="anforderungen"?React.createElement(ViewHost,{key:"vh-AnforderungenView",render:AnforderungenView}):view==="testfaelle"?React.createElement(ViewHost,{key:"vh-TestfaelleView",render:TestfaelleView}):view==="architektur"?React.createElement(ViewHost,{key:"vh-ArchitekturView",render:ArchitekturView}):view==="umplanung"?React.createElement(ViewHost,{key:"vh-UmplanungView",render:UmplanungView}):view==="konflikte"?React.createElement(ViewHost,{key:"vh-KonfliktView",render:KonfliktView}):React.createElement("div",{ref:ganttRef,style:{width:LW+tw,minWidth:LW+tw,position:"relative"}},
-          React.createElement(ViewHost,{key:"vh-GanttHeader",render:GanttHeader}),React.createElement(ViewHost,{key:"vh-ausl-"+auslMode,render:auslMode==="matrix"?KapazitaetView:auslMode==="bc"?ReleaseView:AuslastungView}))
+          auslMode!=="matrix"&&React.createElement(ViewHost,{key:"vh-GanttHeader",render:GanttHeader}),React.createElement(ViewHost,{key:"vh-ausl-"+auslMode,render:auslMode==="matrix"?KapazitaetView:auslMode==="bc"?ReleaseView:AuslastungView}))
         )
         )
       )
