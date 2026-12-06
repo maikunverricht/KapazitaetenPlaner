@@ -1252,6 +1252,7 @@ WBTor({
     "ptool_last_import",
     "ptool_import_diff",
     "ptool_hidden_emp",
+    "ptool_rollen",
     "ptool_hidden_rel",
     "ptool_range_start",
     "ptool_range_end",
@@ -2556,7 +2557,8 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.34.0";
+var APP_VERSION="3.35.0";
+// v3.35.0: Rollen am Mitarbeiter (Product Owner, Entwickler, Kodierer, Tester) -- steuern das Rollen-Dashboard im Kontor; Lesekopie mit Rollen, Teams und Workitems je Schritt.
 // v3.34.0: Sprint-Karten zeigen Fortschritt (erledigt = Aufwand minus Rest, 50 %-Regel fuer in Arbeit ohne Rem_Eff); Ringe im Sprint-Sync und Bericht rechnen mit demselben Rest.
 // v3.33.0: Sprints -- in Arbeit ohne Rem_Eff zaehlt 50 % des Aufwands als Rest; Rem_Eff="0" wird uebernommen (fiel vorher auf den Gesamtaufwand zurueck); Liste zeigt "Rest x h".
 // v3.33.0: Sprint planen -- Kopf (Reiter, Takt, Teams, Hinweis) bleibt beim Rollen stehen (Maik).
@@ -4753,6 +4755,8 @@ if(typeof window!=="undefined"){window.buildIssueIndex=buildIssueIndex;window.is
 
 var VL_KEY="ptool_vlauf";
 var VL_LESEKOPIE="wb-kapazitaetenplaner-auftraege";
+// v3.35.0: Rollen fuer das Dashboard im Kontor (Reihenfolge = V)
+var VL_ROLLEN=[["po","Product Owner"],["entw","Entwickler"],["kod","Kodierer"],["test","Tester"]];
 var VL_SCHRITTE=[
   {k:"EIN",  n:"Eingang",          w:"KapazitätenPlaner"},
   {k:"SWE.1",n:"Anforderung",      w:"Anforderungsbuch"},
@@ -5020,7 +5024,7 @@ function vlErgebnisse(iid){
   }
   return out;
 }
-function vlLesekopie(vl,idx,rels,emps,angemeldet){
+function vlLesekopie(vl,idx,rels,emps,angemeldet,rollen){
   var au=(vl&&vl.auftraege)||{},ix=idx||{};
   var nameById={};(emps||[]).forEach(function(e){if(e)nameById[e.id]=e.name;});
   var pk={};
@@ -5030,6 +5034,9 @@ function vlLesekopie(vl,idx,rels,emps,angemeldet){
   var ids=Object.keys(ix);Object.keys(au).forEach(function(iid){if(ids.indexOf(iid)<0)ids.push(iid);});
   return {quelle:"kapazitaetenplaner",version:APP_VERSION,updated:new Date().toISOString(),
     angemeldet:angemeldet||"",heute:dateStr(new Date()),
+    // v3.35.0: Rollen und Teams fuer das Rollen-Dashboard im Kontor
+    rollen:(rollen&&angemeldet&&rollen[angemeldet])||[],
+    mitarbeiter:(emps||[]).filter(Boolean).map(function(e){return {name:e.name,team:e.department||"",rollen:(rollen&&rollen[e.name])||[]};}),
     schritte:VL_SCHRITTE.map(function(s){return {k:s.k,name:s.n,werkzeug:s.w};}),
     auftraege:ids.map(function(iid){
       var a=au[iid]||{wis:{}},x=ix[iid]||{},wis=Object.keys(a.wis||{}).map(function(k){return a.wis[k];});
@@ -5046,6 +5053,8 @@ function vlLesekopie(vl,idx,rels,emps,angemeldet){
           ende:ws.reduce(function(m,w){return w.end&&w.end>m?w.end:m;},""),
           rest:ws.reduce(function(m,w){return m+(w.lcs==="closed"?0:(Number(w.rest)||0));},0),
           workitems:ws.map(function(w){return w.id;}),
+          // v3.35.0: je Workitem Bearbeiter, Rest und Termine (Kontor: "Meine Workitems")
+          wis:ws.map(function(w){return {id:w.id,ma:w.ma||"",rest:w.lcs==="closed"?0:(Number(w.rest)||0),start:w.start||"",ende:w.end||"",lcs:w.lcs||""};}),
           // v3.5.0: im Kontor aussen der Entwickler, innen der Reviewer (je der mit dem meisten Aufwand)
           entwickler:vlHaupt(ws.filter(function(w){return !vlIstReview(w);})),reviewer:vlHaupt(ws.filter(vlIstReview))};
       });
@@ -7171,6 +7180,16 @@ function Planungstool(){
   var hiddenRel=s_hiddenRel[0],setHiddenRel=s_hiddenRel[1];
   var s_hiddenEmp=useState(function(){return safeMap("ptool_hidden_emp","Ausgeblendete Mitarbeiter",lsLoad("ptool_hidden_emp",null),{});});
   var hiddenEmp=s_hiddenEmp[0],setHiddenEmp=s_hiddenEmp[1];
+  // v3.35.0 (Maik): Rollen je Mitarbeiter, nach Name (uebersteht den Re-Import).
+  // Werte: po, entw, kod, test -- mehrere moeglich. Steuern nur die Ansicht im Kontor.
+  var s_rollen=useState(function(){return safeMap("ptool_rollen","Rollen",lsLoad("ptool_rollen",null),{});});
+  var rollenMa=s_rollen[0],setRollenMa=s_rollen[1];
+  function rolleUmschalten(name,r){
+    setRollenMa(function(pv){var n={...pv},a=(n[name]||[]).slice(),i=a.indexOf(r);
+      if(i>=0)a.splice(i,1);else a.push(r);
+      a=VL_ROLLEN.map(function(x){return x[0];}).filter(function(x){return a.indexOf(x)>=0;});
+      if(a.length)n[name]=a;else delete n[name];lsPersist("ptool_rollen",n);return n;});
+  }
 
   // v2.67.0: Zahl am Filterknopf. Steht bewusst HINTER hiddenEmp/hiddenRel --
   // weiter oben waeren die var-Deklarationen noch undefined, der Zaehler bliebe
@@ -7916,12 +7935,12 @@ function Planungstool(){
     var t=setTimeout(function(){
       var an=vlAngemeldet.current;
       if(!an){try{var alt=JSON.parse(localStorage.getItem(VL_LESEKOPIE)||"null");an=(alt&&alt.angemeldet)||"";}catch(e){}}
-      var lk=vlLesekopie(vlauf,issueIdxRaw,releases,employees,an);
+      var lk=vlLesekopie(vlauf,issueIdxRaw,releases,employees,an,rollenMa);
       lk.auftraege=lk.auftraege.filter(function(x){return !flowAus[x.id];}); // v3.4.0
       try{localStorage.setItem(VL_LESEKOPIE,JSON.stringify(lk));}catch(e){}
     },400);
     return function(){clearTimeout(t);};
-  },[vlauf,issueIdxRaw,releases,employees,selfEmp,flowAus]);
+  },[vlauf,issueIdxRaw,releases,employees,selfEmp,flowAus,rollenMa]);
   // v2.75.1: NUR die erweiterte Ansicht oeffnet fremde Daten. Ohne erkannten
   // Mitarbeiter bleibt die personenbezogene Sicht leer -- vorher war sie
   // vollstaendig, was den Schutz mit einem Klick aushebelte.
@@ -13158,6 +13177,17 @@ function Planungstool(){
                       style:{padding:"3px 9px",borderRadius:"var(--r-sm)",cursor:"pointer",fontSize:"var(--fs-sm)",fontWeight:700,border:"1.5px solid "+(active?col:A.border),background:active?col:"transparent",color:active?"var(--c-on-accent)":A.textMid}},h);})
                   ),
                   React.createElement("input",{type:"range",min:5,max:40,step:1,value:emp.weeklyHours||35,onChange:function(e){setHours(emp.id,Number(e.target.value));},style:{width:"100%",accentColor:col,marginBottom:14}}),
+                  // v3.35.0 (Maik): Rollen -- steuern das Dashboard im Kontor. Zuweisen nur in der erweiterten Ansicht.
+                  React.createElement("div",{style:{fontSize:"var(--fs-sm)",color:A.textMid,fontWeight:600,marginBottom:6}},"Rollen",
+                    !canSeeAll&&React.createElement("span",{style:{fontWeight:400,color:A.textLight}}," \u00b7 vergibt der Product Owner")),
+                  React.createElement("div",{style:{display:"flex",gap:4,flexWrap:"wrap",marginBottom:14}},
+                    VL_ROLLEN.map(function(r){var an=(rollenMa[emp.name]||[]).indexOf(r[0])>=0;
+                      return React.createElement("button",{key:r[0],disabled:!canSeeAll,"aria-pressed":an?"true":"false",
+                        onClick:function(){rolleUmschalten(emp.name,r[0]);},
+                        title:canSeeAll?(an?"Rolle entfernen":"Rolle zuweisen"):"Nur in der erweiterten Ansicht",
+                        style:{padding:"3px 10px",borderRadius:"var(--r-pill)",cursor:canSeeAll?"pointer":"default",fontSize:"var(--fs-sm)",fontWeight:700,
+                          border:"1.5px solid "+(an?col:A.border),background:an?col:"transparent",color:an?"var(--c-on-accent)":A.textMid,opacity:!canSeeAll&&!an?0.55:1}},r[1]);})
+                  ),
                   // Abwesenheiten
                   React.createElement("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:6}},
                     React.createElement("div",{style:{fontSize:"var(--fs-sm)",color:A.textMid,fontWeight:600}},"Abwesenheiten ("+empAbs.length+")"),
