@@ -2,6 +2,10 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.39.1
+
+- Dashboard: Kacheln in voller Höhe, nichts rollt mehr in der Kachel (auch nicht die Spalten in „Heute“); die Seite rollt (Maik). Löst das Einpassen auf eine Seite aus v3.24.0 ab.
+
 ## v3.39.0
 
 - Design wie „Meine Firma“ im Kontor (Maik): Dashboard beginnt mit einer Bühne – Datum und KW, Satz zum Stand, Chips (überfällig, startet heute, fällig) und ein Ring, wählbar „Woche“ (geplant gegen Kapazität) oder „Heute gebucht“ (`ptool_dash_ring`). Kacheln mit farbigem Symbol statt Kürzel-Kästchen. Lila wird Bernstein (Akzent, Avatare, erste Datenfarbe), aktive Navigation, Dock und Hauptknöpfe in Bernstein, Kopfzeile und Seitenleiste schweben als Glasflächen; Seitenleiste mit Bernstein-Strich an Ansicht, Zoom und Suche, aktive Ansicht hinterlegt, Zoom und „Daten“ in Bernstein. Türkis bleibt (ist schon das Kontor-Türkis).

@@ -2439,7 +2439,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.39.0";
+var APP_VERSION="3.39.1";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -5676,7 +5676,7 @@ function HeuteBoard(p){
           React.createElement("span",{"data-heute-anzahl":sp.n,style:{marginLeft:"auto",fontSize:"var(--fs-xs)",color:A.textMid,whiteSpace:"nowrap"}},
             React.createElement("b",{style:{fontFamily:"var(--font-mono)",fontSize:"var(--fs-md)",color:leer?A.textLight:f[2]}},String(sp.n)),
             " WI"+(sp.n?" \u00b7 "+nh(sp.h):""))),
-        React.createElement("div",{style:{padding:"4px 10px 8px",maxHeight:320,overflow:"auto",flex:1}},
+        React.createElement("div",{style:{padding:"4px 10px 8px",flex:1}},
           leer?React.createElement("div",{style:{fontSize:"var(--fs-xs)",color:A.textLight,padding:"6px 2px"}},"nichts"):
           sp.gr.map(function(g){
             return React.createElement("div",{key:g.iid||"-","data-heute-issue":g.iid||"ohne",style:{marginTop:6}},
@@ -12771,40 +12771,10 @@ function Planungstool(){
   // M0 (breit) nimmt zwei Zeilen. Was in einer Kachel nicht Platz hat, rollt in
   // der Kachel. Unter 700px Breite bzw. wenn eine Zeile kleiner als 130px
   // wuerde, rollt die Seite wie bisher.
-  function dashFit(el){
-    if(!el||el._dashFit)return;el._dashFit=true;
-    var GAP=12,MIN=250,ENG=200,MINROW=105,rest=16,spalten0=el.style.gridTemplateColumns;
-    function lauf(nochmal){
-      if(!el.isConnected)return;
-      var sc=document.getElementById("main-scroll");
-      var kids=[].filter.call(el.children,function(c){return c.nodeType===1;});
-      function aus(){el.style.height="";el.style.gridAutoRows="";el.style.gridTemplateColumns=spalten0;el.removeAttribute("data-dash-fit");
-        kids.forEach(function(c){c.style.gridRow="";});}
-      if(!sc||window.innerWidth<700||!kids.length){aus();return;}
-      var c1=Math.max(1,Math.floor((el.clientWidth+GAP)/(MIN+GAP))),c2=Math.max(c1,Math.floor((el.clientWidth+GAP)/(ENG+GAP)));
-      var top=el.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop;
-      var frei=sc.clientHeight-top-rest;
-      var breit=kids.filter(function(c){return c.hasAttribute("data-dash-wide");}).length,schmal=kids.length-breit;
-      /* M0 moeglichst zwei Zeilen hoch; dafuer lieber eine Spalte mehr (bis 200px je
-         Kachel). Reicht auch das nicht, M0 eine Zeile. */
-      var wahl=null;
-      [2,1].some(function(sp){for(var cols=c1;cols<=c2;cols++){
-        var rows=breit*sp+Math.ceil(schmal/cols),h=Math.floor((frei-GAP*(rows-1))/rows);
-        if(h>=MINROW){wahl={sp:sp,h:h,cols:cols};return true;}}return false;});
-      if(!wahl){aus();return;}
-      el.style.gridTemplateColumns="repeat("+wahl.cols+",minmax(0,1fr))";
-      el.style.height=frei+"px";el.style.gridAutoRows=wahl.h+"px";el.setAttribute("data-dash-fit","1");
-      kids.forEach(function(c){c.style.gridRow=c.hasAttribute("data-dash-wide")?"span "+wahl.sp:"";});
-      /* Abstand unter dem Raster mitnehmen: rollt es doch, einmal nachziehen */
-      var ueber=sc.scrollHeight-sc.clientHeight;
-      if(ueber>0&&!nochmal){rest+=ueber;lauf(true);}
-    }
-    var t=null;function bald(){clearTimeout(t);t=setTimeout(lauf,30);}
-    try{var ro=new ResizeObserver(bald);ro.observe(el);var sc0=document.getElementById("main-scroll");if(sc0)ro.observe(sc0);}catch(e){}
-    try{new MutationObserver(bald).observe(el,{childList:true});}catch(e){}
-    window.addEventListener("resize",bald);
-    lauf();
-  }
+  // v3.39.1 (Maik): Kacheln vollständig statt eingepasst -- seit der Bühne (v3.39.0) blieb für das
+  // Raster zu wenig Höhe, Kacheln wurden abgeschnitten und rollten. Jetzt bekommt jede Kachel ihre
+  // volle Höhe, die Seite rollt.
+  function dashFit(el){}
   function DashboardView(){
     var todayStr=dateStr(new Date());
     var s_cfg=useState(false); var showCardCfg=s_cfg[0],setShowCardCfg=s_cfg[1]; // v2.53.0
