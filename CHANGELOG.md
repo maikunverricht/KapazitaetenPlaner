@@ -5,6 +5,8 @@ Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.h
 ## v3.38.4
 
 - Aufgeräumt ohne Verhaltensänderung: ungenutzte Variablen und Funktionen entfernt (u. a. die alte Zeitachse der BC-Planung, eine leere Auslastungsrechnung im Tooltip, `daysToHours`, `calcAutoRemaining`), drei ungenutzte CSS-Regeln entfernt, Versionsgeschichte aus `index.html` hierher verschoben, Code-Landkarte aktualisiert.
+- Entfernt (Maik, 07.12.2026): Abhängigkeitspfeile `DepArrows` (nie eingebunden; Anforderung V-07/V-11 und Tests V-11-A/B gestrichen), `timeSearch` (seit v2.58.0 durch `openWorkitems` ersetzt; Nachweis Z-10 angepasst), Hinweis „Im eigenen Tab einlesen“ samt Sprung `#import` (v3.38.3) und die Import-Diagnose (v3.38.2). Ursache des Edge-Problems: Edge auf dem Firmenrechner gibt Dateien nicht an github.io weiter, andere Seiten gehen – das kann der Planer nicht lösen. Der rote Hinweis bei geschlossenem Lizenz-Tor und die robustere Ablage aus v3.38.1 bleiben.
+- Fehler behoben: Seit v3.38.2 las „Datei wählen“ in Chrome und Edge nichts ein. Der `change`-Lauscher der Diagnose zeichnete den Planer vor Reacts `onChange` neu; weil `ModalWrap` innerhalb von `Planungstool` definiert ist, wurde das Import-Fenster dabei neu aufgebaut und die Auswahl ging verloren. Mit der Diagnose ist auch der Fehler weg; Ablegen per Ziehen war nicht betroffen.
 
 ## v3.x
 

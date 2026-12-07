@@ -6205,7 +6205,6 @@ function Planungstool(){
   var s_dragOver=useState(false);            var dragOver=s_dragOver[0],setDragOver=s_dragOver[1];
   var s_uFilter=useState("all");             var uFilter=s_uFilter[0],setUFilter=s_uFilter[1];
   var s_editPkg=useState(null);              var editPkg=s_editPkg[0],setEditPkg=s_editPkg[1];
-  var s_showDeps=useState(true);             var showDeps=s_showDeps[0],setShowDeps=s_showDeps[1];
   var s_simMode=useState(false);             var simMode=s_simMode[0],setSimMode=s_simMode[1];
   var s_umbMode=useState({});  var umbMode=s_umbMode[0],setUmbMode=s_umbMode[1]; // {bcId: true/false}
   var s_hiddenRel=useState(function(){return safeMap("ptool_hidden_rel","Ausgeblendete BCs",lsLoad("ptool_hidden_rel",null),{});});
@@ -7649,7 +7648,6 @@ function Planungstool(){
   }
 
   var handleFile=useCallback(function(file){
-    try{window.__impDiag=Object.assign(window.__impDiag||{},{handle:new Date().toLocaleTimeString("de-DE")+" "+(file?file.name+" ("+Math.round((file.size||0)/1024)+" KB)":"ohne Datei")});}catch(e){}
     if(!file)return;
     // v3.38.1: nur Excel/CSV; sonst klare Meldung statt Stillstand
     if(!/\.(xlsx|xls|csv)$/i.test(file.name||"")){setImportState("error");setImportMsg("Fehler: "+(file.name||"Datei")+" ist keine Excel- oder CSV-Datei.");return;}
@@ -7718,22 +7716,6 @@ function Planungstool(){
     };
     /\.csv$/i.test(file.name)?reader.readAsText(file):reader.readAsArrayBuffer(file);
   },[]);
-  // v3.38.3: #import in der Adresse oeffnet gleich das Import-Fenster (Sprung aus dem Kontor)
-  useEffect(function(){
-    if(location.hash==="#import"){setModal("import");try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}}
-  },[]);
-  // v3.38.2: Diagnose -- was kommt am Fenster an? Capture, damit auch gesperrte Wege sichtbar werden.
-  var s_impTick=useState(0);
-  useEffect(function(){
-    var d=window.__impDiag=window.__impDiag||{};
-    function z(){return new Date().toLocaleTimeString("de-DE");}
-    function hat(e){var t=e.dataTransfer&&e.dataTransfer.types;return !!t&&Array.prototype.indexOf.call(t,"Files")>=0;}
-    function ov(e){if(hat(e)&&!d._ov){d._ov=1;d.ziehen=z();s_impTick[1](function(t){return t+1;});setTimeout(function(){d._ov=0;},1500);}}
-    function dr(e){if(hat(e)){d.ablegen=z()+(e.dataTransfer.files&&e.dataTransfer.files.length?" · "+e.dataTransfer.files[0].name:" · keine Datei");s_impTick[1](function(t){return t+1;});}}
-    function ch(e){var t=e.target;if(t&&t.type==="file"){d.auswahl=z()+" · "+(t.files&&t.files.length?t.files[0].name:"nichts gewählt");s_impTick[1](function(x){return x+1;});}}
-    window.addEventListener("dragover",ov,true);window.addEventListener("drop",dr,true);document.addEventListener("change",ch,true);
-    return function(){window.removeEventListener("dragover",ov,true);window.removeEventListener("drop",dr,true);document.removeEventListener("change",ch,true);};
-  },[]);
   // v3.38.1: Datei irgendwo aufs Fenster ziehen = einlesen. Ohne das oeffnet der Browser die Datei
   // selbst in einem neuen Tab, sobald sie nicht genau auf dem Ablagefeld landet (Overlay, Rand, Banner).
   useEffect(function(){
@@ -7793,11 +7775,9 @@ function Planungstool(){
         {id:"V-04",p:"M",t:"Funk",r:"Datumsbereich-Leiste über der Timeline (sticky): Schnellwahl Woche/Monat/Quartal/Halbjahr/Jahr/Alles + Von/Bis-Picker.",v:"Zeitraum-Leiste vorhanden. Sidebar-Dopplung entfernt (v2.17.6).",tc:"V-09 [Auto]"},
         {id:"V-05",p:"M",t:"Funk",r:"Gantt: Heute-Linie (mintfarben), Auslastungsbalken farbig (grün/amber/coral), Abwesenheitssymbole.",v:"Visuell erkennbar",tc:"V-10/11 [Manuell]"},
         {id:"V-06",p:"S",t:"Funk",r:"Simulationsmodus: Pakete mit berechneten Umplanungsdaten. Originaltermin gestrichelter Rahmen.",v:"simMode-Banner und scheduleAndBook vorhanden",tc:"V-22-C/D [Auto]"},
-        {id:"V-07",p:"S",t:"Funk",r:"Abhängigkeitspfeile (DepArrows) als SVG-Overlay über dem Gantt. Stand v2.88.5: Die Komponente ist vorhanden, wird aber nirgends eingebunden -- die Pfeile erscheinen nicht. Einbinden oder entfernen ist offen.",v:"DepArrows-Komponente vorhanden",tc:"[Auto]"},
         {id:"V-08",p:"S",t:"Funk",r:"Umplanungsansicht: Analysekarten mit Empfehlungen, XLSX-Export mit 17+ Spalten.",v:"exportXlsx Spaltenköpfe korrekt",tc:"E-07-A-D [Auto]"},
         {id:"V-09",p:"S",t:"Funk",r:"Umplanung 'Überfällig': zeigt Workitems mit lcs≠started/closed, Start UND Ende in Vergangenheit. Vorschlag: frühester AT ≤80% Auslastung.",v:"ueberfaelligItems Berechnung vorhanden",tc:"[Manuell]"},
         {id:"V-10",p:"S",t:"Funk",r:"EditPkgModal: Start- und Enddatum per Date-Picker editierbar. updatePkgDates() aktualisiert State + propagateDependencies. Umplanungsvorschlag aus analysis wird angezeigt.",v:"updatePkgDates Funktion vorhanden; editStart/editEnd State im Modal",tc:"[Manuell]"},
-        {id:"V-11",p:"S",t:"Funk",r:"Abhängigkeitspfeile (DepArrows): Farbe = Release-Farbe des Ziel-Pakets. Farbiger Marker-Pfeil pro Farbe. Durchgezogen (kein Strich).",v:"uniqueColors + farbige Marker in SVG defs",tc:"[Auto]"},
         {id:"V-12",p:"M",t:"Funk",r:"Kalenderwochen werden nach ISO 8601 beschriftet (Donnerstagsregel, isoWeek). kwNum ist nur noch ein Verweis darauf.",v:"12.10.2026 = KW 42; 29.12.2025 = KW 1",tc:"V3-KW-1 [Auto]"},
         {id:"V-13",p:"M",t:"Funk",r:"Briefing nach der Anmeldung: einmal am Tag je Person ein Fenster mit Kennzahlen (starten heute, faellig in 5 AT, ueberfaellig, BCs gelb/rot, Tage Ueberlast) und kurzen Saetzen, was ansteht. Danach dieselbe Liste als Kachel M0 „Heute“ oben im Dashboard.",v:"buildBriefing, BriefingOverlay, Kachel M0, ptool_brief_seen",tc:"BR-A-1..5 [Auto]"},
         {id:"V-14",p:"M",t:"Funk",r:"Das Briefing rechnet offline aus vorhandenen Daten: Analyse (Prognose), Lastkarte, Abwesenheitskarte mit Feiertagen. Horizonte tragen ihr Datum: 5 AT fuer Start und Faelligkeit, 10 AT fuer Ueberlast, wartende Vorgaenger und Abwesenheiten. Workitems unter nicht freigegebenen Issues zaehlen nicht.",v:"brWorkdayEnd, countsForEffort",tc:"BR-B-1..7 [Auto]"},
@@ -7840,7 +7820,7 @@ function Planungstool(){
         {id:"Z-07",p:"M",t:"Funk",r:"Speicherung sekundengenau. Rundung (Exakt / 5 / 15 Min.) wirkt ausschliesslich im CSV-Export.",v:"roundSeconds nur in exportTimeCsv",tc:"Z-RND-1..7, Z-AST-12 [Auto]"},
         {id:"Z-08",p:"M",t:"Funk",r:"Manuelle Nachbuchung mit Datum, Von, Bis, Kommentar. Bis <= Von wird als Ueberlauf in den Folgetag interpretiert und aufgeteilt.",v:"saveTimeEdit + splitAcrossMidnight",tc:"[Manuell]"},
         {id:"Z-09",p:"S",t:"Funk",r:"Schnellauswahl per Strg+K mit Suche ueber WI-ID, Titel, BC und FC; Navigation per Pfeiltasten, Uebernahme per Enter, Schliessen per Esc.",v:"QuickSelect",tc:"E2E-09/10 [Auto]"},
-        {id:"Z-10",p:"S",t:"Funk",r:"Geschlossene und stornierte Workitems erscheinen nicht in der aktiven Schnellauswahl.",v:"timeSearch filtert closed/canceled",tc:"Z-AST-11, E2E-10 [Auto]"},
+        {id:"Z-10",p:"S",t:"Funk",r:"Geschlossene und stornierte Workitems erscheinen nicht in der aktiven Schnellauswahl.",v:"openWorkitems filtert closed/canceled",tc:"Z-AST-11, E2E-10 [Auto]"},
         {id:"Z-11",p:"S",t:"Funk",r:"Kaskadierende Auswertung BC -> FC -> Workitem mit Soll/Ist und Budget-Ampel bei 80 % und 100 %.",v:"timeTree + SollIstBar",tc:"Z-REF-1/2 [Auto]"},
         {id:"Z-12",p:"S",t:"Funk",r:"Idle-Erkennung: bleibt die Eingabe laenger als die eingestellte Dauer aus, pausiert der Timer und ein Wiederkehr-Dialog bietet Verwerfen oder Behalten an.",v:"idleResolve schneidet Segment zurueck",tc:"[Manuell]"},
         {id:"Z-13",p:"M",t:"Annahme",r:"Stammdaten-Updates aus ClearQuest veraendern erfasste Zeitbuchungen niemals. Buchungen auf verschwundene Workitems bleiben unter '(nicht mehr im Import)' sichtbar.",v:"Orphan-Zweig in timeTree",tc:"E2E-17 [Auto]"},
@@ -8138,8 +8118,6 @@ function Planungstool(){
       // v2.18.x
       {id:"I-06-B",g:"I – Import",ty:"Auto",s:"Bestanden",r:"R_Eff als Gesamtaufwand",c:"R_Eff=32 in XML",e:"pkg.hours===32"},
       {id:"V-10-A",g:"V – Views & UI",ty:"Auto",s:"Bestanden",r:"updatePkgDates Funktion vorhanden",c:"Code-Analyse",e:"function updatePkgDates vorhanden"},
-      {id:"V-11-A",g:"V – Views & UI",ty:"Auto",s:"Bestanden",r:"DepArrows: uniqueColors + farbige Marker",c:"Code-Analyse",e:"uniqueColors.map + markerId pro Farbe vorhanden"},
-      {id:"V-11-B",g:"V – Views & UI",ty:"Auto",s:"Bestanden",r:"DepArrows: keine Strichelung",c:"Code-Analyse",e:"strokeDasharray nicht vorhanden in DepArrows"},
       {id:"V-12-A",g:"V – Views & UI",ty:"Manuell",s:"Offen",r:"Überfällig-Section in Umplanung",c:"Workitem nicht gestartet, Start+Ende vergangen",e:"Karte in 'Überfällig' sichtbar mit Vorschlag"},
       {id:"RD-01",g:"Rohdaten",ty:"Manuell",s:"Offen",r:"Rohdaten-Tab zeigt normalisierte Tabelle",c:"Nach CQ-Import",e:"Tab 'Rohdaten' sichtbar, wi_aufwand_h/wi_rem_h korrekt"},
       // v2.38.0 – Persistenz-Regression + Abwesenheits-Remap
@@ -8632,7 +8610,6 @@ function Planungstool(){
         {0:amber,1:'ReleaseView',3:'BC -> directPkgs -> FC -> Pakete. Sortiert nach dueDate'},
         {0:amber,1:'UmplanungView',3:'Analysekarten (OK/Puffer/Umplanen), KPI-Kacheln, XLSX-Export'},
         {0:txtL,1:'GanttHeader',3:'Sticky Header mit Datumsleiste, MA/BC/FC Toggle-Buttons'},
-        {0:txtL,1:'DepArrows',3:'SVG-Pfeile fuer Paket-Abhaengigkeiten (DOM-Overlay)'},
       ];
       var r6=[
         {0:violet,1:'GanttRow',3:'Eine Zeile: Label + pkgId + Gantt-Balken mit Tooltip',tag:'memo',tagColor:violet},
@@ -10153,7 +10130,7 @@ function Planungstool(){
   // Suche fuer die Schnellauswahl. Kap. 18.1/TC-IMP-03: geschlossene bzw.
   // stornierte Workitems erscheinen nicht in der aktiven Suche.
   // v2.58.0: openWorkitems liefert die vollstaendige Liste fuer die Overlays,
-  // die selbst filtern und begrenzen. timeSearch bleibt fuer interne Zwecke.
+  // die selbst filtern und begrenzen.
   // v2.84.0: Buchungsziele sind die EIGENEN offenen Workitems plus alle
   // Abrechnungsnummern. Die Nummern gehoeren keinem Mitarbeiter -- Meetings und
   // Support bucht jeder auf dieselbe Kennung. Ohne erkannten Namen bleiben nur
@@ -10208,18 +10185,6 @@ function Planungstool(){
   var acctTargets=useMemo(function(){
     return timeWiIndex.filter(function(w){return w.isAcct;});
   },[timeWiIndex]);
-
-  function timeSearch(q){
-    var list=openWorkitems;
-    var str=String(q||"").trim().toLowerCase();
-    if(!str)return list.slice(0,12);
-    var toks=str.split(/\s+/);
-    return list.filter(function(w){
-      var hay=(String(w.id)+" "+w.title+" "+w.bc+" "+w.fc).toLowerCase();
-      for(var i=0;i<toks.length;i++){if(hay.indexOf(toks[i])<0)return false;}
-      return true;
-    }).slice(0,12);
-  }
 
   function openNachbuchung(pref){
     var t=new Date();
@@ -11367,102 +11332,6 @@ function Planungstool(){
           );
         })
       )
-    );
-  }
-
-  // ── DepArrows (SVG-Overlay für Abhängigkeitspfeile) ───
-  function DepArrows({containerRef}){
-    var s_paths=useState([]);var paths=s_paths[0],setPaths=s_paths[1];
-    var s_dim=useState({w:0,h:0});var dim=s_dim[0],setDim=s_dim[1];
-
-    function recalc(){
-      if(!showDeps||!containerRef.current)return;
-      var container=containerRef.current;
-      var cRect=container.getBoundingClientRect();
-      setDim({w:container.scrollWidth,h:container.scrollHeight});
-      var arrowList=[];
-      var scrollPar=containerRef.current.parentElement;
-      var sL=scrollPar?scrollPar.scrollLeft:0,sT=scrollPar?scrollPar.scrollTop:0;
-      allPkgs.forEach(function(pkg){
-        if(!pkg.dependencies||!pkg.dependencies.length)return;
-        var toEl=container.querySelector('[data-pkgid="'+pkg.id+'"]');
-        if(!toEl)return;
-        var toRect=toEl.getBoundingClientRect();
-        var tx=toRect.left-cRect.left+sL;
-        var ty=toRect.top-cRect.top+sT+toRect.height/2;
-        var col=pkg.rc||A.violet;
-        pkg.dependencies.forEach(function(depId){
-          var fromEl=container.querySelector('[data-pkgid="'+depId+'"]');
-          if(!fromEl)return;
-          var fromRect=fromEl.getBoundingClientRect();
-          var fx=fromRect.left-cRect.left+sL+fromRect.width;
-          var fy=fromRect.top-cRect.top+sT+fromRect.height/2;
-          var dx=tx-fx, dy=ty-fy;
-          var sameRow=Math.abs(dy)<4;
-          var cpx, cpy1, cpy2;
-          if(sameRow){
-            // Gleiche Zeile: einfache horizontale S-Kurve
-            cpx=Math.max(Math.abs(dx)*0.5,40);
-            cpy1=fy; cpy2=ty;
-          } else {
-            // Andere Zeile: erst rechts raus, dann diagonal, dann links rein
-            cpx=Math.max(Math.abs(dx)*0.5,50);
-            cpy1=fy; cpy2=ty;
-          }
-          arrowList.push({
-            fx:fx,fy:fy,tx:tx,ty:ty,
-            c1x:fx+cpx,c1y:cpy1,
-            c2x:tx-cpx,c2y:cpy2,
-            col:col,
-            sameRow:sameRow,
-            id:depId+"->"+pkg.id
-          });
-        });
-      });
-      setPaths(arrowList);
-    }
-
-    useEffect(function(){
-      recalc();
-      var scrollEl=containerRef.current&&containerRef.current.parentElement;
-      if(scrollEl){scrollEl.addEventListener("scroll",recalc);}
-      var ro=containerRef.current?new ResizeObserver(recalc):null;
-      if(ro)ro.observe(containerRef.current);
-      return function(){if(scrollEl)scrollEl.removeEventListener("scroll",recalc);if(ro)ro.disconnect();};
-    },[allPkgs,showDeps,units,zoom,LW]);
-
-    if(!showDeps||!paths.length)return null;
-
-    // Eindeutige Farben für Marker
-    var uniqueColors=[...new Set(paths.map(function(p){return p.col;}))];
-
-    return React.createElement("svg",{
-      style:{position:"absolute",top:0,left:0,width:dim.w,height:dim.h,pointerEvents:"none",zIndex:6,overflow:"visible"},
-    },
-      React.createElement("defs",null,
-        uniqueColors.map(function(col){
-          var markerId="arr-"+col.replace(/#/g,"");
-          return React.createElement("marker",{key:markerId,id:markerId,
-            markerWidth:8,markerHeight:8,refX:7,refY:4,orient:"auto",markerUnits:"strokeWidth"},
-            React.createElement("path",{d:"M0,0.5 L0,7.5 L8,4 z",fill:col})
-          );
-        })
-      ),
-      paths.map(function(p){
-        var markerId="arr-"+p.col.replace(/#/g,"");
-        var d="M"+p.fx+","+p.fy
-           +" C"+p.c1x+","+p.c1y
-           +" "+p.c2x+","+p.c2y
-           +" "+p.tx+","+p.ty;
-        return React.createElement("path",{
-          key:p.id,d:d,
-          fill:"none",
-          stroke:p.col,
-          strokeWidth:2,
-          strokeOpacity:0.75,
-          markerEnd:"url(#"+markerId+")",
-        });
-      })
     );
   }
 
@@ -17597,14 +17466,6 @@ function Planungstool(){
 
     // Import
     modal==="import"&&React.createElement(ModalWrap,{title:"Daten importieren",icon:"📂",onClose:function(){setModal(null);}},
-      // v3.38.3: eingebettet (Kontor) -> eigener Tab zum Einlesen
-      (function(){var eing=false;try{eing=window.self!==window.top;}catch(e){eing=true;}
-        if(!eing)return null;
-        var url=location.href.split("#")[0].split("?")[0]+"#import";
-        return React.createElement("div",{"data-imp-tab":"1",style:{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap",padding:"10px 14px",marginBottom:14,borderRadius:"var(--r-md)",background:"var(--c-amber-light)",border:"1px solid var(--c-amber-line)",color:"var(--c-amber-ink)",fontSize:"var(--fs-sm)"}},
-          React.createElement("span",{style:{flex:1,minWidth:220}},"Im Kontor eingebettet kommt die Datei in manchen Browsern (Edge) nicht an. Im eigenen Tab klappt es \u2013 der Kontor \u00fcbernimmt die Daten danach von selbst."),
-          React.createElement("a",{href:url,target:"_blank",rel:"noopener",onClick:function(){setModal(null);},
-            style:{padding:"7px 14px",borderRadius:"var(--r-pill)",background:A.mint,color:A.onLight,fontWeight:700,textDecoration:"none",whiteSpace:"nowrap"}},"Im eigenen Tab einlesen \u2197"));})(),
       // ── v2.50.0: Link zur Quelldatei-Erstellung (konfigurierbar) ──
       React.createElement("div",{style:{marginBottom:14}},
         cqUrlEdit===null
@@ -17736,19 +17597,6 @@ function Planungstool(){
         "Basislinie: "+((snapshots.find(function(x){return x.id===baselineId;})||snapshots[0]).name)),
       importState==="success"&&React.createElement("div",{style:{padding:"10px 14px",background:A.mintLight,borderRadius:"var(--r-md)",marginBottom:12,fontSize:"var(--fs-md)",fontWeight:600,color:A.green}},importMsg),
       importWarning&&React.createElement("div",{style:{marginTop:8,padding:"8px 12px",background:"var(--c-amber-light)",border:"1px solid var(--c-amber-line)",borderRadius:"var(--r-md)",fontSize:"var(--fs-sm)",color:"var(--c-amber-ink)",whiteSpace:"pre-line"}},"⚠️ "+importWarning),
-      // v3.38.2: Diagnose zum Mitschicken
-      (function(){var d=window.__impDiag||{},tz="?",eing=false,kb=0;
-        try{tz=window.WBTor?(WBTor.zu()?"zu":"frei"):"kein Tor";}catch(e){}
-        try{eing=window.self!==window.top;}catch(e){eing=true;}
-        try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);kb+=(k.length+(localStorage.getItem(k)||"").length)*2;}}catch(e){}
-        return React.createElement("details",{"data-imp-diag":"1",style:{margin:"4px 0 12px",fontSize:"var(--fs-xs)",color:A.textMid}},
-          React.createElement("summary",{style:{cursor:"pointer"}},"Diagnose (bei Problemen mitschicken)"),
-          React.createElement("div",{style:{fontFamily:"var(--font-mono)",lineHeight:1.7,marginTop:6,userSelect:"text"}},
-            ["Version "+APP_VERSION+" \u00b7 Lizenz-Tor "+tz+" \u00b7 "+(eing?"eingebettet (Kontor)":"eigener Tab"),
-             "Ziehen erkannt: "+(d.ziehen||"\u2013"),"Ablegen angekommen: "+(d.ablegen||"\u2013"),"Auswahl angekommen: "+(d.auswahl||"\u2013"),
-             "Einlesen gestartet: "+(d.handle||"\u2013"),"Status: "+importState+(importMsg?" \u00b7 "+importMsg:""),
-             "Speicher dieser Herkunft: ca. "+Math.round(kb/1024)+" KB von ~5000 KB",
-             "Browser: "+(navigator.userAgent.match(/Edg\/[\d.]+|Chrome\/[\d.]+|Firefox\/[\d.]+|Safari\/[\d.]+/)||[""])[0]].map(function(t,i){return React.createElement("div",{key:i},t);})));})(),
       React.createElement(ABtn,{variant:"secondary",onClick:function(){setModal(null);}},"Schließen")
     ),
 
