@@ -2557,7 +2557,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.37.0";
+var APP_VERSION="3.38.0";
 // v3.35.0: Rollen am Mitarbeiter (Product Owner, Entwickler, Kodierer, Tester) -- steuern das Rollen-Dashboard im Kontor; Lesekopie mit Rollen, Teams und Workitems je Schritt.
 // v3.34.0: Sprint-Karten zeigen Fortschritt (erledigt = Aufwand minus Rest, 50 %-Regel fuer in Arbeit ohne Rem_Eff); Ringe im Sprint-Sync und Bericht rechnen mit demselben Rest.
 // v3.33.0: Sprints -- in Arbeit ohne Rem_Eff zaehlt 50 % des Aufwands als Rest; Rem_Eff="0" wird uebernommen (fiel vorher auf den Gesamtaufwand zurueck); Liste zeigt "Rest x h".
@@ -2603,6 +2603,9 @@ var APP_VERSION="3.37.0";
 // v3.7.0: Sprints je Team -- gemeinsamer Takt fuer alle Teams; Team = Abteilung, im Sprint-Reiter anpassbar (mitglied). Liste, Karten, Kapazitaet und Meldungen gelten fuer das gewaehlte Team; Lesekopie mit Team und teams[].
 // v3.6.0: Sprints -- Team-Sprints mit festen Zeiten, Workitems nach Dringlichkeit in Sprints einplanen (auch ueber mehrere Sprints); Workitems im Sprintzeitraum ausserhalb des Sprints melden sich in der Umplanung. Lesekopie wb-kapazitaetenplaner-sprint fuer das Kontor-Widget.
 // v3.5.1: Review-Anteil im Schritt einstellbar (vlauf.review, Standard 20 %).
+// v3.38.0: Zuschnitt aus der Impact-Analyse (Kontor, wb-impact-analyse): entfallene Schritte bekommen keine
+//   Workitems mehr (Zuordnen gesperrt, offene unangetastete Planer-Workitems fallen beim Planen weg),
+//   der Stand ueberspringt sie, der V-Durchlauf zeigt sie als "entfällt", Lesekopie je Schritt mit entfaellt.
 // v3.37.0: Schnellbuchung aus dem Kontor -- die Zeiterfassung uebernimmt den Eingang wb-zeit-eingang automatisch:
 //   {min} = Dauer ohne Uhrzeit (Buchung heute, ohne Von/Bis), {start} = Timer auf das Workitem (Auftragswechsel wie gewohnt).
 // v3.37.0: Lesekopie je Mitarbeiter mit Wochenstunden (wstd) und Stunden je Tag (std) -- Kontor rechnet die Zeit-Uhr damit.
@@ -4780,8 +4783,20 @@ var VL_REVIEW_ANTEIL=20;
 // nicht erledigt ist, ist der Stand ("arbeit"); ist die Arbeit erledigt, das Review
 // aber nicht, steht der Auftrag im Review. n.i.O. heisst: die Arbeit wird wieder
 // geoeffnet -- dann springt der Stand von selbst zurueck. ws: Workitems mit k.
-function vlStand(ws){
-  var alle=(ws||[]).filter(Boolean);if(!alle.length)return null;
+// v3.38.0: Zuschnitt aus der Impact-Analyse im Kontor. Planer-Schritt entfaellt, wenn alle seine
+// Teile im Kontor-Ablauf entfallen (SWE.1 = System L1-L2 + Interfaces L3-L4, SWE.2 = Wirkkette + im Cluster).
+// Rueckgabe {"SWE.2":"Begruendung", ...}; nur lesen -- die Hoheit liegt beim Kontor.
+var VL_ZUSCHNITT_TEILE={"SWE.1":["s1","s3"],"SWE.2":["s2","s4"],"SWE.3":["s5"],"SWE.4":["t4"],"SWE.5":["t5"],"SWE.6":["t6"]};
+function vlZuschnitt(iid){
+  var ia;try{ia=JSON.parse(localStorage.getItem("wb-impact-analyse")||"{}");}catch(e){ia={};}
+  var z=(ia&&ia[iid]&&ia[iid].zuschnitt)||{},out={};
+  Object.keys(VL_ZUSCHNITT_TEILE).forEach(function(k){var t=VL_ZUSCHNITT_TEILE[k];
+    if(t.every(function(x){return z[x]&&z[x].weg;})){var g=t.map(function(x){return (z[x].grund||"").trim();}).filter(function(v,i,a){return v&&a.indexOf(v)===i;});out[k]=g.join("; ")||"ohne Begründung";}});
+  return out;
+}
+function vlStand(ws,weg){
+  weg=weg||{};
+  var alle=(ws||[]).filter(function(w){return w&&!weg[w.k];});if(!alle.length)return null;
   var txt={"new":"offen","started":"in Arbeit","blocked":"blockiert","closed":"erledigt"};
   for(var i=0;i<VL_SCHRITTE.length;i++){var s=VL_SCHRITTE[i];
     var im=alle.filter(function(w){return w.k===s.k;});if(!im.length)continue;
@@ -5111,7 +5126,8 @@ function vlLesekopie(vl,idx,rels,emps,angemeldet,rollen){
         fcPlan:(x.fcs||[]).filter(function(f){return f.name;}).map(function(f){return {name:f.name,plan:String(f.plan||"").slice(0,10)};}), // v3.4.1
         aufwand:Number(a.aufwand)||x.e||0,imV:wis.length>0,beteiligt:bet,
         l1:l1?[{id:iid+"-L1",t:l1.length>4000?l1.slice(0,4000)+"…":l1}]:[],
-        ordner:a.ordner||{link:""},schritte:sch,stand:vlStand(alleWs), // v3.36.0
+        ordner:a.ordner||{link:""},schritte:(function(){var w=vlZuschnitt(iid);Object.keys(w).forEach(function(k){sch[k]=Object.assign({},sch[k]||{k:k,status:"",mitarbeiter:[]},{entfaellt:w[k]});});return sch;})(),
+        stand:vlStand(alleWs,vlZuschnitt(iid)), // v3.36.0, v3.38.0 ohne entfallene Schritte
         cq:cq.length?{workitems:cq.length,status:cqSt,
           start:cq.reduce(function(m,p){return p.start&&(!m||p.start<m)?p.start:m;},""),
           ende:cq.reduce(function(m,p){return p.end&&p.end>m?p.end:m;},"")}:null};
@@ -15442,9 +15458,15 @@ function Planungstool(){
   // fruehestes BC-Ziel zuerst). alle=true ueberschreibt auch Detailplanung.
   function vlPlanenIn(n,iid,alle){
     var a=n.auftraege[iid];if(!a)return;
+    // v3.38.0: Zuschnitt aus der Impact-Analyse -- offene Planer-Workitems entfallener Schritte, auf die
+    // noch nichts geleistet ist, fallen weg; begonnene bleiben stehen (Hinweis im V-Durchlauf).
+    var weg=vlZuschnitt(iid);
+    Object.keys(a.wis||{}).forEach(function(id){var w=a.wis[id];
+      if(w&&weg[w.k]&&w.lcs!=="closed"&&w.lcs!=="started"&&!(Number(w.h)>0&&w.rest!=null&&Number(w.rest)<Number(w.h)))delete a.wis[id];});
     var prev=[];
     VL_SCHRITTE.forEach(function(s){
       var ws=vlWisVon(a,s.k),cq=vlCqVon(a,s.k);if(!ws.length&&!cq.length)return;
+      if(weg[s.k])return; // v3.38.0: entfallener Schritt ist kein Vorgaenger
       // v3.5.0: Review folgt der Entwicklung im selben Schritt; der naechste Schritt wartet auf beide
       var ent=ws.filter(function(w){return !vlIstReview(w);}).map(function(w){return w.id;}).concat(cq.filter(function(w){return !vlIstReview(w);}).map(function(w){return w.id;}));
       ws.forEach(function(w){w.deps=vlIstReview(w)&&ent.length?ent.slice():prev.slice();});
@@ -15465,6 +15487,9 @@ function Planungstool(){
   // v3.5.0: rolle "review" = zweite Ablage im Schritt; vonRolle = woher der Avatar gezogen wurde
   function vlZuordnen(iid,k,ma,von,rolle,vonRolle){
     if(!ma)return;
+    // v3.38.0: Schritt entfaellt laut Impact-Analyse -> nicht zuordnen
+    var wegZ=k?vlZuschnitt(iid)[k]:null;
+    if(wegZ){setToast(k+" entf\u00e4llt laut Impact-Analyse: "+wegZ);setTimeout(function(){setToast(null);},3500);setVlWahl(null);return;}
     var rev=rolle==="review",vrev=vonRolle==="review";
     vlAendern(function(n){
       var a=vlAnlegen(n,iid),titel=(issueIdxRaw&&issueIdxRaw[iid]&&issueIdxRaw[iid].t)||iid;
@@ -15623,12 +15648,15 @@ function Planungstool(){
         React.createElement("polyline",{points:linie,fill:"none",stroke:A.borderMid,strokeWidth:1.5,vectorEffect:"non-scaling-stroke",strokeDasharray:"4 3"})),
       VL_SCHRITTE.map(function(s){
         var l=VL_LAGE[s.k],ws=wis.filter(function(w){return w.k===s.k;}),cs=cqZu.filter(function(w){return w.k===s.k;}),st=vlSchrittStatus(ws.concat(cs));
-        var ziel=!!wahl&&darf;
+        var wegS=vlZuschnitt(iid)[s.k]; // v3.38.0
+        var ziel=!!wahl&&darf&&!wegS;
         return React.createElement("div",Object.assign({key:s.k,"data-vl-step":s.k,
-          title:s.k+" · "+s.n+" ("+s.w+")"+(st?"\nStatus: "+statusText[st]:"")+(darf?"\nMitarbeiter hierher ziehen":""),
+          title:s.k+" · "+s.n+" ("+s.w+")"+(wegS?"\nEntf\u00e4llt laut Impact-Analyse: "+wegS:"")+(st?"\nStatus: "+statusText[st]:"")+(darf&&!wegS?"\nMitarbeiter hierher ziehen":""),
           style:{position:"absolute",left:l[0]+"%",top:l[1],width:"12.5%",height:84,boxSizing:"border-box",
             background:A.surface,border:(ziel?"1.5px dashed "+A.mint:"1px solid "+A.border),borderTop:"3px solid "+statusFarbe[st],
-            borderRadius:"var(--r-md)",padding:"3px 5px",display:"flex",flexDirection:"column",gap:2,cursor:ziel?"copy":"default",overflow:"hidden"}},aufStep(s.k)),
+            borderRadius:"var(--r-md)",padding:"3px 5px",display:"flex",flexDirection:"column",gap:2,cursor:ziel?"copy":"default",overflow:"hidden",
+            opacity:wegS?.45:1,borderStyle:wegS?"dashed":undefined}},aufStep(s.k)),
+          wegS?React.createElement("span",{"data-vl-weg":s.k,style:{position:"absolute",right:4,bottom:3,fontSize:9,fontWeight:800,letterSpacing:".06em",color:A.textMid}},"ENTF\u00c4LLT"):null,
           React.createElement("div",{style:{display:"flex",justifyContent:"space-between",gap:4,alignItems:"baseline"}},
             React.createElement("b",{style:{fontSize:"var(--fs-2xs)",color:A.text,whiteSpace:"nowrap"}},s.k==="EIN"||s.k==="ABS"?s.n:s.k),
             React.createElement("span",{style:Object.assign({},klein,{whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"})},s.k==="EIN"||s.k==="ABS"?"":s.n)),
@@ -15723,7 +15751,7 @@ function Planungstool(){
       // v3.36.0: Stand -- bei welchem Schritt (Arbeit oder Review) der Auftrag gerade steht
       (function(){var alle=wis.map(function(w){return w;}).concat(cqAlle.filter(function(p){return a&&a.cq&&a.cq[p.id];}).map(function(p){
           return Object.assign(vlCqAlsWi(p,(function(){var m={};employees.forEach(function(e){m[e.id]=e.name;});return m;})()),{k:a.cq[p.id]});}));
-        var st=vlStand(alle);if(!st)return null;
+        var st=vlStand(alle,vlZuschnitt(iid));if(!st)return null;
         var f=st.phase==="fertig"?A.mint:st.status==="blocked"?(A.coral||"#E8697D"):st.status==="started"?(A.amber||"#E0A030"):A.textMid;
         return React.createElement("span",{"data-vl-stand":iid,title:"Stand des Auftrags"+(st.ma?" \u00b7 dran: "+st.ma:""),
           style:{display:"inline-flex",alignItems:"center",gap:6,padding:"2px 10px 2px 4px",borderRadius:"var(--r-pill)",border:"1px solid "+f,fontSize:"var(--fs-xs)",color:A.text}},
