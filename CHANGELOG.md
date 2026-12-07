@@ -2,6 +2,11 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.41.0
+
+- Flow zeigt nur noch Issues ohne Workitems oder mit mindestens einem Workitem eines eingeblendeten Mitarbeiters (Maik). Maßgeblich sind die offenen Workitems; Workitems ohne Mitarbeiter zählen wie „noch keine“, damit die offene Zuordnung sichtbar bleibt.
+- Zeit-Lasche: Uhr und Fenster fahren gemeinsam von rechts rein und wieder raus (#70).
+
 ## v3.40.0
 
 - Zeit-Lasche (WBZeit-Block) wie die Notiz-Lasche: Issue wählen, Timer starten/stoppen, 5 · 15 · 30 min (Maik). Die Zeiterfassung übernimmt aus `wb-zeit-eingang` jetzt auch Stopps; Start und Stopp gelten zur vermerkten Uhrzeit, Kommentar nennt das Werkzeug.
