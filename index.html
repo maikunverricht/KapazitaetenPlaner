@@ -33,7 +33,7 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
     :root{
       --c-mint:#2FA894;
       --c-mint-light:#DDF2EE;
-      --c-purple:#5B47C9;
+      --c-purple:#C98A0C;
       --c-coral:#CF4249;
       --c-coral-light:#FBE4E5;
       --c-amber:#E0A21F;
@@ -42,8 +42,8 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
       --c-green-light:#E4F2E5;
       --c-sky:#3E82CC;
       --c-sky-light:#E2ECF8;
-      --c-violet:#6E5BD6;
-      --c-violet-light:#ECE8FA;
+      --c-violet:#C98A0C;
+      --c-violet-light:#FBF0D6;
       --c-bg:#EEF1F6;
       --c-surface:#FFFFFF;
       --c-border:#DCE1E9;
@@ -51,7 +51,7 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
       --c-text:#111923;
       --c-text-mid:#4A5563;
       --c-text-light:#5B6573;
-      --c-p1:#7C5CFC;
+      --c-p1:#C98A0C;
       --c-p2:#00D9A3;
       --c-p3:#FF6B6B;
       --c-p4:#FFB84D;
@@ -74,7 +74,7 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
       --c-heat-high:#D2704A;
       --c-abs-urlaub:#3E82CC;
       --c-abs-krank:#B0569A;
-      --c-abs-gleitzeit:#8A6FD1;
+      --c-abs-gleitzeit:#A56B2F;
       --c-abs-sonstiges:#8D96A3;
       --c-abs-feiertag:#5D6B82;
       --c-scroll-track:#E4E8EF;
@@ -112,7 +112,7 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
       color-scheme:dark;
       --c-mint:#63D9C4;
       --c-mint-light:#12342F;
-      --c-purple:#6A55D8;
+      --c-purple:#F2B33D;
       --c-coral:#C9464F;
       --c-coral-light:#3A1A1E;
       --c-amber:#F2B33D;
@@ -121,8 +121,8 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
       --c-green-light:#15301E;
       --c-sky:#3F82CF;
       --c-sky-light:#152A40;
-      --c-violet:#7360D6;
-      --c-violet-light:#221F3D;
+      --c-violet:#F7CF83;
+      --c-violet-light:#33270F;
       --c-bg:#0A121B;
       --c-surface:#121B26;
       --c-border:#26344A;
@@ -170,7 +170,7 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
         color-scheme:dark;
         --c-mint:#63D9C4;
         --c-mint-light:#12342F;
-        --c-purple:#6A55D8;
+        --c-purple:#F2B33D;
         --c-coral:#C9464F;
         --c-coral-light:#3A1A1E;
         --c-amber:#F2B33D;
@@ -179,8 +179,8 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
         --c-green-light:#15301E;
         --c-sky:#3F82CF;
         --c-sky-light:#152A40;
-        --c-violet:#7360D6;
-        --c-violet-light:#221F3D;
+        --c-violet:#F7CF83;
+        --c-violet-light:#33270F;
         --c-bg:#0A121B;
         --c-surface:#121B26;
         --c-border:#26344A;
@@ -268,6 +268,73 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
     @media print{.wb-bg,.wb-grain{display:none !important;}
       .glass,.cfg-panel,.glass-modal{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;background:#fff !important;box-shadow:none !important;}}
 
+
+    /* ── v3.39.0: Design wie „Meine Firma“ im Kontor ─────────────────────
+       Kopfzeile schwebt als Glasleiste, das Dashboard beginnt mit einer Bühne
+       (Datum, Satz zum Stand, Chips, Ring), die Kacheln tragen farbige Symbole. */
+    .glass-bar{margin:10px 14px 0;border:1px solid var(--glass-edge) !important;border-radius:20px;}
+    @media (min-width:768px){
+      #sidebar.glass-side{margin:10px 0 10px 10px;height:calc(100% - 20px) !important;border:1px solid var(--glass-edge) !important;border-radius:22px;}
+    }
+    .wb-item.on{background:color-mix(in srgb,var(--c-amber) 13%,transparent);}
+    .kp-side-eb{display:flex;align-items:center;gap:10px;}
+    .kp-side-eb::before{content:"";width:22px;height:1px;background:var(--c-amber);}
+    .kp-buehne{display:grid;grid-template-columns:1fr auto;gap:28px;align-items:center;margin:2px 0 16px;}
+    .kp-eyebrow{display:flex;align-items:center;gap:12px;font-family:var(--font-mono);font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--c-text-light);}
+    .kp-eyebrow::before{content:"";width:28px;height:1px;background:var(--c-amber);}
+    .kp-lead{font-size:clamp(21px,2.3vw,32px);font-weight:600;font-stretch:112%;letter-spacing:-.025em;line-height:1.14;color:var(--c-text-mid);max-width:28ch;margin:12px 0 14px;overflow-wrap:anywhere;}
+    .kp-lead b{color:var(--c-text);font-weight:800;}
+    .kp-chips{display:flex;flex-wrap:wrap;gap:8px;}
+    .kp-chip{--c:var(--c-amber);display:inline-flex;align-items:center;gap:9px;min-height:34px;padding:5px 14px 5px 11px;border-radius:999px;font-size:14px;color:var(--c-text);
+      background:color-mix(in srgb,var(--c) 13%,transparent);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);}
+    .kp-chip i{width:8px;height:8px;flex:none;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent);}
+    .kp-chip.rot{--c:var(--c-coral);}.kp-chip.tuerkis{--c:var(--c-mint);}
+    .kp-aktionen{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+    .kp-sp{height:32px;padding:0 13px;border-radius:999px !important;border:1px solid var(--c-border) !important;background:var(--glass) !important;
+      font:600 13px/1 var(--font-body) !important;color:var(--c-text-mid) !important;cursor:pointer;}
+    .kp-sp:hover,.kp-sp.an{border-color:var(--c-amber) !important;color:var(--c-text) !important;}
+    .kp-orb-wrap{display:grid;justify-items:center;gap:8px;}
+    .kp-orb{--p:0;--c:var(--c-mint);position:relative;width:196px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;}
+    .kp-orb.warn{--c:var(--c-amber);}.kp-orb.rot{--c:var(--c-coral);}
+    .kp-orb::before{content:"";position:absolute;inset:-12%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 28%,transparent),transparent 62%);filter:blur(24px);opacity:.6;}
+    .kp-ring{position:absolute;inset:0;border-radius:50%;
+      background:conic-gradient(var(--c) 0deg,var(--c) calc(var(--p)*360deg),color-mix(in srgb,var(--c-text-light) 22%,transparent) calc(var(--p)*360deg + .5deg));
+      -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 11px),#000 calc(100% - 10px));mask:radial-gradient(farthest-side,transparent calc(100% - 11px),#000 calc(100% - 10px));}
+    .kp-skala{position:absolute;inset:15px;border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--c-text-light) 30%,transparent) 0 .6deg,transparent .6deg 7.5deg);
+      -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));}
+    .kp-kopf{position:absolute;inset:0;transform:rotate(calc(var(--p)*360deg));}
+    .kp-kopf i{position:absolute;left:50%;top:-3px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#fff;
+      box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 40%,transparent),0 0 18px 4px color-mix(in srgb,var(--c) 55%,transparent);}
+    .kp-scheibe{position:absolute;inset:22px;border-radius:50%;background:var(--glass-strong);border:1px solid var(--glass-edge);box-shadow:var(--glass-shadow);
+      -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);}
+    .kp-orb-in{position:relative;z-index:1;text-align:center;padding:0 18px;}
+    .kp-zustand{display:inline-flex;align-items:center;gap:7px;font-family:var(--font-mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--c);}
+    .kp-zustand i{width:7px;height:7px;border-radius:50%;background:var(--c);}
+    .kp-zeit{font-family:var(--font-mono);font-size:34px;font-weight:500;letter-spacing:-.03em;line-height:1.1;margin:6px 0 2px;color:var(--c-text);}
+    .kp-zeit small{font-size:.42em;color:var(--c-text-mid);}
+    .kp-seit{font-size:12px;color:var(--c-text-mid);margin:0 0 8px;}
+    .kp-orb-knopf{height:31px;padding:0 14px;border-radius:999px;border:0;font:600 13px/1 var(--font-body);background:var(--c-amber);color:#12171F;cursor:pointer;
+      box-shadow:0 10px 26px -8px color-mix(in srgb,var(--c-amber) 70%,transparent);}
+    .kp-wahl{display:inline-flex;padding:3px;border-radius:999px;border:1px solid var(--c-border);background:var(--glass);}
+    .kp-wahl button{height:26px;padding:0 13px;border:0;border-radius:999px;background:transparent;font:600 12.5px/1 var(--font-body);color:var(--c-text-mid);cursor:pointer;}
+    .kp-wahl button.an{background:var(--c-amber);color:#12171F;}
+    .kp-k{border-radius:22px !important;}
+    .kp-k::before{content:"";position:absolute;width:260px;height:260px;right:-100px;top:-120px;border-radius:50%;pointer-events:none;
+      background:radial-gradient(circle,color-mix(in srgb,var(--c,var(--c-amber)) 24%,transparent),transparent 66%);opacity:.8;}
+    .kp-k > *{position:relative;}
+    .kp-ic{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;color:#fff;
+      background:linear-gradient(145deg,color-mix(in srgb,var(--c) 68%,#fff) 0%,var(--c) 45%,color-mix(in srgb,var(--c) 62%,#000) 100%);
+      box-shadow:inset 0 1px 1px rgba(255,255,255,.5),inset 0 -5px 10px rgba(0,0,0,.16),0 8px 18px -8px color-mix(in srgb,var(--c) 80%,transparent);}
+    .kp-ic svg{width:19px;height:19px;}
+    .kp-nm{flex:1;min-width:0;}
+    .kp-nm small{display:block;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--c-text-light);}
+    .kp-nm b{display:block;font-size:15px;font-weight:700;font-stretch:108%;letter-spacing:-.01em;line-height:1.2;}
+    @media (max-width:700px){
+      .glass-bar{margin:8px 8px 0;}
+      .kp-buehne{grid-template-columns:1fr;gap:14px;}
+      .kp-orb-wrap{order:-1;}
+      .kp-lead{max-width:none;}
+    }
     /* ── v2.92.0: Navigation nach der Werkbank ─────────────────────────
        Desktop: der "rote Faden" -- eine feine Linie, die aktive Ansicht
        sitzt als leuchtende Raute darauf. Keine Kaesten um die Eintraege.
@@ -284,11 +351,11 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
     .wb-item .wb-ico{color:var(--c-text-light);transition:color .25s;}
     .wb-item:hover .wb-ico{color:var(--c-text-mid);}
     .wb-item.on{color:var(--c-text);font-weight:700;}
-    .wb-item.on .wb-ico{color:var(--c-mint-ink);}
+    .wb-item.on .wb-ico{color:var(--c-amber-ink);}
     .wb-item::before{content:"";position:absolute;left:17px;top:50%;width:9px;height:9px;border-radius:2px;
       transform:translateY(-50%) rotate(45deg) scale(.4);background:var(--c-border-mid);transition:transform .45s cubic-bezier(.2,.8,.2,1),background .45s,box-shadow .45s;}
-    .wb-item.on::before{transform:translateY(-50%) rotate(45deg) scale(1);background:var(--c-mint);
-      box-shadow:0 0 14px -1px var(--c-mint);}
+    .wb-item.on::before{transform:translateY(-50%) rotate(45deg) scale(1);background:var(--c-amber);
+      box-shadow:0 0 14px -1px var(--c-amber);}
     .wb-nav .wb-eyebrow{padding-left:38px !important;}
     .wb-badge{margin-left:auto;font-family:var(--font-mono);font-size:var(--fs-2xs);font-weight:700;
       color:var(--c-coral-ink);background:var(--c-coral-light);border-radius:var(--r-pill);padding:1px 7px;}
@@ -298,7 +365,7 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
     .wb-rail-btn{position:relative;width:36px;height:34px;display:grid;place-items:center;border:none;cursor:pointer;
       background:var(--c-surface);color:var(--c-text-light);border-radius:var(--r-md);transition:color .25s;}
     .wb-rail-btn:hover{color:var(--c-text);}
-    .wb-rail-btn.on{color:var(--c-on-mint);background:var(--c-mint);box-shadow:0 0 16px -2px var(--c-mint);border-radius:50%;}
+    .wb-rail-btn.on{color:#12171F;background:var(--c-amber);box-shadow:0 0 16px -2px var(--c-amber);border-radius:50%;}
     /* Dock (nur schmal) */
     .wb-dock,.wb-scrim{display:none;}
     @media (max-width:767px){
@@ -316,12 +383,12 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
     .wb-dock-btn{position:relative;width:48px;height:58px;display:grid;place-items:center;border:none;background:none;
       cursor:pointer;color:var(--c-text-mid);padding:0;transition:color .25s;}
     .wb-dock-btn .wb-dock-name{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);white-space:nowrap;
-      font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--c-mint-ink);opacity:0;}
+      font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--c-amber-ink);opacity:0;}
     .wb-dock-btn .wb-bead{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;
       transition:transform .45s cubic-bezier(.2,.8,.2,1),background .45s,box-shadow .45s,color .45s;}
-    .wb-dock-btn.on .wb-bead{width:46px;height:46px;transform:translateY(-20px);color:var(--c-on-mint);
-      background:radial-gradient(circle at 36% 26%,rgba(255,255,255,.4) 0%,rgba(255,255,255,0) 46%),var(--c-mint);
-      box-shadow:0 0 24px -2px var(--c-mint),0 6px 14px rgba(0,0,0,.25),inset 0 -6px 14px rgba(0,0,0,.15);}
+    .wb-dock-btn.on .wb-bead{width:46px;height:46px;transform:translateY(-20px);color:#12171F;
+      background:radial-gradient(circle at 36% 26%,rgba(255,255,255,.4) 0%,rgba(255,255,255,0) 46%),var(--c-amber);
+      box-shadow:0 0 24px -2px var(--c-amber),0 6px 14px rgba(0,0,0,.25),inset 0 -6px 14px rgba(0,0,0,.15);}
     .wb-dock-btn.on .wb-dock-name{opacity:1;}
     .wb-dock-btn .wb-dot{position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--c-coral);}
     html[data-fx="off"] .wb-dock{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--c-surface);}
@@ -1761,7 +1828,7 @@ if(typeof window!=="undefined"){window.alpha=alpha;window.tint=tint;window.A_HEX
 var PKG_COLORS    = [A_HEX.p1,A_HEX.p2,A_HEX.p3,A_HEX.p4,A_HEX.p5,A_HEX.p6,A_HEX.p7,A_HEX.p8,A_HEX.p9,A_HEX.p10]; // v2.89.0: Hex, wird gespeichert
 // v2.42.0: Eskalationsfarben (Coral/Amber/Gruen) aus der MA-Palette entfernt --
 // sie kollidierten mit Ampel- und Ueberlastfarben und wirkten irrefuehrend.
-var AVATAR_COLORS = ["#7C5CFC","#4DA6FF","#FF8FD8","#06B6D4","#C084FC","#64748B","#EC4899","#0EA5E9"];
+var AVATAR_COLORS = ["#C98A0C","#4DA6FF","#FF8FD8","#06B6D4","#D9A86C","#64748B","#EC4899","#0EA5E9"];
 function getAvatarColor(i){ return AVATAR_COLORS[i%AVATAR_COLORS.length]; }
 
 // v2.44.0: Spaltendefinition der Flow-Liste global -- Reihenfolge und Breite
@@ -2372,7 +2439,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.38.5";
+var APP_VERSION="3.39.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -5923,8 +5990,32 @@ function ImportBriefOverlay(p){
 // jedem Tastendruck verloren und Ereignisse konnten ins Leere laufen.
 function Inp(p){return React.createElement("div",{style:{marginBottom:14}},p.label&&React.createElement("div",{style:{fontSize:"var(--fs-sm)",color:A.textMid,marginBottom:5,fontWeight:600}},p.label),React.createElement("input",{type:p.type||"text",placeholder:p.placeholder,value:p.value,onChange:function(e){p.onChange(e.target.value);},style:{width:"100%",background:A.bg,border:"1.5px solid "+A.border,borderRadius:"var(--r-lg)",padding:"10px 14px",color:A.text,fontSize:"var(--fs-base)",boxSizing:"border-box",outline:"none"},onFocus:function(e){e.target.style.borderColor=A.mint;},onBlur:function(e){e.target.style.borderColor=A.border;}}));}
 function Sel(p){return React.createElement("div",{style:{marginBottom:14}},p.label&&React.createElement("div",{style:{fontSize:"var(--fs-sm)",color:A.textMid,marginBottom:5,fontWeight:600}},p.label),React.createElement("select",{value:p.value,onChange:function(e){p.onChange(e.target.value);},style:{width:"100%",background:A.bg,border:"1.5px solid "+A.border,borderRadius:"var(--r-lg)",padding:"10px 14px",color:A.text,fontSize:"var(--fs-base)"}},p.children));}
-function ABtn(p){var v=p.variant||"primary",bg=v==="primary"?A.mint:v==="danger"?A.coral:A.bg,col=v==="primary"?A.onLight:v==="danger"?"var(--c-on-accent)":A.textMid;return React.createElement("button",{onClick:p.onClick,style:{background:bg,border:"none",borderRadius:"var(--r-lg)",padding:"10px 20px",color:col,fontSize:"var(--fs-base)",fontWeight:700,cursor:"pointer",width:"100%",marginTop:6,display:"flex",alignItems:"center",justifyContent:"center",gap:6}},p.icon&&React.createElement("span",null,p.icon),p.children);}
-function PillBtn(p){return React.createElement("button",{onClick:p.onClick,style:{padding:"5px 12px",borderRadius:"var(--r-pill)",cursor:"pointer",fontSize:"var(--fs-sm)",fontWeight:600,border:"1.5px solid "+(p.active?A.mint:A.border),background:p.active?A.mintLight:"transparent",color:p.active?A.text:A.textLight}},p.children);}
+// v3.39.0: Symbol und Farbe je Dashboard-Kachel (wie die Kacheln in „Meine Firma“)
+var KP_KACHEL=(function(){
+  var am="var(--c-amber)",tu="var(--c-mint)",ro="var(--c-coral)",bl="var(--c-sky)";
+  var P={
+    sonne:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',
+    los:'<path d="M8 5.5v13l10-6.5z"/>',
+    runter:'<path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/>',
+    uhr:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+    paket:'<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>',
+    fahne:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+    balken:'<path d="M5 20V10M12 20V4M19 20v-7"/>',
+    stufen:'<path d="M4 18h5v-5h5V8h6"/>',
+    kalender:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    vergleich:'<path d="M7 4v16M17 4v16M4 8h6M14 16h6"/>',
+    raster:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+    warn:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>',
+    person:'<circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+    luecke:'<path d="M4 12h5M15 12h5M9 8v8M15 8v8"/>',
+    schild:'<path d="M12 3l8 3v6c0 4.5-3.5 8-8 9-4.5-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'};
+  var K={M0:[am,"sonne"],M1:[tu,"los"],M3:[ro,"runter"],M5:[bl,"uhr"],M6:[am,"paket"],M7:[tu,"fahne"],M8:[am,"balken"],
+    M9:[tu,"stufen"],M10:[bl,"kalender"],M11:[bl,"vergleich"],M12:[tu,"raster"],M13:[tu,"uhr"],
+    P1:[am,"balken"],P2:[ro,"runter"],P3:[ro,"warn"],P4:[bl,"person"],P5:[am,"luecke"],P6:[bl,"kalender"],P7:[bl,"vergleich"],P8:[tu,"schild"]};
+  return function(tag){var k=K[tag]||[am,"raster"];return {farbe:k[0],svg:P[k[1]]};};
+})();
+function ABtn(p){var v=p.variant||"primary",bg=v==="primary"?A.amber:v==="danger"?A.coral:A.bg,col=v==="primary"?A.onLight:v==="danger"?"var(--c-on-accent)":A.textMid;return React.createElement("button",{onClick:p.onClick,style:{background:bg,border:"none",borderRadius:"var(--r-lg)",padding:"10px 20px",color:col,fontSize:"var(--fs-base)",fontWeight:700,cursor:"pointer",width:"100%",marginTop:6,display:"flex",alignItems:"center",justifyContent:"center",gap:6}},p.icon&&React.createElement("span",null,p.icon),p.children);}
+function PillBtn(p){return React.createElement("button",{onClick:p.onClick,style:{padding:"5px 12px",borderRadius:"var(--r-pill)",cursor:"pointer",fontSize:"var(--fs-sm)",fontWeight:600,border:"1.5px solid "+(p.active?A.amber:A.border),background:p.active?A.amberLight:"transparent",color:p.active?A.text:A.textLight}},p.children);}
 function ModalWrap(p){return React.createElement("div",{style:{position:"fixed",inset:0,background:"rgb(var(--c-ink-rgb) / 0.4)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:100}},React.createElement("div",{className:"glass-modal",style:{background:A.surface,borderRadius:"var(--r-xl)",padding:28,width:520,maxWidth:"92vw",boxShadow:"0 20px 60px rgb(var(--c-ink-rgb) / 0.15)",maxHeight:"90vh",overflowY:"auto"}},React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:24}},React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10}},p.icon&&React.createElement("span",{style:{fontSize:"var(--fs-2xl)"}},p.icon),React.createElement("span",{style:{color:A.text,fontWeight:700,fontSize:"var(--fs-xl)"}},p.title)),React.createElement("button",{onClick:p.onClose,style:{width:32,height:32,borderRadius:"50%",background:A.bg,border:"none",color:A.textMid,cursor:"pointer",fontSize:"var(--fs-xl)"}},"x")),p.children));}
 
 function Planungstool(){
@@ -12717,6 +12808,8 @@ function Planungstool(){
   function DashboardView(){
     var todayStr=dateStr(new Date());
     var s_cfg=useState(false); var showCardCfg=s_cfg[0],setShowCardCfg=s_cfg[1]; // v2.53.0
+    // v3.39.0: Ring der Bühne zeigt die Woche (geplant gegen Kapazität) oder heute gebucht -- wählbar
+    var s_ring=useState(function(){try{return localStorage.getItem("ptool_dash_ring")==="heute"?"heute":"woche";}catch(e){return "woche";}});
     var me=useMemo(function(){return matchEmployeeByName(dashUser,employees);},[dashUser,employees]);
 
     // capEnd je WI aus der Analyse -- gleiche Quelle wie die BC-Planung,
@@ -12788,8 +12881,8 @@ function Planungstool(){
     }
 
     // ── Bausteine ────────────────────────────────────────────────────
-    var CARD={background:A.surface,border:"1px solid "+A.border,borderRadius:"var(--r-xl)",
-      padding:"14px 15px",display:"flex",flexDirection:"column",minWidth:0,minHeight:0,overflow:"hidden"};
+    var CARD={position:"relative",background:A.surface,border:"1px solid "+A.border,borderRadius:"var(--r-xl)",
+      padding:"15px 16px",display:"flex",flexDirection:"column",minWidth:0,minHeight:0,overflow:"hidden"};
     function Card(p){
       // Kinder kommen wie bei createElement als weitere Argumente
       var kids=Array.prototype.slice.call(arguments,1);
@@ -12802,12 +12895,12 @@ function Planungstool(){
       // verlangt Keys, und ohne sie ordnet React beim Umsortieren Zustaende
       // der falschen Kachel zu.
       return React.createElement.apply(null,[
-        "div",{key:p.tag,className:"glass","data-dash-wide":p.wide?"1":undefined,style:Object.assign({},CARD,
-          p.wide?{gridColumn:"1/-1"}:{},ord>=0?{order:ord}:{})},
-        React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,marginBottom:11}},
-          React.createElement("span",{style:{fontFamily:"var(--font-mono)",fontSize:"var(--fs-2xs)",fontWeight:700,
-            color:A.textLight,border:"1px solid "+A.border,borderRadius:"var(--r-sm)",padding:"1px 5px"}},p.tag),
-          React.createElement("span",{style:{fontSize:"var(--fs-md)",fontWeight:700,flex:1,minWidth:0}},p.title),
+        "div",{key:p.tag,className:"glass kp-k","data-dash-wide":p.wide?"1":undefined,style:Object.assign({},CARD,
+          {"--c":KP_KACHEL(p.tag).farbe},p.wide?{gridColumn:"1/-1"}:{},ord>=0?{order:ord}:{})},
+        React.createElement("div",{style:{display:"flex",alignItems:"center",gap:11,marginBottom:12}},
+          React.createElement("span",{className:"kp-ic","aria-hidden":"true"},React.createElement("svg",{viewBox:"0 0 24 24",fill:"none",
+            stroke:"currentColor",strokeWidth:1.9,strokeLinecap:"round",strokeLinejoin:"round",dangerouslySetInnerHTML:{__html:KP_KACHEL(p.tag).svg}})),
+          React.createElement("div",{className:"kp-nm"},React.createElement("small",null,p.tag),React.createElement("b",null,p.title)),
           p.badge||null
         ),
         // v3.24.0: Inhalt rollt in der Kachel, wenn das Raster die Hoehe vorgibt
@@ -13304,26 +13397,72 @@ function Planungstool(){
     }
 
     // ── Kopf + Weiche ────────────────────────────────────────────────
-    var initials=String(dashUser||"?").split(" ").map(function(w){return w.charAt(0);})
-      .join("").slice(0,2).toUpperCase()||"?";
+    // v3.39.0: Bühne wie „Meine Firma“ -- Datum, Satz zum Stand, Chips, Ring
+    var kpHrs=function(h){return String(Math.round(h*10)/10).replace(".",",")+"\u00a0h";};
+    var kpHM=function(sec){var m=Math.round(sec/60);return Math.floor(m/60)+":"+("0"+(m%60)).slice(-2);};
+    var kpHeuteD=new Date();
+    var kpEyebrow=kpHeuteD.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})+" \u00b7 KW "+isoWeek(kpHeuteD)
+      +(me?" \u00b7 "+me.name:dashUser?"":" \u00b7 Planersicht");
+    var kpB=briefing&&briefing.board?briefing.board:null;
+    var kpSp=function(k){return kpB?(kpB.filter(function(x){return x.k===k;})[0]||null):null;};
+    var kpUe=kpSp("ueber"),kpSt=kpSp("start"),kpFa=kpSp("faellig");
+    var kpLead,kpChips=[];
+    if(!employees.length){
+      kpLead=["Noch keine Daten","lies \u00fcber \u201eDaten\u201c einen ClearQuest-Export ein."];
+    }else if(me){
+      var kpMeine=allPkgs.filter(function(p){return p.employee===me.id&&p.lcs!=="closed";});
+      var kpJetzt=kpMeine.filter(function(p){return p.start<=todayStr&&p.end>=todayStr;}).sort(function(a,b){return a.end<b.end?-1:1;})[0];
+      if(kpUe&&kpUe.n)kpLead=[kpUe.n+(kpUe.n===1?" Workitem ist":" Workitems sind")+" \u00fcberf\u00e4llig","fang mit dem \u00e4ltesten an."];
+      else if(kpJetzt)kpLead=["Du bist dran: "+(String(kpJetzt.title||"").length>60?String(kpJetzt.title).slice(0,58)+"\u2026":kpJetzt.title),"noch "+kpHrs(remOf(kpJetzt))+" bis "+short(kpJetzt.end).replace(/\.$/,"")+"."];
+      else if(kpSt&&kpSt.n)kpLead=["Heute "+(kpSt.n===1?"startet ein Workitem":"starten "+kpSt.n+" Workitems"),"der Plan steht."];
+      else kpLead=["Heute ist nichts f\u00e4llig","Zeit f\u00fcr das, was als N\u00e4chstes ansteht."];
+      if(kpUe&&kpUe.n)kpChips.push(["rot",kpUe.n,"\u00fcberf\u00e4llig"]);
+      if(kpSt&&kpSt.n)kpChips.push(["tuerkis",kpSt.n,"startet heute"]);
+      if(kpFa&&kpFa.n)kpChips.push([kpFa.sev==="red"?"rot":"",kpFa.n,kpFa.titel.replace(/^F\u00e4llig/,"f\u00e4llig")]);
+    }else{
+      var kpRot=bcs.filter(function(b){return b.ampel==="red";}).length,kpGelb=bcs.filter(function(b){return b.ampel==="amber";}).length;
+      kpLead=[employees.length+" Mitarbeiter, "+bcs.length+(bcs.length===1?" BC":" BCs"),kpRot?(kpRot===1?"ein BC liegt":kpRot+" BCs liegen")+" \u00fcber dem Zieltermin.":"alle BCs halten ihren Zieltermin."];
+      if(kpRot)kpChips.push(["rot",kpRot,"\u00fcber Termin"]);
+      if(kpGelb)kpChips.push(["",kpGelb,"knapp"]);
+    }
+    if(employees.length&&!kpChips.length)kpChips.push(["tuerkis","","Alles im Plan"]);
+    var kpMode=s_ring[0];
+    var kpWoche=(function(){
+      var mo=addDays(todayStr,-((new Date(todayStr).getDay()+6)%7)),plan=0,cap=0;
+      (me?[me]:employees).forEach(function(e){
+        var am=absenceMap[e.id]||{},lm=loadMap[e.id]||{},h=hpdOf(e);
+        for(var i=0;i<5;i++){var k=dateStr(addDays(mo,i));if(am[k])continue;cap+=h;plan+=lm[k]||0;}
+      });
+      return {plan:plan,cap:cap};
+    })();
+    var kpHeute=(function(){
+      var sec=0;
+      (timeEntries||[]).forEach(function(e){
+        if(!e||e.date!==todayStr)return;
+        if(dashUser&&e.employeeName&&!sameEmpName(e.employeeName,dashUser))return;
+        sec+=e.seconds||0;
+      });
+      return {sec:sec+activeElapsed(timeActive),soll:(me?hpdOf(me):8)*3600};
+    })();
+    var kpQ=kpWoche.cap>0?kpWoche.plan/kpWoche.cap:0;
+    var kpR=kpMode==="heute"
+      ?{p:Math.min(1,kpHeute.sec/Math.max(1,kpHeute.soll)),ton:"",zust:"Heute gebucht",gross:kpHM(kpHeute.sec),einheit:" h",
+        sub:"Soll "+kpHrs(kpHeute.soll/3600)}
+      :{p:Math.min(1,kpQ),ton:kpQ>1.1?"rot":kpQ>0.9?"warn":"",zust:me?"Diese Woche":"Team \u00b7 Woche",gross:String(Math.round(kpQ*100)),einheit:" %",
+        sub:kpHrs(kpWoche.plan)+" von "+kpHrs(kpWoche.cap)+" geplant"};
     return React.createElement("div",{className:"dash-wrap",style:{padding:"18px 20px 40px"}},
-      React.createElement("div",{style:{display:"flex",alignItems:"center",gap:12,marginBottom:16,flexWrap:"wrap"}},
-        React.createElement("div",{style:{width:38,height:38,borderRadius:"var(--r-lg)",flexShrink:0,
-          background:me?A.purple:A.mint,color:me?A.onAccent:A.onMint,display:"flex",
-          alignItems:"center",justifyContent:"center",fontWeight:800,fontSize:"var(--fs-lg)"}},initials),
-        React.createElement("div",{"data-dash-head":"1",style:{flex:"1 1 180px",minWidth:0}},
-          React.createElement("div",{style:{fontSize:"var(--fs-xl)",fontWeight:800,letterSpacing:-0.2}},
-            dashUser?("Moin, "+String(dashUser).split(" ")[0]):"\u00dcberblick"),
-          React.createElement("div",{style:{fontSize:"var(--fs-sm)",color:A.textMid}},
-            me?(me.name+" \u00b7 "+(me.weeklyHours||35)+" h/Woche \u00b7 Stand "+short(todayStr))
-              :("Planersicht \u00b7 "+employees.length+" Mitarbeiter \u00b7 "+bcs.length+" BCs \u00b7 Stand "+short(todayStr)))),
+      React.createElement("section",{className:"kp-buehne","data-dash-buehne":"1"},
+        React.createElement("div",{"data-dash-head":"1",style:{minWidth:0}},
+          React.createElement("div",{className:"kp-eyebrow"},kpEyebrow),
+          React.createElement("p",{className:"kp-lead"},React.createElement("b",null,kpLead[0]),kpLead[1]?" \u2013 "+kpLead[1]:""),
+          React.createElement("div",{className:"kp-chips"},kpChips.map(function(c,i){
+            return React.createElement("span",{key:i,className:"kp-chip "+c[0]},React.createElement("i"),
+              React.createElement("span",null,c[1]!==""?React.createElement("b",null,c[1]+" "):null,c[2]));})),
+          React.createElement("div",{className:"kp-aktionen"},
         // v2.53.0: Kachelauswahl
         React.createElement("div",{style:{position:"relative",flexShrink:0}},
           React.createElement("button",{onClick:function(){setShowCardCfg(function(v){return !v;});},
-            title:"Kacheln ein- oder ausblenden und sortieren",
-            style:{padding:"6px 12px",borderRadius:"var(--r-md)",fontSize:"var(--fs-sm)",fontWeight:700,cursor:"pointer",
-              border:"1px solid "+(showCardCfg?A.mint:A.border),
-              background:showCardCfg?A.mintLight:A.bg,color:showCardCfg?A.mint:A.textMid}},
+            title:"Kacheln ein- oder ausblenden und sortieren",className:"kp-sp"+(showCardCfg?" an":"")},
             "\u2699 Kacheln"),
           showCardCfg&&React.createElement("div",{className:"cfg-panel",style:{
             position:"absolute",top:"calc(100% + 5px)",right:0,zIndex:200,
@@ -13365,9 +13504,21 @@ function Planungstool(){
           )
         ),
         React.createElement("button",{onClick:function(){try{localStorage.removeItem("ptool_login_tag");}catch(e){}setDashUser(null);},
-          title:"Namen wechseln",
-          style:{padding:"6px 12px",borderRadius:"var(--r-md)",border:"1px solid "+A.border,background:A.bg,
-            color:A.textMid,fontSize:"var(--fs-sm)",fontWeight:700,cursor:"pointer",flexShrink:0}},"Name wechseln")
+          title:"Namen wechseln",className:"kp-sp"},"Name wechseln"))),
+        React.createElement("div",{className:"kp-orb-wrap"},
+          React.createElement("div",{className:"kp-orb "+kpR.ton,"data-dash-ring":kpMode,style:{"--p":kpR.p.toFixed(3)}},
+            React.createElement("div",{className:"kp-ring"}),React.createElement("div",{className:"kp-skala"}),
+            React.createElement("div",{className:"kp-kopf"},React.createElement("i")),React.createElement("div",{className:"kp-scheibe"}),
+            React.createElement("div",{className:"kp-orb-in"},
+              React.createElement("div",{className:"kp-zustand"},React.createElement("i"),kpR.zust),
+              React.createElement("div",{className:"kp-zeit"},kpR.gross,React.createElement("small",null,kpR.einheit)),
+              React.createElement("p",{className:"kp-seit"},kpR.sub),
+              kpMode==="woche"&&employees.length?React.createElement("button",{type:"button",className:"kp-orb-knopf",
+                onClick:function(){setView("auslastung");}},"Zur Auslastung"):null)),
+          React.createElement("div",{className:"kp-wahl",role:"group","aria-label":"Der Ring zeigt"},
+            [["woche","Woche"],["heute","Heute gebucht"]].map(function(m){
+              return React.createElement("button",{key:m[0],type:"button","data-ring-wahl":m[0],"aria-pressed":kpMode===m[0],
+                className:kpMode===m[0]?"an":"",onClick:function(){s_ring[1](m[0]);try{localStorage.setItem("ptool_dash_ring",m[0]);}catch(e){}}},m[1]);})))
       ),
       !dashUser?React.createElement("div",{style:Object.assign({},CARD,{marginBottom:12})},
         React.createElement("div",{style:{fontSize:"var(--fs-md)",color:A.textMid}},
@@ -16869,13 +17020,13 @@ function Planungstool(){
           React.createElement("button",{"data-rail-import":"1",onClick:function(){setModal("import");},
             title:"Daten importieren, Urlaube sichern, Planungsst\u00e4nde verwalten",
             style:{width:36,height:32,borderRadius:"var(--r-md)",cursor:"pointer",fontSize:"var(--fs-lg)",
-              border:"1.5px dashed "+A.mint,background:A.mintLight,color:A.text,display:"grid",placeItems:"center"}},React.createElement(NavIcon,{name:"daten",size:17}))
+              border:"1.5px dashed "+A.amber,background:A.amberLight,color:A.text,display:"grid",placeItems:"center"}},React.createElement(NavIcon,{name:"daten",size:17}))
         ),
 
         sideOpen&&React.createElement(Fragment,null,
           React.createElement("div",{"data-side-nav":"1",style:{padding:"12px 12px 10px",flexShrink:0,
               borderBottom:"1px solid "+A.border}},
-              React.createElement("div",{className:"wb-eyebrow",style:{fontSize:"var(--fs-xs)",color:A.textLight,fontWeight:700,letterSpacing:1,padding:"0 8px",marginBottom:8,textTransform:"uppercase"}},"Ansicht"),
+              React.createElement("div",{className:"wb-eyebrow kp-side-eb",style:{fontSize:"var(--fs-xs)",color:A.textLight,fontWeight:700,letterSpacing:1,padding:"0 8px",marginBottom:8,textTransform:"uppercase"}},"Ansicht"),
             (function(){
               // v2.66.0: Nach Zweck gruppiert. "Releases" ist keine eigene Ansicht mehr --
               // es ist die BC-Gruppierung derselben Auslastungsansicht.
@@ -16914,15 +17065,15 @@ function Planungstool(){
             // Dieselbe Falle wie waagerecht in v2.75.4.
             React.createElement("div",{"data-side-scroll":"1",
               style:{padding:"16px 12px",flex:1,minHeight:0,overflowY:"auto"}},
-            React.createElement("div",{style:{fontSize:"var(--fs-xs)",color:A.textLight,fontWeight:700,letterSpacing:1,padding:"0 8px 8px",textTransform:"uppercase"}},"Zoom"),
+            React.createElement("div",{className:"wb-eyebrow kp-side-eb",style:{fontSize:"var(--fs-xs)",color:A.textLight,fontWeight:700,letterSpacing:1,padding:"0 8px 8px",textTransform:"uppercase"}},"Zoom"),
             React.createElement("div",{style:{display:"flex",gap:4,padding:"0 4px"}},React.createElement(PillBtn,{active:zoom==="month",onClick:function(){setZoom("month");}},"Monat"),React.createElement(PillBtn,{active:zoom==="week",onClick:function(){setZoom("week");}},"Woche"),React.createElement(PillBtn,{active:zoom==="day",onClick:function(){setZoom("day");}},"Tag")),
             
             // ── v2.39.0: Globale Suche ─────────────────
-            React.createElement("div",{style:{fontSize:"var(--fs-xs)",color:A.textLight,fontWeight:700,letterSpacing:1,padding:"16px 8px 8px",textTransform:"uppercase"}},"Suche"),
+            React.createElement("div",{className:"wb-eyebrow kp-side-eb",style:{fontSize:"var(--fs-xs)",color:A.textLight,fontWeight:700,letterSpacing:1,padding:"16px 8px 8px",textTransform:"uppercase"}},"Suche"),
             React.createElement("div",{style:{position:"relative",padding:"0 4px"}},
               React.createElement("input",{placeholder:"MA / BC / WI-ID …",value:globalQ,
                 onChange:function(e){setGlobalQ(e.target.value);},
-                style:{width:"100%",boxSizing:"border-box",padding:"7px 26px 7px 10px",borderRadius:"var(--r-md)",border:"1.5px solid "+(gq?A.mint:A.border),background:A.bg,color:A.text,fontSize:"var(--fs-md)",outline:"none"}}),
+                style:{width:"100%",boxSizing:"border-box",padding:"7px 26px 7px 10px",borderRadius:"var(--r-pill)",border:"1.5px solid "+(gq?A.amber:A.border),background:A.bg,color:A.text,fontSize:"var(--fs-md)",outline:"none"}}),
               gq&&React.createElement("button",{onClick:function(){setGlobalQ("");},title:"Suche löschen",
                 style:{position:"absolute",right:10,top:"50%",transform:"translateY(-50%)",width:16,height:16,borderRadius:"50%",border:"none",background:A.borderMid,color:"var(--c-on-accent)",fontSize:"var(--fs-2xs)",fontWeight:800,cursor:"pointer",lineHeight:1,padding:0}},"×")
             ),
@@ -16951,7 +17102,7 @@ function Planungstool(){
                 React.createElement("button",{onClick:function(){setModal("import");},"data-foot-import":"1",
                   title:"Daten importieren, Urlaube sichern, Planungsstaende verwalten",
                   style:{flex:1,padding:"8px 12px",borderRadius:"var(--r-lg)",cursor:"pointer",fontSize:"var(--fs-md)",fontWeight:700,
-                    border:"1.5px dashed "+A.mint,background:A.mintLight,color:A.text,
+                    border:"1.5px dashed "+A.amber,background:A.amberLight,color:A.text,
                     display:"flex",alignItems:"center",justifyContent:"center",gap:6}},React.createElement(NavIcon,{name:"daten",size:16}),"Daten"),
                 React.createElement("button",{onClick:function(){setMoreOpen(function(o){return !o;});},
                   "data-foot-more":"1",title:"Weitere Ansichten und Drucken",

@@ -2,6 +2,10 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.39.0
+
+- Design wie „Meine Firma“ im Kontor (Maik): Dashboard beginnt mit einer Bühne – Datum und KW, Satz zum Stand, Chips (überfällig, startet heute, fällig) und ein Ring, wählbar „Woche“ (geplant gegen Kapazität) oder „Heute gebucht“ (`ptool_dash_ring`). Kacheln mit farbigem Symbol statt Kürzel-Kästchen. Lila wird Bernstein (Akzent, Avatare, erste Datenfarbe), aktive Navigation, Dock und Hauptknöpfe in Bernstein, Kopfzeile und Seitenleiste schweben als Glasflächen; Seitenleiste mit Bernstein-Strich an Ansicht, Zoom und Suche, aktive Ansicht hinterlegt, Zoom und „Daten“ in Bernstein. Türkis bleibt (ist schon das Kontor-Türkis).
+
 ## v3.38.5
 
 - Fehler behoben: In Fenstern wie „Mitarbeiter hinzufügen“ ging nach jedem Tastendruck der Fokus verloren („Abc“ tippen ergab „A“). `Inp`, `Sel`, `ABtn`, `PillBtn` und `ModalWrap` waren innerhalb von `Planungstool` definiert und damit bei jedem Neuzeichnen ein neuer Komponententyp; React baute Felder und Fenster neu auf. Sie stehen jetzt außerhalb. Dieselbe Ursache machte die Diagnose aus v3.38.2 für die Dateiauswahl gefährlich.
