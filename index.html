@@ -437,7 +437,7 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
     }
   
     @media print {
-      #sidebar, .toolbar-btn-label { display: none !important; }
+      #sidebar { display: none !important; }
       #main-scroll { overflow: visible !important; }
       body { background: white !important; }
       * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
@@ -446,11 +446,8 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
       .no-print { display: none !important; }
       .report-sheet { padding: 0 !important; max-width: none !important; }
       .report-block { break-inside: avoid; page-break-inside: avoid; }
-      .report-break { break-before: page; page-break-before: always; }
     }
     @media (max-width: 600px) {
-      .toolbar-zoom-label { display: none; }
-
       /* ── v2.54.0: echte Anpassung fuer kleine Geraete ──────────────
          Zuvor gab es nur die Zeile darueber. Auf einem 320px-Geraet lief
          das Dashboard-Raster ueber, weil minmax(290px,1fr) mehr forderte
@@ -3401,13 +3398,6 @@ var APP_VERSION="3.38.3";
 // Mitarbeiter zu kapa, die nach BC zu releases. Ist nur eines aktiv,
 // entfaellt die jeweils andere Schaltflaeche.
 // ══════════════════════════════════════════════════════════════════════
-var MODULES=[
-  {key:"zeit",     label:"Zeit & Abrechnung"},
-  {key:"kapa",     label:"Kapa"},
-  {key:"releases", label:"Releases"},
-  {key:"report",   label:"Report"},
-  {key:"vision",   label:"Vision"}
-];
 // v3.8.0: Zeiterfassung ist ein eigenes Werkzeug (Kontor-Kachel "Zeiterfassung").
 var KP_VARIANTE=(function(){try{return new URLSearchParams(location.search).get("variante")||"";}catch(e){return "";}})();
 var MODULES_ON=KP_VARIANTE==="zeit"?["zeit"]:["kapa","releases","report","vision"];
@@ -3475,7 +3465,6 @@ function normalizeExternalUrl(u){
 }
 if(typeof window!=="undefined")window.normalizeExternalUrl=normalizeExternalUrl;
 function dailyCapacity(emp){return(emp.weeklyHours||35)/5;} // Stunden/Tag
-function daysToHours(days,emp){return Math.round(days*((emp&&emp.weeklyHours||35)/5));}
 
 // Gibt das Datum N Arbeitstage VOR einem Zieldatum zurück
 function workdaysBefore(dateS,n){
@@ -3534,18 +3523,6 @@ function calcEndDate(startDate,remainingHours,empAbsMap,hpd){
     if(worked<remainingHours)cur.setDate(cur.getDate()+1);
   }
   return dateStr(cur);
-}
-// Berechnet verbleibenden Aufwand (Stunden) basierend auf vergangenen Arbeitstagen.
-function calcAutoRemaining(start, end, totalHours){
-  var today=dateStr(new Date());
-  if(start>=today)return totalHours;
-  if(end<today)return 0;
-  var allDays=getDays(start,end).filter(function(d){return !isWE(d);}).length;
-  if(allDays<=0)return totalHours;
-  var yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
-  var passedDays=getDays(start,dateStr(yesterday)).filter(function(d){return !isWE(d);}).length;
-  var ratio=Math.max(0,Math.min(1,passedDays/allDays));
-  return Math.max(0,Math.round(totalHours*(1-ratio)*10)/10);
 }
 
 // ── Abhängigkeits-Graph: Nachfolger-Umkehrabbildung (v2.86.0) ─────────
@@ -3702,7 +3679,6 @@ function parseClearQuestIssueOnly(rows){
   if(!rows||!rows.length)return{packages:[],releases:[],employees:[]};
   var issueMap={};
   var bcMap={};
-  var fcMap={};
   var ui=0;
   function uid(){return"iq"+(++ui);}
 
@@ -4389,7 +4365,6 @@ function EditPkgModal(p){
   var candidatePkgs=allPkgs.filter(function(p){return p.id!==pkg.id;});
   // Vorschau: Enddatum aus Start + Restaufwand berechnen
   var previewEnd=calcEndDate(editStart>dateStr(new Date())?editStart:dateStr(new Date()),remH2,empAbs,hoursPerDay);
-  var planStart=pkg.start;
   return React.createElement("div",{style:{position:"fixed",inset:0,background:"rgb(var(--c-ink-rgb) / 0.4)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:100}},
     React.createElement("div",{className:"glass-modal",style:{background:A.surface,borderRadius:"var(--r-xl)",padding:28,width:520,maxWidth:"92vw",boxShadow:"0 20px 60px rgb(var(--c-ink-rgb) / 0.15)",maxHeight:"90vh",overflowY:"auto"}},
       React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}},
@@ -6787,7 +6762,6 @@ function viewImportDiff(diff,o){
   });
   function hrs(h){return String(Math.round(h*10)/10).replace(".",",")+" h";}
   function at(d){return d>0?"+"+d+" AT":d<0?"−"+(-d)+" AT":"±0 AT";}
-  function nm(n){return n?(all?n:(isMe(n)?"dir":"Kollege")):"niemand";}
   var later=0;
   var lines=vis.map(function(r){
     var parts=[],sev="info",late=0;
@@ -7260,7 +7234,6 @@ function Planungstool(){
     Object.keys(hiddenRel||{}).forEach(function(k){if(hiddenRel[k])n++;});
     return n;
   },[hiddenEmp,hiddenRel]);
-  var s_editEmpId=useState(null);            var editEmpId=s_editEmpId[0],setEditEmpId=s_editEmpId[1];
   var ganttRef=useRef(null);
   var fileRef=useRef(null);
   var s_nEmp=useState({name:"",role:"",weeklyHours:35}); var nEmp=s_nEmp[0],setNEmp=s_nEmp[1];
@@ -7942,17 +7915,11 @@ function Planungstool(){
     var nx=Math.max(LW_MIN,Math.min(LW_MAX,Math.ceil(need)));
     setLW(nx);persistLW(nx);
   },[]);
-  var tipDataRef=useRef(null);
   function buildTipHtml(pk){
     var tEmp=employees.find(function(e){return e.id===pk.employee;});
     var tAnalysis=analysis.find(function(a){return a.pkg.id===pk.id;});
     if(!tEmp)return null;
-    var tCap=dailyCapacity(tEmp),tAbsMap=(absenceMap[tEmp.id]||{});
-    var tDates=getDays(pk.start,pk.end).filter(function(d){return !isWE(d)&&!tAbsMap[dateStr(d)];});
-    var tDayPkgs=loadMap[tEmp.id]||{};
-    var tAvg=tDates.length?tDates.reduce(function(s,d){return s+((tDayPkgs[dateStr(d)]||0)/tCap);},0)/tDates.length:0;
-    var tPct=Math.round(tAvg*100);
-    var tColor=tPct>100?"var(--c-coral)":tPct>80?"var(--c-amber)":"var(--c-mint)";
+    var tAbsMap=(absenceMap[tEmp.id]||{});
     var tAbsDays=getDays(pk.start,pk.end).filter(function(d){return !isWE(d)&&tAbsMap[dateStr(d)];}).length;
     var rem=tAnalysis?tAnalysis.rem:(pk.remainingHours!=null?pk.remainingHours:pk.hours||0);
     var totalH=Math.max(pk.hours||0,rem); // Sicherheitsnetz: Gesamt ≥ Remaining
@@ -8569,14 +8536,10 @@ function Planungstool(){
         sprint:akt,laeuft:akt.start<=heute},a,{teams:teams.map(je)})));
     }catch(e){}
   },[sprCfg,sprMeld,pkgById,employees,hiddenEmp,absenceMap]);
-  var pufferCount=analysis.filter(function(r){return r.status==="puffer";}).length;
-  var gainCount=analysis.filter(function(r){return r.endShifted;}).length;
-  var indirectCount=analysis.filter(function(r){return r.indirectlyAffected&&r.indirectlyAffected.length>0;}).length;
 
   function updatePkgRemaining(pkgId,newRemaining){
     setReleases(function(prev){
       var updated=prev.map(function(r){
-        var empAbs2=absenceMap[r.id]||{};
         // v2.97.1: Nur der Restaufwand. Plantermine bleiben, wie sie sind --
         // die Prognose (capEnd) zeigt, was der neue Rest fuer das Ende bedeutet.
         function upd(p){if(p.id!==pkgId)return p;return{...p,remainingHours:newRemaining};}
@@ -9606,8 +9569,8 @@ function Planungstool(){
     var containerRef=useRef(null);
     useEffect(function(){
       if(!containerRef.current)return;
-      var bg=A.bg,surf=A.surface,brd=A.border,txt=A.text,txtL=A.textLight,txtM=A.textMid;
-      var mint=A.mint,mintL=A.mintLight,violet=A.violet,blue=A.sky,amber=A.amber,coral=A.coral,purple=A.purple||"var(--c-purple)";
+      var surf=A.surface,brd=A.border,txt=A.text,txtL=A.textLight,txtM=A.textMid;
+      var mint=A.mint,violet=A.violet,blue=A.sky,amber=A.amber,coral=A.coral,purple=A.purple||"var(--c-purple)";
       function card(accent,icon,lbl,title,rows,extra){
         var rowsHtml=rows.map(function(r){
           var tag=r[2]?'<span style="font-size:9px;padding:1px 5px;border-radius:4px;background:'+r[2]+'22;border:1px solid '+r[2]+'44;color:'+r[2]+';margin-left:auto;flex-shrink:0">'+r[2].tag+'</span>':'';
@@ -9626,11 +9589,6 @@ function Planungstool(){
           +'<div style="padding:14px 18px 16px">'+rowsHtml+'</div>'
           +(extra?'<div style="margin:0 18px 16px;padding:10px 12px;background:'+coral+'15;border:1px solid '+coral+'33;border-radius:8px;font-size:11px;color:'+txtM+';line-height:1.6">'+extra+'</div>':'')
           +'</div>';
-      }
-      function stat(val,lbl,col){
-        return '<div style="flex:1;padding:12px;background:'+A.surface2||surf+';border-radius:10px;border:1px solid '+brd+';text-align:center">'
-          +'<div style="font-family:monospace;font-size:22px;font-weight:700;color:'+col+'">'+val+'</div>'
-          +'<div style="font-size:10px;color:'+txtL+';margin-top:2px;text-transform:uppercase;letter-spacing:1px">'+lbl+'</div></div>';
       }
       function sec(label){
         return '<div style="font-family:monospace;font-size:10px;color:'+txtL+';letter-spacing:2px;text-transform:uppercase;padding:20px 0 8px;margin:0 0 0 2px">'+label+'</div>';
@@ -10388,7 +10346,7 @@ function Planungstool(){
             React.createElement("button",{type:"button","data-spr-gruppe":g,"aria-pressed":an?"true":"false",title:mit.join(" + "),
               onClick:function(){gruppeWaehlen(g);},
               style:Object.assign({},ein,farbe,rund(false,!offen),{cursor:"pointer",fontWeight:700,padding:"3px 10px"},offen?{borderRight:"none"}:{})},"\u25a3 "+g+(offen?"":" \u00b7 "+mit.length)),
-            offen?mit.map(function(t,i){var letzt=i===mit.length-1;
+            offen?mit.map(function(t){
               return React.createElement("span",{key:t,"data-spr-gruppe-team":g+"|"+t,style:Object.assign({},ein,farbe,rund(false,false),{display:"inline-flex",gap:4,alignItems:"center",padding:"3px 8px",fontWeight:500,borderRight:"none"})},t,
                 React.createElement("button",{type:"button","data-spr-gruppe-raus":g+"|"+t,"aria-label":t+" aus Gruppe "+g+" nehmen",title:"aus der Gruppe nehmen",
                   onClick:function(){teamAusGruppe(g,t);},style:{border:"none",background:"none",color:A.textLight,cursor:"pointer",padding:0,font:"inherit",minHeight:20}},"\u00d7"));}):null,
@@ -12777,7 +12735,6 @@ function Planungstool(){
         var items=empMap[empName];
         var replanCount=items.replan.length;
         var overCount=items.over.length;
-        var urgentColor=replanCount>0?"var(--c-coral-ink)":overCount>0?"var(--c-violet)":A.textMid;
 
         return React.createElement("div",{key:empName,style:{background:A.surface,border:"1px solid "+A.border,borderRadius:"var(--r-xl)",padding:16,flexShrink:0}},
           // Header
@@ -12963,10 +12920,8 @@ function Planungstool(){
   }
 
   function renderEmpRow(emp,ei){
-      var empPkgs=allPkgs.filter(function(p){return p.employee===emp.id;}).sort(function(a,b){return a.start<b.start?-1:a.start>b.start?1:0;});
       var isEmpExp=exEmp[emp.id]===true;
       var empColor=getEmpColor(emp,ei),cap=dailyCapacity(emp),empAbsMap=absenceMap[emp.id]||{};
-      var empAbsences=absences.filter(function(a){return a.employee===emp.id;});
       // Gesamtauslastung: Durchschnitt von heute bis Ende nächster Woche
       // v2.37.0: Abwesenheitstage als 0%-Tage EINRECHNEN (0h verfügbar), nicht überspringen
       var todayS=dateStr(new Date());
@@ -13179,16 +13134,8 @@ function Planungstool(){
   function MitarbeiterView(){
     if(!canSeeAll&&!selfEmp)return React.createElement(LockedHint,null);
     var sortedAbs=absences.slice().sort(function(a,b){return a.start<b.start?-1:a.start>b.start?1:0;});
-    function empName(id){var e=employees.find(function(x){return x.id===id;});return e?e.name:id;}
     function dateStr2(s){if(!s)return"";var p=s.split("-");return p.length===3?p[2]+"."+p[1]+"."+p[0]:s;}
     function delAbs(id){if(window.confirm("Abwesenheit löschen?"))setAbsences(function(prev){var nx=prev.filter(function(a){return a.id!==id;});lsPersist("ptool_absences",nx);return nx;});}
-    function addAbs(){
-      if(nAbs.employee&&nAbs.start&&nAbs.end){
-        setAbsences(function(prev){var _e=employees.find(function(e){return e.id===nAbs.employee;});var nx=[...prev,{id:uid(),employee:nAbs.employee,employeeName:_e?_e.name:"",start:nAbs.start,end:nAbs.end,type:nAbs.type,note:nAbs.note}];lsPersist("ptool_absences",nx);return nx;});
-        setNAbs({employee:"",start:"",end:"",type:"urlaub",note:""});
-        setModal(null);
-      }
-    }
     function setHours(empId,h){
       setEmployees(function(prev){var nx=prev.map(function(e){return e.id===empId?{...e,weeklyHours:h}:e;});lsPersist("ptool_employees",nx);return nx;});
     }
@@ -14567,7 +14514,6 @@ function Planungstool(){
   }
 
   function BCPlanungView(){
-    var s_zoom=useState("week"); var zoom=s_zoom[0],setZoom=s_zoom[1];
     var s_filter=useState("all"); var filter=s_filter[0],setFilter=s_filter[1];
     var s_exp=useState({}); var exp=s_exp[0],setExp=s_exp[1];
     var s_expandAll=useState(false); var expandAll=s_expandAll[0],setExpandAll=s_expandAll[1];
@@ -14582,14 +14528,6 @@ function Planungstool(){
       var parts=m[2]+"."+m[3];
       var nums=parts.split(".").map(Number);
       return{product:m[1],major:nums[0],version:nums};
-    }
-    function versionCompare(a,b){
-      var va=parseBcName(a.name).version,vb=parseBcName(b.name).version;
-      for(var i=0;i<Math.max(va.length,vb.length);i++){
-        var d=(va[i]||0)-(vb[i]||0);
-        if(d!==0)return d;
-      }
-      return 0;
     }
 
     // ── capEnd pro WI aus analysis ─────────────────────────────────────
@@ -14680,27 +14618,6 @@ function Planungstool(){
         });
     },[activeReleases,capEndMap,analysis]);
 
-    // ── BC-zu-BC Abhängigkeiten ────────────────────────────────────────
-    var bcDeps=useMemo(function(){
-      // Gruppenweise nach Produkt + Hauptversion
-      var groups={};
-      bcList.forEach(function(bc){
-        var p=bc.parsed;
-        var key=p.product+"/"+p.major;
-        if(!groups[key])groups[key]=[];
-        groups[key].push(bc);
-      });
-      var deps=[];
-      Object.values(groups).forEach(function(grp){
-        if(grp.length<2)return;
-        grp.sort(versionCompare);
-        for(var i=0;i<grp.length-1;i++){
-          deps.push({from:grp[i].id,to:grp[i+1].id});
-        }
-      });
-      return deps;
-    },[bcList]);
-
     // ── Geteilte FCs ──────────────────────────────────────────────────
     var sharedFcMap=useMemo(function(){
       // fcKey → [bcId, ...]
@@ -14717,27 +14634,6 @@ function Planungstool(){
       Object.keys(m).forEach(function(k){if(m[k].length>1)result[k]=m[k];});
       return result;
     },[bcList]);
-
-    // ── Zeitachse ─────────────────────────────────────────────────────
-    var units=useMemo(function(){
-      if(!bcList.length)return zoom==="day"?getDays("2026-01-01","2026-12-31"):getWeeks("2026-01-01","2026-12-31");
-      var dates=[];
-      bcList.forEach(function(bc){
-        if(bc.predStart)dates.push(new Date(bc.predStart));
-        if(bc.predDelivery)dates.push(new Date(bc.predDelivery));
-        if(bc.dueDate)dates.push(new Date(bc.dueDate));
-      });
-      if(!dates.length)return zoom==="day"?getDays("2026-01-01","2026-12-31"):getWeeks("2026-01-01","2026-12-31");
-      var mn=new Date(Math.min.apply(null,dates));
-      var mx=new Date(Math.max.apply(null,dates));
-      mn.setDate(mn.getDate()-14);mx.setDate(mx.getDate()+21);
-      return zoom==="day"?getDays(mn,mx):getWeeks(mn,mx);
-    },[bcList,zoom]);
-
-    var cw=CW[zoom];
-    var tw=units.length*cw;
-    var todayX=toX(todayStr,units,cw,zoom);
-    var LW=260; // Linke feste Spalte
 
     // ── Filter ────────────────────────────────────────────────────────
     var filtered=bcList.filter(function(bc){
@@ -14838,26 +14734,6 @@ function Planungstool(){
     }
 
     var AMPEL={green:"🟢",amber:"🟡",red:"🔴",grey:"⚪"};
-    var AMPEL_COL={green:A.green,amber:A.amber,red:A.coral,grey:A.textLight};
-
-    // ── Balken-Helfer ─────────────────────────────────────────────────
-    function bcBarX(bc){
-      var s=bc.predStart||bc.dueDate;
-      return s?toX(s,units,cw,zoom):0;
-    }
-    function bcBarW(bc){
-      var s=bc.predStart||bc.dueDate;
-      var e=bc.predDelivery||bc.dueDate;
-      if(!s||!e)return cw;
-      return barW(s,e,cw,zoom,units);
-    }
-    function overflowW(bc){
-      if(!bc.predDelivery||!bc.dueDate||bc.predDelivery<=bc.dueDate)return 0;
-      return barW(bc.dueDate,bc.predDelivery,cw,zoom,units);
-    }
-    function dueX(bc){
-      return bc.dueDate?toX(bc.dueDate,units,cw,zoom):null;
-    }
 
     if(!bcList.length){
       return React.createElement("div",{style:{padding:60,textAlign:"center",color:A.textLight,fontSize:"var(--fs-lg)"}},
@@ -16298,7 +16174,6 @@ function Planungstool(){
       });
       
       // 2. Heuristische Regel 2: Issue A in "Neu" blockiert B in "Klärung"
-      var laneToNum={1:1,2:2,3:3,4:4};
       filtered.forEach(function(other){
         if(other.id!==issue.id && other.lane===1 && issue.lane===2 && other.bcName===issue.bcName){
           // other ist "Neu" im GLEICHEN BC, issue ist "Klärung" → other blockiert issue
@@ -17919,14 +17794,6 @@ function Planungstool(){
     return function(){clearTimeout(t);};
   },[bcFlash]);
 
-  function scrollToToday(){
-    var todayStr=dateStr(new Date());
-    var x=toX(todayStr,units,CW[zoom],zoom);
-    var target=(view==="flow"&&flowViewMode==="timeline")
-      ?document.getElementById("timeline-scroll")
-      :document.getElementById("main-scroll");
-    if(target)target.scrollLeft=Math.max(0,x-Math.round(window.innerWidth/3));
-  }
 
 
 
@@ -18141,7 +18008,6 @@ function Planungstool(){
               // v2.66.0: Nach Zweck gruppiert. "Releases" ist keine eigene Ansicht mehr --
               // es ist die BC-Gruppierung derselben Auslastungsansicht.
               var navGroups=navGroupsFor();
-              var mainViews=navGroups.reduce(function(a,g){return a.concat(g.items);},[]);
               // v2.55.0: Plan/Ist ist kein eigener Reiter -- Zugang ueber das
               // Import-Fenster und die Dashboard-Kacheln M11 / P7.
               // v2.64.0: Die Info-Ansichten liegen im Mehr-Menue der Fusszeile.
