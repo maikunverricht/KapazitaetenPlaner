@@ -2557,7 +2557,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.38.1";
+var APP_VERSION="3.38.2";
 // v3.35.0: Rollen am Mitarbeiter (Product Owner, Entwickler, Kodierer, Tester) -- steuern das Rollen-Dashboard im Kontor; Lesekopie mit Rollen, Teams und Workitems je Schritt.
 // v3.34.0: Sprint-Karten zeigen Fortschritt (erledigt = Aufwand minus Rest, 50 %-Regel fuer in Arbeit ohne Rem_Eff); Ringe im Sprint-Sync und Bericht rechnen mit demselben Rest.
 // v3.33.0: Sprints -- in Arbeit ohne Rem_Eff zaehlt 50 % des Aufwands als Rest; Rem_Eff="0" wird uebernommen (fiel vorher auf den Gesamtaufwand zurueck); Liste zeigt "Rest x h".
@@ -2603,6 +2603,9 @@ var APP_VERSION="3.38.1";
 // v3.7.0: Sprints je Team -- gemeinsamer Takt fuer alle Teams; Team = Abteilung, im Sprint-Reiter anpassbar (mitglied). Liste, Karten, Kapazitaet und Meldungen gelten fuer das gewaehlte Team; Lesekopie mit Team und teams[].
 // v3.6.0: Sprints -- Team-Sprints mit festen Zeiten, Workitems nach Dringlichkeit in Sprints einplanen (auch ueber mehrere Sprints); Workitems im Sprintzeitraum ausserhalb des Sprints melden sich in der Umplanung. Lesekopie wb-kapazitaetenplaner-sprint fuer das Kontor-Widget.
 // v3.5.1: Review-Anteil im Schritt einstellbar (vlauf.review, Standard 20 %).
+// v3.38.2: Diagnose im Import-Fenster -- Lizenz-Tor (ohne Lizenz sperrt das Tor Dateiauswahl und Ablegen
+//   und oeffnet nur den Freischalt-Dialog), eingebettet im Kontor ja/nein, was zuletzt am Fenster ankam
+//   (Ziehen/Ablegen/Auswahl), Speicherbelegung der Herkunft. Hinweis in Rot, wenn das Tor zu ist.
 // v3.38.1: Import robuster -- Datei darf ueberall aufs Fenster gezogen werden (der Browser oeffnet sie nicht mehr
 //   selbst), Lesefehler und falsche Dateitypen melden sich, Status direkt unter dem Ablagefeld.
 // v3.38.0: Zuschnitt aus der Impact-Analyse (Kontor, wb-impact-analyse): entfallene Schritte bekommen keine
@@ -8680,6 +8683,7 @@ function Planungstool(){
   }
 
   var handleFile=useCallback(function(file){
+    try{window.__impDiag=Object.assign(window.__impDiag||{},{handle:new Date().toLocaleTimeString("de-DE")+" "+(file?file.name+" ("+Math.round((file.size||0)/1024)+" KB)":"ohne Datei")});}catch(e){}
     if(!file)return;
     // v3.38.1: nur Excel/CSV; sonst klare Meldung statt Stillstand
     if(!/\.(xlsx|xls|csv)$/i.test(file.name||"")){setImportState("error");setImportMsg("Fehler: "+(file.name||"Datei")+" ist keine Excel- oder CSV-Datei.");return;}
@@ -8747,6 +8751,18 @@ function Planungstool(){
       }catch(err){setImportState("error");setImportMsg("Fehler: "+err.message);}
     };
     /\.csv$/i.test(file.name)?reader.readAsText(file):reader.readAsArrayBuffer(file);
+  },[]);
+  // v3.38.2: Diagnose -- was kommt am Fenster an? Capture, damit auch gesperrte Wege sichtbar werden.
+  var s_impTick=useState(0);
+  useEffect(function(){
+    var d=window.__impDiag=window.__impDiag||{};
+    function z(){return new Date().toLocaleTimeString("de-DE");}
+    function hat(e){var t=e.dataTransfer&&e.dataTransfer.types;return !!t&&Array.prototype.indexOf.call(t,"Files")>=0;}
+    function ov(e){if(hat(e)&&!d._ov){d._ov=1;d.ziehen=z();s_impTick[1](function(t){return t+1;});setTimeout(function(){d._ov=0;},1500);}}
+    function dr(e){if(hat(e)){d.ablegen=z()+(e.dataTransfer.files&&e.dataTransfer.files.length?" · "+e.dataTransfer.files[0].name:" · keine Datei");s_impTick[1](function(t){return t+1;});}}
+    function ch(e){var t=e.target;if(t&&t.type==="file"){d.auswahl=z()+" · "+(t.files&&t.files.length?t.files[0].name:"nichts gewählt");s_impTick[1](function(x){return x+1;});}}
+    window.addEventListener("dragover",ov,true);window.addEventListener("drop",dr,true);document.addEventListener("change",ch,true);
+    return function(){window.removeEventListener("dragover",ov,true);window.removeEventListener("drop",dr,true);document.removeEventListener("change",ch,true);};
   },[]);
   // v3.38.1: Datei irgendwo aufs Fenster ziehen = einlesen. Ohne das oeffnet der Browser die Datei
   // selbst in einem neuen Tab, sobald sie nicht genau auf dem Ablagefeld landet (Overlay, Rand, Banner).
@@ -18765,6 +18781,11 @@ function Planungstool(){
       ),
       // v3.38.1: Status gleich unter dem Ablagefeld (vorher weit unten, oft ausserhalb des Blicks)
       importState==="loading"&&React.createElement("div",{"data-imp-status":"loading",style:{padding:"10px 14px",background:A.bg,borderRadius:"var(--r-md)",marginBottom:12,fontSize:"var(--fs-md)"}},"Wird eingelesen \u2026"),
+      // v3.38.2: Lizenz-Tor zu -> Dateiwege gesperrt; deutlich sagen statt still den Freischalt-Dialog zu oeffnen
+      (function(){var tz=false;try{tz=!!(window.WBTor&&WBTor.zu());}catch(e){}
+        return tz?React.createElement("div",{"data-imp-tor":"zu",role:"alert",style:{padding:"10px 14px",background:A.coralLight,borderRadius:"var(--r-md)",marginBottom:12,fontSize:"var(--fs-md)",color:A.coral,fontWeight:600,display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}},
+          React.createElement("span",{style:{flex:1,minWidth:200}},"Ohne g\u00fcltige Lizenz liest der Planer keine Dateien ein \u2013 Auswahl und Ablegen \u00f6ffnen nur den Freischalt-Dialog."),
+          React.createElement("button",{onClick:function(){try{WBTor.dialog();}catch(e){}},style:{padding:"6px 12px",borderRadius:"var(--r-pill)",border:"none",background:A.coral,color:"#fff",fontWeight:700,cursor:"pointer"}},"Freischalten")):null;})(),
       importState==="error"&&React.createElement("div",{"data-imp-status":"error",role:"alert",style:{padding:"10px 14px",background:A.coralLight,borderRadius:"var(--r-md)",marginBottom:12,fontSize:"var(--fs-md)",color:A.coral,fontWeight:600}},importMsg),
       // ── Backup sichern/laden (JSON) ──
       React.createElement("div",{style:{display:"flex",gap:8,marginBottom:12}},
@@ -18834,6 +18855,19 @@ function Planungstool(){
         "Basislinie: "+((snapshots.find(function(x){return x.id===baselineId;})||snapshots[0]).name)),
       importState==="success"&&React.createElement("div",{style:{padding:"10px 14px",background:A.mintLight,borderRadius:"var(--r-md)",marginBottom:12,fontSize:"var(--fs-md)",fontWeight:600,color:A.green}},importMsg),
       importWarning&&React.createElement("div",{style:{marginTop:8,padding:"8px 12px",background:"var(--c-amber-light)",border:"1px solid var(--c-amber-line)",borderRadius:"var(--r-md)",fontSize:"var(--fs-sm)",color:"var(--c-amber-ink)",whiteSpace:"pre-line"}},"⚠️ "+importWarning),
+      // v3.38.2: Diagnose zum Mitschicken
+      (function(){var d=window.__impDiag||{},tz="?",eing=false,kb=0;
+        try{tz=window.WBTor?(WBTor.zu()?"zu":"frei"):"kein Tor";}catch(e){}
+        try{eing=window.self!==window.top;}catch(e){eing=true;}
+        try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);kb+=(k.length+(localStorage.getItem(k)||"").length)*2;}}catch(e){}
+        return React.createElement("details",{"data-imp-diag":"1",style:{margin:"4px 0 12px",fontSize:"var(--fs-xs)",color:A.textMid}},
+          React.createElement("summary",{style:{cursor:"pointer"}},"Diagnose (bei Problemen mitschicken)"),
+          React.createElement("div",{style:{fontFamily:"var(--font-mono)",lineHeight:1.7,marginTop:6,userSelect:"text"}},
+            ["Version "+APP_VERSION+" \u00b7 Lizenz-Tor "+tz+" \u00b7 "+(eing?"eingebettet (Kontor)":"eigener Tab"),
+             "Ziehen erkannt: "+(d.ziehen||"\u2013"),"Ablegen angekommen: "+(d.ablegen||"\u2013"),"Auswahl angekommen: "+(d.auswahl||"\u2013"),
+             "Einlesen gestartet: "+(d.handle||"\u2013"),"Status: "+importState+(importMsg?" \u00b7 "+importMsg:""),
+             "Speicher dieser Herkunft: ca. "+Math.round(kb/1024)+" KB von ~5000 KB",
+             "Browser: "+(navigator.userAgent.match(/Edg\/[\d.]+|Chrome\/[\d.]+|Firefox\/[\d.]+|Safari\/[\d.]+/)||[""])[0]].map(function(t,i){return React.createElement("div",{key:i},t);})));})(),
       React.createElement(ABtn,{variant:"secondary",onClick:function(){setModal(null);}},"Schließen")
     ),
 
