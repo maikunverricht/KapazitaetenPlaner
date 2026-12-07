@@ -2,6 +2,10 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.40.0
+
+- Zeit-Lasche (WBZeit-Block) wie die Notiz-Lasche: Issue wählen, Timer starten/stoppen, 5 · 15 · 30 min (Maik). Die Zeiterfassung übernimmt aus `wb-zeit-eingang` jetzt auch Stopps; Start und Stopp gelten zur vermerkten Uhrzeit, Kommentar nennt das Werkzeug.
+
 ## v3.39.1
 
 - Dashboard: Kacheln in voller Höhe, nichts rollt mehr in der Kachel (auch nicht die Spalten in „Heute“); die Seite rollt (Maik). Löst das Einpassen auf eine Seite aus v3.24.0 ab.
