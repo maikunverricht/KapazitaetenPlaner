@@ -2,6 +2,12 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.42.0
+
+- Zeiterfassung ganz ausgezogen: eigenes Werkzeug `zeit.html` im selben Repository, Design wie „Meine Firma“ (Maik). Uhr in der Mitte, rechts im Bogen die eigenen Issues, links die eigenen Aufträge (Abrechnungsnummern); Mausrad über der Uhr wechselt, der mittlere Eintrag ist scharf. Darunter Schnellbuchung (Anruf · Teams · Mail · Sonstiges, 5 · 15 · 30 min); ohne Wahl läuft die Uhr normal los. Reiter Überblick, Meine Zeiten, Auswertung mit allen bisherigen Funktionen (Nachbuchen, Suchen, Export mit Rundung, Inaktivität, Monatsübersicht, abrechenbare Stunden). Gleiche Speicher (`ptool_time_*`, `ptool_accounts`), läuft mit der Lizenz des Planers.
+- Planer: Ansicht Zeiterfassung, Timer-Leiste, Schnellauswahl (Strg+K), Nachbuchen, Abrechnungsnummern-Fenster, Inaktivitätsdialog, Tastenkürzel und die Übernahme aus `wb-zeit-eingang` entfernt. `?variante=zeit` leitet auf `zeit.html` um. Buchungen werden nur noch gelesen (Dashboard, Plan vs. Ist, Sichern) und bei Änderung neu geladen.
+- Lesekopie `wb-kapazitaetenplaner-auftraege` mit `zeit`: Workitems mit Plan (`wis`), Abwesenheiten je Mitarbeiter (`abw`), Feiertage (`ft`) und Bundesland (`land`).
+
 ## v3.41.0
 
 - Flow zeigt nur noch Issues ohne Workitems oder mit mindestens einem Workitem eines eingeblendeten Mitarbeiters (Maik). Maßgeblich sind die offenen Workitems; Workitems ohne Mitarbeiter zählen wie „noch keine“, damit die offene Zuordnung sichtbar bleibt.
