@@ -2439,7 +2439,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.41.0";
+var APP_VERSION="3.42.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -2465,10 +2465,11 @@ var APP_VERSION="3.41.0";
 // entfaellt die jeweils andere Schaltflaeche.
 // ══════════════════════════════════════════════════════════════════════
 // v3.8.0: Zeiterfassung ist ein eigenes Werkzeug (Kontor-Kachel "Zeiterfassung").
-var KP_VARIANTE=(function(){try{return new URLSearchParams(location.search).get("variante")||"";}catch(e){return "";}})();
-var MODULES_ON=KP_VARIANTE==="zeit"?["zeit"]:["kapa","releases","report","vision"];
-var VIEW_LS=KP_VARIANTE==="zeit"?"ptool_view_zeit":"ptool_view";
-if(KP_VARIANTE==="zeit"){try{document.title="Zeiterfassung";}catch(e){}}
+// v3.42.0: Die Zeiterfassung ist ganz ausgezogen (zeit.html, eigenes Werkzeug). Alte Links
+// mit ?variante=zeit fuehren dorthin; der Planer liest die Buchungen nur noch (Plan vs. Ist).
+(function(){try{if(new URLSearchParams(location.search).get("variante")==="zeit")location.replace("zeit.html"+location.hash);}catch(e){}})();
+var MODULES_ON=["kapa","releases","report","vision"];
+var VIEW_LS="ptool_view";
 function modOn(k){return MODULES_ON.indexOf(k)>=0;}
 
 // Welche Ansicht gehoert zu welchem Modul? Ansichten ohne Eintrag sind Kern
@@ -3383,7 +3384,7 @@ function NavIcon(p){
 // Beschriftung ohne vorangestelltes Symbol ("🏠 Dashboard" -> "Dashboard").
 function navName(label){return String(label||"").replace(/^[^A-Za-zÀ-ɏ0-9]+/,"");}
 // Hauptansichten im Dock (iPhone). Der Rest liegt hinter "Mehr".
-var DOCK_VIEWS=["dashboard","auslastung","bcplanung","umplanung","zeit"];
+var DOCK_VIEWS=["dashboard","auslastung","bcplanung","umplanung"];
 if(typeof window!=="undefined"){window.NAV_ICON_PATHS=NAV_ICON_PATHS;window.navName=navName;}
 
 // ── EditPkgModal: ausserhalb von Planungstool ─────────────────────
@@ -4428,7 +4429,6 @@ function healRelease(r){
 
 var TIME_ENTRIES_KEY="ptool_time_entries";
 var TIME_ACTIVE_KEY ="ptool_time_active";
-var TIME_CFG_KEY    ="ptool_time_cfg";
 var ACCOUNTS_KEY    ="ptool_accounts";   // v2.68.0
 var HOLIDAYS_KEY    ="ptool_holidays";   // v2.71.0
 var SCENARIOS_KEY   ="ptool_scenarios";  // v2.72.0
@@ -4442,21 +4442,9 @@ var SCENARIO_ACT_KEY="ptool_scenario_active";
 // jederzeit unterscheidbar.
 var ACCT_PREFIX="ACC:";
 function isAcctId(id){return String(id||"").indexOf(ACCT_PREFIX)===0;}
-function acctNumberOf(id){return String(id||"").slice(ACCT_PREFIX.length);}
 
-// Kap. 11: Speicherung sekundengenau, Rundung erst beim Export.
-var TIME_ROUNDINGS=[
-  {key:"exact",label:"Exakt",sec:0},
-  {key:"m5",   label:"5 Min.",sec:300},
-  {key:"m15",  label:"15 Min.",sec:900}
-];
 
 function tPad2(n){return (n<10?"0":"")+n;}
-function fmtHMS(sec){
-  sec=Math.max(0,Math.round(sec||0));
-  var h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s2=sec%60;
-  return tPad2(h)+":"+tPad2(m)+":"+tPad2(s2);
-}
 function secToHHMM(sec){
   sec=Math.max(0,Math.round(sec||0));
   return tPad2(Math.floor(sec/3600))+":"+tPad2(Math.floor((sec%3600)/60));
@@ -4464,33 +4452,7 @@ function secToHHMM(sec){
 function fmtHoursDe(sec){
   return (Math.max(0,sec||0)/3600).toFixed(2).replace(".",",")+" h";
 }
-// Lokale Zeitkomponenten — nie toISOString() (v2.37.0-Lehre: UTC-Versatz).
-function tsDate(ms){var d=new Date(ms);return d.getFullYear()+"-"+tPad2(d.getMonth()+1)+"-"+tPad2(d.getDate());}
-function tsTime(ms){var d=new Date(ms);return tPad2(d.getHours())+":"+tPad2(d.getMinutes())+":"+tPad2(d.getSeconds());}
-function normTime(t){t=String(t||"").trim();if(/^\d{2}:\d{2}$/.test(t))return t+":00";return /^\d{2}:\d{2}:\d{2}$/.test(t)?t:"";}
 
-// Kap. 4.3 — Mitternachts-Ueberlauf. Eine Buchung ueber die Tagesgrenze
-// wird je Kalendertag aufgeteilt (23:30-23:59:59 an Tag X, 00:00:00-01:15
-// an Tag X+1). Die Sekunden werden dabei bis 24:00 gerechnet, damit die
-// Summe exakt bleibt.
-function splitAcrossMidnight(startMs,endMs){
-  var out=[],cur=startMs;
-  if(!(endMs>startMs))return [{date:tsDate(startMs),start:tsTime(startMs),end:tsTime(startMs),seconds:0}];
-  var guard=0;
-  while(cur<endMs&&guard++<400){
-    var d=new Date(cur);
-    var dayEnd=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1,0,0,0,0).getTime();
-    var seg=Math.min(dayEnd,endMs);
-    out.push({
-      date:tsDate(cur),
-      start:tsTime(cur),
-      end:(seg===dayEnd?"23:59:59":tsTime(seg)),
-      seconds:Math.max(0,Math.round((seg-cur)/1000))
-    });
-    cur=seg;
-  }
-  return out;
-}
 
 // v2.58.0: Monatshelfer. Bewusst ueber lokale Datumskomponenten, damit die
 // Monatsgrenzen nicht durch UTC-Versatz verrutschen (v2.37.0-Lehre).
@@ -4502,29 +4464,13 @@ function shiftMonth(ym,delta){
   var b=monthBounds(ym),d=new Date(b.y,b.m+delta,1);
   return d.getFullYear()+"-"+tPad2(d.getMonth()+1);
 }
-// Arbeitstage (Mo–Fr) zwischen zwei Datumsstrings, beide Grenzen inklusive.
-// Bewusst lokal geparst ("T00:00:00"), damit kein UTC-Versatz entsteht.
-function wdCountLocal(fromStr,toStr){
-  if(!fromStr||!toStr||fromStr>toStr)return 0;
-  var d=new Date(fromStr+"T00:00:00"),e=new Date(toStr+"T00:00:00"),n=0,g=0;
-  if(isNaN(d.getTime())||isNaN(e.getTime()))return 0;
-  while(d<=e&&g++<4000){if(!isWE(d))n++;d.setDate(d.getDate()+1);}
-  return n;
-}
 
-function currentMonth(){var d=new Date();return d.getFullYear()+"-"+tPad2(d.getMonth()+1);}
 function monthLabel(ym){
   var b=monthBounds(ym);
   try{return b.first.toLocaleDateString("de-DE",{month:"long",year:"numeric"});}
   catch(e){return ym;}
 }
 
-function roundSeconds(sec,mode){
-  var def=TIME_ROUNDINGS[0];
-  var r=(TIME_ROUNDINGS.filter(function(x){return x.key===mode;})[0]||def).sec;
-  if(!r)return Math.round(sec||0);
-  return Math.round((sec||0)/r)*r;
-}
 
 // Sekunden eines aktiven Timers (Segmentmodell: Pausen = mehrere Segmente).
 function activeElapsed(act,nowMs){
@@ -4533,23 +4479,7 @@ function activeElapsed(act,nowMs){
   act.segments.forEach(function(sg){sum+=Math.max(0,((sg.to==null?now:sg.to)-sg.from)/1000);});
   return Math.round(sum);
 }
-function activeIsPaused(act){
-  if(!act||!act.segments||!act.segments.length)return false;
-  return act.segments[act.segments.length-1].to!=null;
-}
 
-// Live-Anzeige als eigene Top-Level-Komponente: der 1s-Takt loest damit
-// NUR hier ein Re-Render aus und nicht im gesamten App-Baum.
-function LiveTimer(p){
-  var s_t=useState(0);
-  useEffect(function(){
-    if(!p.running)return;
-    var iv=setInterval(function(){s_t[1](function(v){return v+1;});},1000);
-    return function(){clearInterval(iv);};
-  },[p.running]);
-  var sec=activeElapsed(p.active);
-  return React.createElement("span",{style:p.style||null},fmtHMS(sec));
-}
 
 
 // ══════════════════════════════════════════════════════════════════════
@@ -4600,337 +4530,10 @@ function wiLabel(title,bc,fc){
   return out.length>=3?out:t;
 }
 
-// v2.84.0: Startet ein Workitem heute, ist es die wahrscheinlichste
-// Antwort auf "worauf buche ich jetzt". Ohne Suchbegriff standen dort
-// bisher die ersten zwoelf der Liste -- eine willkuerliche Auswahl.
-function startsToday(w){
-  if(!w||!w.start)return false;
-  var d=new Date();
-  var t=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-  return String(w.start).slice(0,10)===t;
-}
-function tFilterWis(list,q){
-  var str=String(q||"").trim().toLowerCase();
-  // Nur ohne Suchbegriff umsortieren. Wer tippt, sucht etwas Bestimmtes
-  // und will die Treffer nicht nach einem fremden Kriterium verschoben.
-  if(!str){
-    var heute=[],rest=[];
-    (list||[]).forEach(function(w){(startsToday(w)?heute:rest).push(w);});
-    return heute.concat(rest).slice(0,12);
-  }
-  var toks=str.split(/\s+/);
-  return list.filter(function(w){
-    var hay=(String(w.id)+" "+w.title+" "+w.bc+" "+w.fc).toLowerCase();
-    for(var i=0;i<toks.length;i++){if(hay.indexOf(toks[i])<0)return false;}
-    return true;
-  }).slice(0,12);
-}
-
-// Schnellauswahl (Lastenheft Kap. 5, Strg+K)
-function QuickSelectOverlay(p){
-  var s_q=useState("");   var q=s_q[0],setQ=s_q[1];
-  var s_i=useState(0);    var idx0=s_i[0],setIdx=s_i[1];
-  var hits=tFilterWis(p.items||[],q);
-  var idx=Math.max(0,Math.min(idx0,hits.length-1));
-  function choose(w){ if(w)p.onChoose(w); }
-  function onKey(e){
-    var k=e.key;
-    if(k==="ArrowDown"){e.preventDefault();setIdx(Math.min(idx+1,hits.length-1));}
-    else if(k==="ArrowUp"){e.preventDefault();setIdx(Math.max(idx-1,0));}
-    else if(k==="Enter"){e.preventDefault();choose(hits[idx]);}
-    else if(k==="Escape"){e.preventDefault();p.onClose();}
-  }
-  return React.createElement("div",{onClick:p.onClose,
-    style:{position:"fixed",inset:0,background:"rgb(var(--c-ink-rgb) / 0.45)",zIndex:400,
-      display:"flex",alignItems:"flex-start",justifyContent:"center",paddingTop:"12vh"}},
-    React.createElement("div",{onClick:function(e){e.stopPropagation();},
-      className:"glass-modal",style:{width:620,maxWidth:"94vw",background:A.surface,borderRadius:"var(--r-xl)",
-        boxShadow:"0 24px 70px rgb(var(--c-ink-rgb) / 0.28)",overflow:"hidden"}},
-      React.createElement("div",{style:{padding:"12px 14px",borderBottom:"1px solid "+A.border,
-        display:"flex",alignItems:"center",gap:8}},
-        React.createElement("span",{style:{fontSize:"var(--fs-lg)"}},"\uD83D\uDD0D"),
-        React.createElement("input",{autoFocus:true,value:q,onKeyDown:onKey,
-          onChange:function(e){setQ(e.target.value);setIdx(0);},
-          placeholder:"WI-ID, Titel, BC oder FC …",
-          style:{flex:1,border:"none",outline:"none",fontSize:"var(--fs-lg)",color:A.text,background:"transparent"}})
-      ),
-      React.createElement("div",{style:{maxHeight:"46vh",overflowY:"auto",padding:6}},
-        hits.length===0
-          ? React.createElement("div",{style:{padding:"18px 12px",fontSize:"var(--fs-md)",color:A.textLight,textAlign:"center"}},
-              "Keine offenen Workitems gefunden.")
-          : hits.map(function(w,i){
-              var act=i===idx;
-              return React.createElement("div",{key:w.id,onClick:function(){choose(w);},
-                onMouseEnter:function(){setIdx(i);},"data-qs-hit":String(w.id),
-                style:{padding:"8px 10px",borderRadius:"var(--r-md)",cursor:"pointer",marginBottom:2,
-                  background:act?A.mintLight:"transparent",
-                  border:"1px solid "+(act?A.mint:"transparent"),display:"flex",alignItems:"center",gap:10}},
-                React.createElement("span",{style:{width:6,height:6,borderRadius:"50%",flexShrink:0,background:w.color||A.textLight}}),
-                React.createElement("div",{style:{minWidth:0,flex:1}},
-                  React.createElement("div",{title:w.title||"",style:{fontSize:"var(--fs-md)",fontWeight:act?700:600,color:A.text,
-                    whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}},wiLabel(w.title,w.bc,w.fc)||"(ohne Titel)"),
-                  React.createElement("div",{style:{fontSize:"var(--fs-xs)",color:A.textLight,display:"flex",gap:8}},
-                    React.createElement(CopyID,{id:String(w.id),label:String(w.id),
-                      style:{fontSize:"var(--fs-xs)",color:A.textLight,border:"none",background:"transparent",padding:0}}),
-                    React.createElement("span",null,w.bc+(w.fc?" / "+w.fc:"")),
-                    startsToday(w)&&React.createElement("span",{"data-qs-today":"1",
-                      style:{color:A.mint,fontWeight:800}},"startet heute")
-                  )
-                ),
-                w.hours>0&&React.createElement("span",{style:{fontSize:"var(--fs-xs)",color:A.textMid,fontWeight:700,flexShrink:0}},
-                  fmtHoursDe((p.istByWi||{})[w.id]||0)+" / "+w.hours+" h")
-              );
-            })
-      ),
-      React.createElement("div",{style:{padding:"7px 14px",borderTop:"1px solid "+A.border,
-        fontSize:"var(--fs-xs)",color:A.textLight,display:"flex",gap:14,flexWrap:"wrap"}},
-        React.createElement("span",null,"↑ ↓ Navigieren"),
-        React.createElement("span",null,"ENTER Wechseln"),
-        React.createElement("span",null,"ESC Schliessen")
-      )
-    )
-  );
-}
-
-// Nachbuchung / Bearbeiten (Lastenheft Kap. 8)
-function TimeEditOverlay(p){
-  var s_d=useState(function(){return Object.assign({pick:""},p.initial||{});});
-  var t=s_d[0],setT=s_d[1];
-  function upd(patch){setT(function(prev){return Object.assign({},prev,patch);});}
-  var picks=t.wiId?[]:tFilterWis(p.wiList||[],t.pick||"");
-  var sMs=null,eMs=null,dur=0;
-  var st=normTime(t.start),en=normTime(t.end);
-  if(t.date&&st&&en){
-    sMs=new Date(t.date+"T"+st).getTime();
-    eMs=new Date(t.date+"T"+en).getTime();
-    if(eMs<=sMs)eMs+=864e5;
-    dur=Math.max(0,Math.round((eMs-sMs)/1000));
-  }
-  var inp={padding:"7px 9px",borderRadius:"var(--r-md)",border:"1.5px solid "+A.border,fontSize:"var(--fs-md)",
-    color:A.text,background:A.surface,outline:"none",width:"100%",boxSizing:"border-box"};
-  function f(label,el){
-    return React.createElement("div",{style:{display:"flex",flexDirection:"column",gap:4}},
-      React.createElement("span",{style:{fontSize:"var(--fs-xs)",fontWeight:700,color:A.textLight,
-        textTransform:"uppercase",letterSpacing:0.5}},label),el);
-  }
-  return React.createElement("div",{style:{position:"fixed",inset:0,background:"rgb(var(--c-ink-rgb) / 0.4)",
-    display:"flex",alignItems:"center",justifyContent:"center",zIndex:405}},
-    React.createElement("div",{className:"glass-modal",style:{background:A.surface,borderRadius:"var(--r-xl)",padding:28,width:520,
-      maxWidth:"92vw",boxShadow:"0 20px 60px rgb(var(--c-ink-rgb) / 0.15)",maxHeight:"90vh",overflowY:"auto"}},
-      React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:22}},
-        React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10}},
-          React.createElement("span",{style:{fontSize:"var(--fs-2xl)"}},"\u23F1"),
-          React.createElement("span",{style:{color:A.text,fontWeight:700,fontSize:"var(--fs-xl)"}},
-            t.id?"Zeitbuchung bearbeiten":"Zeit nachbuchen")),
-        React.createElement("button",{onClick:p.onCancel,style:{width:32,height:32,borderRadius:"50%",
-          background:A.bg,border:"none",color:A.textMid,cursor:"pointer",fontSize:"var(--fs-xl)"}},"x")
-      ),
-      React.createElement("div",{style:{display:"flex",flexDirection:"column",gap:14}},
-        t.wiId
-          ? React.createElement("div",{style:{padding:"10px 12px",borderRadius:"var(--r-lg)",background:A.mintLight,
-              border:"1px solid "+alpha(A.mint,"55"),display:"flex",alignItems:"center",gap:10}},
-              React.createElement("div",{style:{minWidth:0,flex:1}},
-                React.createElement("div",{style:{fontSize:"var(--fs-md)",fontWeight:700,color:A.text,
-                  whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}},t.wiTitle||"(ohne Titel)"),
-                React.createElement("div",{style:{fontSize:"var(--fs-xs)",color:A.textLight}},
-                  String(t.wiId)+" · "+(t.bc||"—")+(t.fc?" / "+t.fc:""))
-              ),
-              React.createElement("button",{onClick:function(){upd({wiId:"",wiTitle:"",bc:"",fc:"",pick:""});},
-                style:{fontSize:"var(--fs-xs)",fontWeight:700,padding:"3px 9px",borderRadius:"var(--r-sm)",cursor:"pointer",
-                  border:"1px solid "+A.border,background:A.surface,color:A.textMid}},"Aendern")
-            )
-          : React.createElement("div",null,
-              f("Workitem",React.createElement("input",{autoFocus:true,value:t.pick||"",
-                placeholder:"WI-ID oder Titel suchen …",
-                onChange:function(e){upd({pick:e.target.value});},style:inp})),
-              React.createElement("div",{style:{maxHeight:170,overflowY:"auto",marginTop:6,
-                border:"1px solid "+A.border,borderRadius:"var(--r-md)"}},
-                picks.length===0
-                  ? React.createElement("div",{style:{padding:12,fontSize:"var(--fs-sm)",color:A.textLight}},"Keine Treffer.")
-                  : picks.map(function(w){
-                      return React.createElement("div",{key:w.id,"data-edit-hit":String(w.id),
-                        onClick:function(){upd({wiId:w.id,wiTitle:w.title,bc:w.bc,fc:w.fc});},
-                        style:{padding:"7px 10px",cursor:"pointer",borderBottom:"1px solid "+A.border}},
-                        React.createElement("div",{style:{fontSize:"var(--fs-sm)",fontWeight:600,color:A.text,
-                          whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}},w.title||"(ohne Titel)"),
-                        React.createElement("div",{style:{fontSize:"var(--fs-2xs)",color:A.textLight}},
-                          String(w.id)+" · "+w.bc+(w.fc?" / "+w.fc:""))
-                      );
-                    })
-              )
-            ),
-        React.createElement("div",{style:{display:"grid",gridTemplateColumns:"1.3fr 1fr 1fr",gap:10}},
-          f("Datum",React.createElement("input",{type:"date",value:t.date||"",
-            onChange:function(e){upd({date:e.target.value});},style:inp})),
-          f("Von",React.createElement("input",{type:"time",step:1,value:t.start||"",
-            onChange:function(e){upd({start:e.target.value});},style:inp})),
-          f("Bis",React.createElement("input",{type:"time",step:1,value:t.end||"",
-            onChange:function(e){upd({end:e.target.value});},style:inp}))
-        ),
-        React.createElement("div",{style:{fontSize:"var(--fs-sm)",color:A.textMid}},
-          "Dauer: ",React.createElement("b",{style:{color:A.text}},fmtHMS(dur)+" ("+fmtHoursDe(dur)+")"),
-          (eMs&&sMs&&new Date(sMs).getDate()!==new Date(eMs-1000).getDate())
-            ? React.createElement("span",{style:{color:A.amber,fontWeight:700,marginLeft:8}},
-                "↷ laeuft ueber Mitternacht, wird aufgeteilt")
-            : null
-        ),
-        f("Kommentar",React.createElement("input",{value:t.comment||"",placeholder:"optional",
-          onChange:function(e){upd({comment:e.target.value});},style:inp})),
-        React.createElement("div",{style:{display:"flex",gap:8,justifyContent:"flex-end",marginTop:4}},
-          React.createElement("button",{onClick:p.onCancel,
-            style:{padding:"9px 16px",borderRadius:"var(--r-lg)",cursor:"pointer",fontSize:"var(--fs-md)",fontWeight:700,
-              border:"1.5px solid "+A.border,background:A.surface,color:A.textMid}},"Abbrechen"),
-          React.createElement("button",{onClick:function(){p.onSave(t);},
-            style:{padding:"9px 20px",borderRadius:"var(--r-lg)",cursor:"pointer",fontSize:"var(--fs-md)",fontWeight:700,
-              border:"none",background:A.mint,color:A.onMint}},"Speichern")
-        )
-      )
-    )
-  );
-}
 
 
-// ══════════════════════════════════════════════════════════════════════
-// v2.68.0 — Pflege der eigenen Abrechnungsnummern.
-// Liegt wie die uebrigen Eingabe-Overlays auf Modulebene: innerhalb einer
-// Komponente definiert bekaeme sie bei jedem Render eine neue Identitaet und
-// die Felder verloeren Cursorposition und Auswahl (vgl. v2.58.0).
-// ══════════════════════════════════════════════════════════════════════
-function AccountsOverlay(p){
-  var s_list=useState(function(){
-    return (p.accounts||[]).map(function(a){return Object.assign({},a);});
-  });
-  var list=s_list[0],setList=s_list[1];
-  var s_err=useState(""); var err=s_err[0],setErr=s_err[1];
 
-  function upd(i,patch){
-    setList(function(prev){
-      var n=prev.slice();n[i]=Object.assign({},n[i],patch);return n;
-    });
-    setErr("");
-  }
-  function add(){
-    setList(function(prev){
-      return prev.concat([{id:uid(),number:"",label:"",group:"",billable:true,active:true}]);
-    });
-    setErr("");
-  }
-  function del(i){
-    setList(function(prev){var n=prev.slice();n.splice(i,1);return n;});
-    setErr("");
-  }
-  function save(){
-    var clean=list.map(function(a){
-      return {id:a.id||uid(),number:String(a.number||"").trim(),
-              label:String(a.label||"").trim(),group:String(a.group||"").trim(),
-              billable:a.billable!==false,active:a.active!==false};
-    }).filter(function(a){return a.number||a.label;});
-    var empty=clean.filter(function(a){return !a.number;});
-    if(empty.length){setErr("Jede Nummer braucht eine Kennung.");return;}
-    var seen={},dup=null;
-    clean.forEach(function(a){if(seen[a.number])dup=a.number;seen[a.number]=true;});
-    if(dup){setErr("Die Nummer \""+dup+"\" kommt mehrfach vor.");return;}
-    p.onSave(clean);
-  }
 
-  var inp={padding:"6px 8px",borderRadius:"var(--r-sm)",border:"1.5px solid "+A.border,fontSize:"var(--fs-md)",
-    color:A.text,background:A.surface,outline:"none",width:"100%",boxSizing:"border-box"};
-
-  // v2.84.0: Vorschlaege aus den bereits vergebenen Gruppen. Eine Auswahlliste
-  // waere eine Zwangsjacke, ein reines Textfeld eine Tippfehlerquelle --
-  // datalist ist beides: frei, aber mit Gedaechtnis.
-  var groupOpts=(function(){
-    var seen={},out=[];
-    list.forEach(function(a){
-      var g=String((a&&a.group)||"").trim();
-      if(g&&!seen[g]){seen[g]=true;out.push(g);}
-    });
-    return out.sort(function(x,y){return x.localeCompare(y);});
-  })();
-
-  return React.createElement("div",{style:{position:"fixed",inset:0,background:"rgb(var(--c-ink-rgb) / 0.4)",
-    display:"flex",alignItems:"center",justifyContent:"center",zIndex:406}},
-    React.createElement("div",{className:"glass-modal",style:{background:A.surface,borderRadius:"var(--r-xl)",padding:26,width:640,
-      maxWidth:"94vw",maxHeight:"88vh",display:"flex",flexDirection:"column",
-      boxShadow:"0 20px 60px rgb(var(--c-ink-rgb) / 0.15)"}},
-      React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}},
-        React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10}},
-          React.createElement("span",{style:{fontSize:"var(--fs-2xl)"}},"\uD83E\uDDFE"),
-          React.createElement("span",{style:{color:A.text,fontWeight:700,fontSize:"var(--fs-xl)"}},"Abrechnungsnummern")),
-        React.createElement("button",{onClick:p.onCancel,style:{width:32,height:32,borderRadius:"50%",
-          background:A.bg,border:"none",color:A.textMid,cursor:"pointer",fontSize:"var(--fs-xl)"}},"\u2715")
-      ),
-      React.createElement("div",{style:{fontSize:"var(--fs-sm)",color:A.textLight,lineHeight:1.6,marginBottom:14}},
-        "Eigene Buchungsziele f\u00fcr T\u00e4tigkeiten ohne Workitem aus ClearQuest. Sie erscheinen in der ",
-        "Schnellauswahl und in der Nachbuchung. Das Kennzeichen wird beim Buchen in den Eintrag ",
-        "\u00fcbernommen \u2014 eine sp\u00e4tere \u00c4nderung ver\u00e4ndert bereits erfasste Zeiten nicht. ",
-        React.createElement("b",null,"Gruppe"),
-        " buendelt Nummern im Soll/Ist-Baum, in der Schnellauswahl und im Export. Sie wird ",
-        "jedes Mal neu aufgel\u00f6st: eine Umbenennung ordnet auch alte Buchungen um, ohne an ",
-        "den erfassten Zeiten etwas zu \u00e4ndern."),
-      React.createElement("div",{style:{flex:1,overflowY:"auto",marginBottom:12}},
-        list.length===0
-          ? React.createElement("div",{style:{fontSize:"var(--fs-md)",color:A.textLight,padding:"18px 0",textAlign:"center"}},
-              "Noch keine Nummern angelegt.")
-          : React.createElement("div",null,
-              React.createElement("datalist",{id:"acct-groups"},
-                groupOpts.map(function(g){return React.createElement("option",{key:g,value:g});})),
-              React.createElement("div",{style:{display:"grid",gridTemplateColumns:"130px 1fr 130px 110px 34px",
-                gap:8,padding:"0 2px 6px",fontSize:"var(--fs-2xs)",fontWeight:800,color:A.textLight,
-                textTransform:"uppercase",letterSpacing:0.5}},
-                React.createElement("span",null,"Nummer"),
-                React.createElement("span",null,"Bezeichnung"),
-                React.createElement("span",null,"Gruppe"),
-                React.createElement("span",null,"Kennzeichen"),
-                React.createElement("span",null,"")
-              ),
-              list.map(function(a,i){
-                return React.createElement("div",{key:a.id||i,"data-acct-row":String(i),
-                  style:{display:"grid",gridTemplateColumns:"130px 1fr 130px 110px 34px",gap:8,
-                    alignItems:"center",marginBottom:6}},
-                  React.createElement("input",{value:a.number||"","data-acct-number":String(i),
-                    placeholder:"z. B. INT-100",
-                    onChange:function(e){upd(i,{number:e.target.value});},style:inp}),
-                  React.createElement("input",{value:a.label||"","data-acct-label":String(i),
-                    placeholder:"Bezeichnung",
-                    onChange:function(e){upd(i,{label:e.target.value});},style:inp}),
-                  React.createElement("input",{value:a.group||"","data-acct-group":String(i),
-                    list:"acct-groups",placeholder:"z. B. Wartung",
-                    title:"Frei waehlbar. Leer heisst: ohne Gruppe.",
-                    onChange:function(e){upd(i,{group:e.target.value});},style:inp}),
-                  React.createElement("button",{"data-acct-billable":String(i),
-                    onClick:function(){upd(i,{billable:!(a.billable!==false)});},
-                    title:"Zwischen abrechenbar und intern wechseln",
-                    style:{padding:"6px 8px",borderRadius:"var(--r-sm)",cursor:"pointer",fontSize:"var(--fs-xs)",fontWeight:700,
-                      border:"1.5px solid "+(a.billable!==false?A.mint:A.border),
-                      background:a.billable!==false?A.mintLight:"transparent",
-                      color:a.billable!==false?A.mint:A.textMid}},
-                    a.billable!==false?"Abrechenbar":"Intern"),
-                  React.createElement("button",{"data-acct-del":String(i),onClick:function(){del(i);},
-                    title:"Nummer entfernen",
-                    style:{padding:"6px 0",borderRadius:"var(--r-sm)",cursor:"pointer",fontSize:"var(--fs-md)",
-                      border:"1px solid "+alpha(A.coral,"55"),background:A.coralLight,color:A.coral}},"\u2715")
-                );
-              })
-            )
-      ),
-      err&&React.createElement("div",{"data-acct-err":"1",
-        style:{fontSize:"var(--fs-sm)",color:A.coral,fontWeight:700,marginBottom:10}},err),
-      React.createElement("div",{style:{display:"flex",gap:8,alignItems:"center"}},
-        React.createElement("button",{"data-acct-add":"1",onClick:add,
-          style:{padding:"8px 14px",borderRadius:"var(--r-md)",cursor:"pointer",fontSize:"var(--fs-md)",fontWeight:700,
-            border:"1.5px dashed "+A.mint,background:A.mintLight,color:A.mint}},"+ Nummer"),
-        React.createElement("div",{style:{flex:1}}),
-        React.createElement("button",{onClick:p.onCancel,
-          style:{padding:"8px 16px",borderRadius:"var(--r-md)",cursor:"pointer",fontSize:"var(--fs-md)",fontWeight:700,
-            border:"1.5px solid "+A.border,background:A.surface,color:A.textMid}},"Abbrechen"),
-        React.createElement("button",{"data-acct-save":"1",onClick:save,
-          style:{padding:"8px 20px",borderRadius:"var(--r-md)",cursor:"pointer",fontSize:"var(--fs-md)",fontWeight:700,
-            border:"none",background:A.mint,color:A.onMint}},"Speichern")
-      )
-    )
-  );
-}
 
 
 // ══════════════════════════════════════════════════════════════════════
@@ -6278,7 +5881,7 @@ function Planungstool(){
   // v2.38.0: Zuweisung von stateRef.current erfolgt weiter unten, NACH allen
   // useState-Deklarationen — siehe Warnkommentar dort (v2.20.11-Muster!)
   var stateRef=useRef({});
-  var s_view=useState(function(){return lsLoad(VIEW_LS,KP_VARIANTE==="zeit"?"zeit":"auslastung");});
+  var s_view=useState(function(){var v=lsLoad(VIEW_LS,"auslastung");return v==="zeit"?"dashboard":v;});
   var view=s_view[0],setView=s_view[1];
   var s_zoom=useState(function(){return lsLoad("ptool_zoom","week");}); var zoom=s_zoom[0],setZoom=s_zoom[1];
   var s_rangeStart=useState(function(){return lsLoad("ptool_range_start","");});
@@ -6699,64 +6302,19 @@ function Planungstool(){
   }
   var s_timeActive=useState(function(){var v=lsLoad(TIME_ACTIVE_KEY,null);return (v&&v.wiId&&v.segments)?v:null;});
   var timeActive=s_timeActive[0];
-  function setTimeActive(v){
-    try{if(v==null)localStorage.removeItem(TIME_ACTIVE_KEY);else localStorage.setItem(TIME_ACTIVE_KEY,JSON.stringify(v));}catch(e){}
-    s_timeActive[1](v);
-  }
-  // v3.37.0: Schnellbuchung aus dem Kontor (Anruf, Teams, Mail ...). Der Kontor legt
-  // Eintraege in den gemeinsamen Eingang wb-zeit-eingang; hier werden sie beim Laden,
-  // beim Zurueckkehren in den Tab und bei Aenderung automatisch uebernommen.
-  // {min}: Dauer ohne Uhrzeit (Von/Bis leer) am Tag der Vormerkung; {start}: Timer starten.
-  // Ohne Workitem wird auf die Auftragsnummer gebucht. Erledigte bleiben markiert (max. 50).
-  var s_zeTick=useState(0);
+  // v3.42.0: Den Eingang wb-zeit-eingang uebernimmt die Zeiterfassung (zeit.html).
+  // Buchungen schreibt nur noch die Zeiterfassung; hier wird bei Aenderung und beim
+  // Zurueckkehren in den Tab neu gelesen (Dashboard "Heute gebucht", Plan vs. Ist, Sichern).
   useEffect(function(){
-    function an(e){if(!e||e.key==="wb-zeit-eingang"||e.type==="focus")s_zeTick[1](function(t){return t+1;});}
-    window.addEventListener("storage",an);window.addEventListener("focus",an);
-    return function(){window.removeEventListener("storage",an);window.removeEventListener("focus",an);};
+    function neu(e){
+      if(e&&e.type==="storage"&&e.key&&[TIME_ENTRIES_KEY,TIME_ACTIVE_KEY,ACCOUNTS_KEY].indexOf(e.key)<0)return;
+      var v=lsLoad(TIME_ENTRIES_KEY,null);if(Array.isArray(v))s_timeEntries[1](v.filter(function(x){return isPlainObj(x)&&x.wiId!=null;}));
+      var a=lsLoad(TIME_ACTIVE_KEY,null);s_timeActive[1]((a&&a.wiId&&a.segments)?a:null);
+      var c=lsLoad(ACCOUNTS_KEY,null);if(Array.isArray(c))s_accounts[1](c);
+    }
+    window.addEventListener("storage",neu);window.addEventListener("focus",neu);
+    return function(){window.removeEventListener("storage",neu);window.removeEventListener("focus",neu);};
   },[]);
-  useEffect(function(){
-    var ein;try{ein=JSON.parse(localStorage.getItem("wb-zeit-eingang")||"[]");}catch(e){ein=[];}
-    if(!Array.isArray(ein))return;
-    // v3.40.0: Zeit-Lasche in jedem Werkzeug -- auch {stop}; Timer beginnt und endet zur vermerkten Zeit
-    var neu=ein.filter(function(x){return x&&!x.uebernommen&&(x.stop||((x.wiId||x.auftrag)&&(x.min>0||x.start)));});
-    if(!neu.length)return;
-    var user=timeUser();if(!user)return; // erst nach der Anmeldung -- sonst fehlt der Name an der Buchung
-    neu.sort(function(p,q){return (Date.parse(p.zeit)||0)-(Date.parse(q.zeit)||0);});
-    // Erst buchen, dann pruefen, dann im Eingang abhaken -- ohne Lizenz (Beispielmodus)
-    // landet nichts im Speicher; dann bleibt der Eingang stehen und nichts geht verloren.
-    // Timer wie timeStart (laufenden stoppen und buchen, neuen starten), alles in EINEM
-    // Schreibvorgang mit den Kurzbuchungen, sonst ueberschreibt einer den anderen.
-    var add=[],gestoppt=[],act=timeActive?JSON.parse(JSON.stringify(timeActive)):null,aktNeu=false;
-    function schliessen(t){var last=act.segments[act.segments.length-1];if(last&&last.to==null)last.to=Math.max(last.from,t);
-      gestoppt=gestoppt.concat(timeBuildEntries(act,""));act=null;aktNeu=true;}
-    neu.forEach(function(x){
-      var t=Date.parse(x.zeit);if(!(t>0))t=Date.now();if(t>Date.now())t=Date.now();
-      if(x.stop){if(act)schliessen(t);return;}
-      var wid=String(x.wiId||x.auftrag),w=(typeof timeWiById==="object"&&timeWiById)?timeWiById[wid]:null;
-      if(x.start){
-        if(act&&act.wiId===wid&&!activeIsPaused(act))return;
-        if(act)schliessen(t);
-        act={wiId:wid,wiTitle:(w&&w.title)||x.auftrag||wid,bc:(w&&w.bc)||"",fc:(w&&w.fc)||"",segments:[{from:t,to:null}]};aktNeu=true;
-        return;
-      }
-      add.push({id:uid(),wiId:wid,wiTitle:(w&&w.title)||x.auftrag||"",bc:(w&&w.bc)||"",fc:(w&&w.fc)||"",
-        employeeName:user,date:dateStr(new Date(t)),start:"",end:"",seconds:Math.round(Number(x.min)*60),
-        comment:(x.art||"Schnellbuchung")+" · "+(x.w||x.von||"Kontor"),manual:true,quick:true,billable:acctBillableOf(wid)});
-    });
-    if(add.length||gestoppt.length)setTimeEntries((timeEntries||[]).concat(gestoppt,add));
-    if(aktNeu)setTimeActive(act);
-    var gespeichert=true;
-    try{
-      var ids=JSON.parse(localStorage.getItem(TIME_ENTRIES_KEY)||"[]").map(function(e){return e&&e.id;});
-      if(add.some(function(e){return ids.indexOf(e.id)<0;}))gespeichert=false;
-      if(aktNeu){var ak=JSON.parse(localStorage.getItem(TIME_ACTIVE_KEY)||"null");if((ak?ak.wiId:null)!==(act?act.wiId:null))gespeichert=false;}
-    }catch(e){gespeichert=false;}
-    if(!gespeichert){timeToast("⚠️ Schnellbuchungen warten – ohne Lizenz wird nichts gespeichert");return;}
-    var jetzt=new Date().toISOString();
-    var rest=ein.map(function(x){return x&&!x.uebernommen&&neu.indexOf(x)>=0?Object.assign({},x,{uebernommen:jetzt}):x;}).slice(-50);
-    try{localStorage.setItem("wb-zeit-eingang",JSON.stringify(rest));}catch(e){}
-    timeToast("\u2705 "+neu.length+" Schnellbuchung"+(neu.length===1?"":"en")+" \u00fcbernommen");
-  },[s_zeTick[0]]);
   // v2.68.0: Eigene Abrechnungsnummern. Direkt im Setter persistiert.
   var s_accounts=useState(function(){var v=lsLoad(ACCOUNTS_KEY,null);return Array.isArray(v)?v:[];});
   var accounts=s_accounts[0];
@@ -6765,7 +6323,6 @@ function Planungstool(){
     try{localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(arr));}catch(e){}
     s_accounts[1](arr);
   }
-  var s_acctOpen=useState(false); var acctOpen=s_acctOpen[0],setAcctOpen=s_acctOpen[1];
 
   // v2.71.0: Feiertagskalender. Direkt im Setter persistiert.
   var s_holCfg=useState(function(){
@@ -6824,39 +6381,6 @@ function Planungstool(){
   var impDiff=s_impDiff[0],setImpDiff=s_impDiff[1];
   var s_impOpen=useState(false); var impOpen=s_impOpen[0],setImpOpen=s_impOpen[1];
 
-  var s_timeCfg=useState(function(){
-    var v=lsLoad(TIME_CFG_KEY,null);
-    if(!v||typeof v!=="object")return {round:"exact",idleMin:15,idleOn:true,empName:""};
-    // v2.58.0: empName MUSS mit uebernommen werden -- fehlte er hier, fiel die
-    // Mitarbeiterauswahl nach jedem Reload still auf "keiner" zurueck.
-    return {round:v.round||"exact",idleMin:v.idleMin||15,idleOn:v.idleOn!==false,
-            empName:typeof v.empName==="string"?v.empName:""};
-  });
-  var timeCfg=s_timeCfg[0];
-  function setTimeCfg(v){
-    try{localStorage.setItem(TIME_CFG_KEY,JSON.stringify(v));}catch(e){}
-    s_timeCfg[1](v);
-  }
-  // v2.84.0: Reiter der Zeiterfassung. Liegt im Hauptzustand, damit der
-  // gewaehlte Reiter einen Ansichtswechsel ueberlebt.
-  var s_zeitTab=useState(function(){
-    try{var v=localStorage.getItem("ptool_zeit_tab");
-        return (v==="zeiten"||v==="auswertung")?v:"buchen";}catch(e){return "buchen";}
-  });
-  var zeitTab=s_zeitTab[0];
-  function setZeitTab(t){
-    try{localStorage.setItem("ptool_zeit_tab",t);}catch(e){}
-    s_zeitTab[1](t);
-  }
-  var s_qsOpen =useState(false); var qsOpen=s_qsOpen[0],  setQsOpen=s_qsOpen[1];   // Schnellauswahl (Strg+K)
-  var s_timeEdit=useState(null); var timeEdit=s_timeEdit[0],setTimeEdit=s_timeEdit[1]; // Nachbuchung/Bearbeiten
-  var s_idleAsk =useState(null); var idleAsk=s_idleAsk[0], setIdleAsk=s_idleAsk[1];    // Wiederkehr-Dialog
-  var s_zExpBc  =useState({});   var zExpBc=s_zExpBc[0],   setZExpBc=s_zExpBc[1];      // Soll/Ist-Baum
-  var s_zAll    =useState(false);var zAll=s_zAll[0],       setZAll=s_zAll[1];
-  var s_zMode   =useState("month");var zMode=s_zMode[0],   setZMode=s_zMode[1];   // v2.58.0
-  var s_zMonth  =useState(currentMonth); var zMonth=s_zMonth[0],setZMonth=s_zMonth[1];
-  var s_zFrom   =useState("");   var zFrom=s_zFrom[0],     setZFrom=s_zFrom[1];
-  var s_zTo     =useState("");   var zTo=s_zTo[0],         setZTo=s_zTo[1];
 
   // ══════════════════════════════════════════════════════════════════════
   // ⚠ KRITISCHES ORDNUNGS-MUSTER (v2.20.11, Regression behoben in v2.38.0):
@@ -7115,10 +6639,24 @@ function Planungstool(){
       if(!an){try{var alt=JSON.parse(localStorage.getItem(VL_LESEKOPIE)||"null");an=(alt&&alt.angemeldet)||"";}catch(e){}}
       var lk=vlLesekopie(vlauf,issueIdxRaw,releases,employees,an,rollenMa);
       lk.auftraege=lk.auftraege.filter(function(x){return !flowAus[x.id];}); // v3.4.0
+      // v3.42.0: Zeiterfassung ist ein eigenes Werkzeug (zeit.html) und liest alles aus der
+      // Lesekopie: Workitems mit Plan, Abwesenheiten und Feiertage je Mitarbeiter.
+      try{
+        var zw=[],nm={};(employees||[]).forEach(function(e){if(e)nm[e.id]=e.name;});
+        function zp(r,c,p){if(p)zw.push({id:p.id,t:p.title||"",bc:r.name,fc:c?c.name:"",c:getBcColor(r),h:p.hours||0,
+          s:p.start||"",e:p.end||"",ma:nm[p.employee]||"",lcs:p.lcs||""});}
+        (releases||[]).forEach(function(r){if(!r)return;(r.directPackages||[]).forEach(function(p){zp(r,null,p);});
+          (r.components||[]).forEach(function(c){(c.packages||[]).forEach(function(p){zp(r,c,p);});});});
+        var von=dateStr(new Date(Date.now()-400*864e5)),bis=dateStr(new Date(Date.now()+200*864e5)),abw={},ft=[];
+        Object.keys(holidayMap||{}).forEach(function(k){if(k>=von&&k<=bis)ft.push(k);});
+        (employees||[]).forEach(function(e){if(!e)return;var m=baseAbsMap[e.id]||{},o={};
+          Object.keys(m).forEach(function(k){if(k>=von&&k<=bis&&m[k]!=="feiertag")o[k]=m[k];});abw[e.name]=o;});
+        lk.zeit={wis:zw,abw:abw,ft:ft.sort(),land:((BUNDESLAENDER.filter(function(b){return b.key===holCfg.land;})[0]||{}).name)||""};
+      }catch(e){}
       try{localStorage.setItem(VL_LESEKOPIE,JSON.stringify(lk));}catch(e){}
     },400);
     return function(){clearTimeout(t);};
-  },[vlauf,issueIdxRaw,releases,employees,selfEmp,flowAus,rollenMa]);
+  },[vlauf,issueIdxRaw,releases,employees,selfEmp,flowAus,rollenMa,absences,holidayMap,holCfg,customColors]);
   // v2.75.1: NUR die erweiterte Ansicht oeffnet fremde Daten. Ohne erkannten
   // Mitarbeiter bleibt die personenbezogene Sicht leer -- vorher war sie
   // vollstaendig, was den Schutz mit einem Klick aushebelte.
@@ -8773,100 +8311,14 @@ function Planungstool(){
   // v2.57.0 — Zeiterfassung: Index, Aggregation, Timer-Steuerung
   // ══════════════════════════════════════════════════════════════════
 
-  // Flacher WI-Index ueber ALLE Releases (bewusst nicht allPkgs: die
-  // Zeiterfassung darf nicht von Sichtbarkeits-Filtern abhaengen).
-  var timeWiIndex=useMemo(function(){
-    var out=[];
-    (releases||[]).forEach(function(r){
-      (r.directPackages||[]).forEach(function(p){
-        out.push({id:p.id,title:p.title||"",bc:r.name,fc:"",lcs:p.lcs||"",
-                  hours:p.hours||0,employee:p.employee,color:getBcColor(r),
-                  start:p.start||"",end:p.end||""}); // v2.59.0
-      });
-      (r.components||[]).forEach(function(c){
-        (c.packages||[]).forEach(function(p){
-          out.push({id:p.id,title:p.title||"",bc:r.name,fc:c.name,lcs:p.lcs||"",
-                    hours:p.hours||0,employee:p.employee,color:getBcColor(r),
-                    start:p.start||"",end:p.end||""}); // v2.59.0
-        });
-      });
-    });
-    // v2.68.0: Eigene Abrechnungsnummern als zusaetzliche Buchungsziele.
-    // Ohne Plan (hours 0) und ohne Termine -- die Auswertung behandelt sie
-    // deshalb getrennt von den geplanten Workitems.
-    (accounts||[]).forEach(function(a){
-      if(!a||!a.number||a.active===false)return;
-      // v2.84.0: Die Gruppe wird zur BC-Ebene, damit sich die Buendelung
-      // ohne Sonderweg durch Baum, Schnellauswahl und Export zieht. Das
-      // Kennzeichen bleibt auf der FC-Ebene -- beide Ordnungen kreuzen sich,
-      // statt einander zu verdraengen.
-      var _g=String(a.group||"").trim();
-      out.push({id:ACCT_PREFIX+a.number,title:a.label||a.number,
-                bc:_g?("Abrechnung \u00b7 "+_g):"Abrechnungsnummern",
-                fc:a.billable===false?"Intern":"Abrechenbar",
-                lcs:"",hours:0,employee:null,start:"",end:"",
-                color:a.billable===false?A.textLight:A.mint,
-                isAcct:true,billable:a.billable!==false});
-    });
-    return out;
-  },[releases,customColors,accounts]);
-
-  // v2.84.0: Gruppe zu einem Buchungsziel. Bewusst LEBEND aufgeloest und
-  // nicht in die Buchung kopiert -- sonst haette jede Umbenennung einen
-  // Datenumbau noetig gemacht, und alte Buchungen blieben in der alten
-  // Gruppe haengen.
-  function acctGroupOf(wiId){
-    if(!isAcctId(wiId))return "";
-    var num=acctNumberOf(wiId);
-    var a=(accounts||[]).filter(function(x){return x.number===num;})[0];
-    return a?String(a.group||"").trim():"";
-  }
-
-  // Kennzeichen abrechenbar/intern zu einem Buchungsziel
-  function acctBillableOf(wiId){
-    if(!isAcctId(wiId))return null;
-    var num=acctNumberOf(wiId);
-    var a=(accounts||[]).filter(function(x){return x.number===num;})[0];
-    return a?(a.billable!==false):true;
-  }
-
-  var timeWiById=useMemo(function(){
-    var m={};timeWiIndex.forEach(function(w){m[w.id]=w;});return m;
-  },[timeWiIndex]);
-
-  // Buchungen im gewaehlten Zeitraum (leer = alles)
-  // v2.58.0: Im Monatsmodus bestimmt der Monat den Filter, sonst der freie
-  // Zeitraum. Beide Modi speisen dieselbe Auswertung.
-  var zRange=useMemo(function(){
-    if(zMode==="month"&&zMonth){
-      var b=monthBounds(zMonth);
-      return {from:dateStr(b.first),to:dateStr(b.last)};
-    }
-    return {from:zFrom,to:zTo};
-  },[zMode,zMonth,zFrom,zTo]);
 
 
 
-  // v2.58.0: EIN Mitarbeiter steuert die gesamte Zeiterfassung -- Buchungsliste,
-  // Kennzahlen, Ist-Werte im Soll/Ist-Baum, Export und Monatsrechnung. Der Wert
-  // "__all__" bedeutet ausdruecklich "alle Mitarbeiter".
-  var timeEmp=useMemo(function(){
-    // v2.75.2: Ohne Freischaltung bleibt die Auswertung immer beim eigenen
-    // Namen, unabhaengig davon, was gespeichert war.
-    if(!canSeeAll)return selfEmp;
-    var n=timeCfg.empName;
-    if(!n||n==="__all__")return null;
-    return (employees||[]).filter(function(e){return e.name===n;})[0]||null;
-  },[timeCfg,employees,canSeeAll,selfEmp]);
 
-  // Beim ersten Aufruf den am Start eingegebenen Namen uebernehmen, sofern er
-  // eindeutig einem Mitarbeiter entspricht. Eine ausdrueckliche Auswahl (auch
-  // "__all__") wird nie ueberschrieben.
-  useEffect(function(){
-    if(timeCfg.empName)return;
-    var m=matchEmployeeByName(dashUser,employees);
-    if(m)setTimeCfg(Object.assign({},timeCfg,{empName:m.name}));
-  },[dashUser,employees,timeCfg]);
+
+
+
+
 
   // ── v2.84.0: Namen aufloesen statt Zeichenketten vergleichen ──────
   // Gebucht wurde bisher unter dem eingetippten Namen, ausgewertet wurde
@@ -8891,203 +8343,12 @@ function Planungstool(){
   // regeln die Aufrufer, nicht diese Funktion.
   function sameEmpName(a,b){return canonName(a)===canonName(b);}
 
-  function entryMatchesEmp(e){
-    if(!timeEmp)return true;
-    return !e.employeeName||sameEmpName(e.employeeName,timeEmp.name);
-  }
-
-  var timeInRange=useMemo(function(){
-    return (timeEntries||[]).filter(function(e){
-      if(zRange.from&&e.date<zRange.from)return false;
-      if(zRange.to&&e.date>zRange.to)return false;
-      if(timeEmp&&e.employeeName&&!sameEmpName(e.employeeName,timeEmp.name))return false;
-      return true;
-    });
-  },[timeEntries,zRange,timeEmp,canonName]);
-
-  // v2.58.0: Soll/Ist je Monat.
-  // Soll = Arbeitstage (Mo–Fr) x Tageskapazitaet, abzueglich erfasster
-  // Abwesenheitstage. "bis heute" beruecksichtigt nur Tage bis einschliesslich
-  // heute; fuer vergangene Monate ist das der ganze Monat, fuer kuenftige null.
-  // Gesetzliche Feiertage kennt CAPLAN nicht -- sie muessen als Abwesenheit
-  // erfasst werden, sonst faellt das Soll zu hoch aus.
-  var monthStat=useMemo(function(){
-    if(zMode!=="month"||!zMonth)return null;
-    var b=monthBounds(zMonth);
-    var firstS=dateStr(b.first),lastS=dateStr(b.last),todayS=dateStr(new Date());
-    var mtdEnd=todayS<firstS?"":(todayS>lastS?lastS:todayS);
-    // v2.59.0: Das Soll wird je Mitarbeiter mit dessen eigener Wochenarbeitszeit
-    // gerechnet -- 7 h/Tag gilt nur fuer eine 35-Stunden-Woche. Ist genau ein
-    // Mitarbeiter gewaehlt, betrifft es nur ihn; bei "Alle Mitarbeiter" wird
-    // ueber das Team summiert, jeder mit seiner eigenen Kapazitaet und seinen
-    // eigenen Abwesenheiten.
-    var emp=timeEmp;
-    var crew=emp?[emp]:(employees||[]);
-    var sollAll=0,sollMtd=0,wdAll=0,wdMtd=0,absAll=0,absMtd=0,holAll=0,holMtd=0;
-    crew.forEach(function(e){
-      var hpd=dailyCapacity(e);
-      var cur=new Date(b.y,b.m,1),guard=0;
-      while(cur<=b.last&&guard++<40){
-        var ds=dateStr(cur);
-        if(!isWE(cur)){
-          var aType=absenceMap[e.id]&&absenceMap[e.id][ds];
-          var isAbs=!!aType;
-          if(aType==="feiertag"){holAll++;if(mtdEnd&&ds<=mtdEnd)holMtd++;}
-          else if(isAbs){absAll++;if(mtdEnd&&ds<=mtdEnd)absMtd++;}
-          else{
-            wdAll++;sollAll+=hpd*3600;
-            if(mtdEnd&&ds<=mtdEnd){wdMtd++;sollMtd+=hpd*3600;}
-          }
-        }
-        cur.setDate(cur.getDate()+1);
-      }
-    });
-    // Spanne der Tageskapazitaeten fuer die Erlaeuterung unter den Kacheln
-    var hpds=crew.map(function(e){return dailyCapacity(e);});
-    var hpdMin=hpds.length?Math.min.apply(null,hpds):0;
-    var hpdMax=hpds.length?Math.max.apply(null,hpds):0;
-    var ist=0,istMtd=0;
-    (timeEntries||[]).forEach(function(e){
-      if(!e.date||e.date<firstS||e.date>lastS)return;
-      if(emp&&e.employeeName&&!sameEmpName(e.employeeName,emp.name))return;
-      ist+=(e.seconds||0);
-      if(mtdEnd&&e.date<=mtdEnd)istMtd+=(e.seconds||0);
-    });
-    return {emp:emp,crew:crew,hpdMin:hpdMin,hpdMax:hpdMax,label:monthLabel(zMonth),
-      from:firstS,to:lastS,mtdEnd:mtdEnd,
-      wdAll:wdAll,wdMtd:wdMtd,absAll:absAll,absMtd:absMtd,holAll:holAll,holMtd:holMtd,
-      sollAll:sollAll,sollMtd:sollMtd,
-      ist:ist,istMtd:istMtd,
-      isCurrent:todayS>=firstS&&todayS<=lastS,
-      isFuture:todayS<firstS};
-  },[zMode,zMonth,timeEmp,employees,absenceMap,timeEntries,canonName]);
-
-  var timeByWi=useMemo(function(){
-    var m={};timeInRange.forEach(function(e){m[e.wiId]=(m[e.wiId]||0)+(e.seconds||0);});
-    return m;
-  },[timeInRange]);
-
-  // Kaskadierende Auswertung BC -> FC -> Workitem (Kap. 10, ohne Auftraggeber)
-  var timeTree=useMemo(function(){
-    var bcMap={};
-    function bc(name,color){
-      if(!bcMap[name])bcMap[name]={name:name,color:color||A.textLight,soll:0,ist:0,fcs:{}};
-      return bcMap[name];
-    }
-    function fc(b,name){
-      if(!b.fcs[name])b.fcs[name]={name:name,soll:0,ist:0,wis:[]};
-      return b.fcs[name];
-    }
-    timeWiIndex.forEach(function(w){
-      var b=bc(w.bc,w.color),f=fc(b,w.fc||"(ohne FC)");
-      var soll=(w.hours||0)*3600,ist=timeByWi[w.id]||0;
-      f.wis.push({id:w.id,title:w.title,soll:soll,ist:ist,lcs:w.lcs});
-      f.soll+=soll;f.ist+=ist;b.soll+=soll;b.ist+=ist;
-    });
-    // Buchungen auf Workitems, die es im aktuellen Import nicht (mehr) gibt.
-    // Sie duerfen nicht verschwinden (Lastenheft Kap. 12: Stammdaten-Updates
-    // veraendern niemals erfasste Zeitbuchungen).
-    var orphan={};
-    timeInRange.forEach(function(e){
-      if(timeWiById[e.wiId])return;
-      if(isAcctId(e.wiId)){
-        // v2.68.0: Buchung auf eine geloeschte Abrechnungsnummer. Die Zeit bleibt
-        // erhalten und wird unter ihrer Nummer weiter ausgewiesen.
-        var b2=bc("Abrechnungsnummern",A.mint),f2=fc(b2,"Entfernt");
-        var ex=f2.wis.filter(function(x){return x.id===e.wiId;})[0];
-        if(!ex){ex={id:e.wiId,title:e.wiTitle||acctNumberOf(e.wiId),soll:0,ist:0,lcs:"entfernt"};f2.wis.push(ex);}
-        ex.ist+=(e.seconds||0);f2.ist+=(e.seconds||0);b2.ist+=(e.seconds||0);
-        return;
-      }
-      if(!orphan[e.wiId])orphan[e.wiId]={id:e.wiId,title:e.wiTitle||"",soll:0,ist:0,lcs:"inaktiv"};
-      orphan[e.wiId].ist+=(e.seconds||0);
-    });
-    var orphList=Object.keys(orphan).map(function(k){return orphan[k];});
-    if(orphList.length){
-      var b=bc("(nicht mehr im Import)",A.textLight);
-      var f=fc(b,"—");
-      orphList.forEach(function(o){f.wis.push(o);f.ist+=o.ist;b.ist+=o.ist;});
-    }
-    return Object.keys(bcMap).sort().map(function(k){
-      var b=bcMap[k];
-      b.fcList=Object.keys(b.fcs).sort().map(function(fk){
-        var f=b.fcs[fk];
-        f.wis.sort(function(x,y){return y.ist-x.ist;});
-        return f;
-      });
-      return b;
-    });
-  },[timeWiIndex,timeByWi,timeInRange,timeWiById]);
 
 
-  // ══════════════════════════════════════════════════════════════════
-  // v2.59.0 — Abrechenbare Stunden je Monat
-  //
-  // Grundgedanke: Ein Workitem traegt seine geplanten Stunden ueber seinen
-  // Planungszeitraum. Faellt nur ein Teil davon in den gewaehlten Monat, wird
-  // anteilig nach Arbeitstagen umgelegt:
-  //     im Monat = geplante Stunden x (Arbeitstage im Monat / Arbeitstage gesamt)
-  // Das ergibt die "moeglichen Abrechnungsstunden" des Monats. Dem gegenueber
-  // steht, was in diesem Monat tatsaechlich auf diese Workitems gebucht wurde.
-  //
-  // Bewusste Vereinfachung: die Umlage nutzt reine Arbeitstage (Mo–Fr) und
-  // beruecksichtigt keine Abwesenheiten -- ein Workitem verschiebt sich dadurch
-  // in CAPLAN ohnehin, und eine zweite Gewichtung waere kaum nachvollziehbar.
-  // ══════════════════════════════════════════════════════════════════
-  var monthBilling=useMemo(function(){
-    if(zMode!=="month"||!zMonth)return null;
-    var b=monthBounds(zMonth);
-    var mFrom=dateStr(b.first),mTo=dateStr(b.last);
-    var empById={};(employees||[]).forEach(function(e){empById[e.id]=e;});
-    var rows=[],planTotal=0,billable=0,booked=0,noDates=0;
-    // v2.68.0: Eigene Abrechnungsnummern getrennt fuehren -- sie haben keinen
-    // Plan und wuerden die Deckungsquote sonst verzerren.
-    // Das Kennzeichen kommt aus dem Schnappschuss der BUCHUNG, nicht aus der
-    // heutigen Definition der Nummer -- sonst verschoebe eine Umwidmung
-    // rueckwirkend bereits erfasste Zeiten. Nur fuer Altbuchungen ohne
-    // Schnappschuss wird auf die aktuelle Nummer zurueckgegriffen.
-    var acctAgg={},acctBillable=0,acctInternal=0;
-    timeInRange.forEach(function(e){
-      if(!isAcctId(e.wiId))return;
-      var cur=timeWiById[e.wiId];
-      var bill=(e.billable!=null)?!!e.billable:(cur?!!cur.billable:true);
-      var key=e.wiId+"|"+(bill?"1":"0");
-      if(!acctAgg[key])acctAgg[key]={id:e.wiId,number:acctNumberOf(e.wiId),
-        title:(cur&&cur.title)||e.wiTitle||acctNumberOf(e.wiId),billable:bill,booked:0};
-      acctAgg[key].booked+=(e.seconds||0);
-      if(bill)acctBillable+=(e.seconds||0);else acctInternal+=(e.seconds||0);
-    });
-    var acctRows=Object.keys(acctAgg).map(function(k){return acctAgg[k];});
-    timeWiIndex.forEach(function(w){
-      if(w.isAcct)return; // ueber die Buchungen bereits erfasst
-      var lcs=String(w.lcs||"").toLowerCase();
-      if(lcs==="canceled")return;                       // storniert: nie abrechenbar
-      if(timeEmp&&w.employee&&w.employee!==timeEmp.id)return;
-      var bk=timeByWi[w.id]||0;                         // bereits auf den Monat gefiltert
-      var st=w.start||"",en=w.end||"";
-      var hasDates=!!(st&&en&&st<=en);
-      var wdTotal=hasDates?wdCountLocal(st,en):0;
-      var oFrom=st>mFrom?st:mFrom, oTo=en<mTo?en:mTo;
-      var wdMonth=(hasDates&&oFrom<=oTo)?wdCountLocal(oFrom,oTo):0;
-      var planned=(w.hours||0)*3600;
-      var share=wdTotal>0?wdMonth/wdTotal:0;
-      var inMonth=Math.round(planned*share);
-      if(hasDates&&wdTotal===0&&oFrom<=oTo)inMonth=planned; // Plan nur am Wochenende
-      if(wdMonth===0&&bk===0)return;                    // beruehrt den Monat nicht
-      if(!hasDates&&bk>0)noDates++;
-      var e=empById[w.employee];
-      rows.push({id:w.id,title:w.title,bc:w.bc,fc:w.fc,color:w.color,lcs:w.lcs,
-        emp:e?e.name:"",start:st,end:en,
-        planned:planned,inMonth:inMonth,booked:bk,
-        share:share,wdMonth:wdMonth,wdTotal:wdTotal,hasDates:hasDates});
-      planTotal+=planned;billable+=inMonth;booked+=bk;
-    });
-    rows.sort(function(x,y){return (y.inMonth-x.inMonth)||(y.booked-x.booked);});
-    acctRows.sort(function(x,y){return y.booked-x.booked;});
-    return {rows:rows,planTotal:planTotal,billable:billable,booked:booked,
-            count:rows.length,noDates:noDates,label:monthLabel(zMonth),
-            acctRows:acctRows,acctBillable:acctBillable,acctInternal:acctInternal};
-  },[zMode,zMonth,timeWiIndex,timeByWi,timeEmp,employees]);
+
+
+
+
 
 
   // ══════════════════════════════════════════════════════════════════
@@ -10154,955 +9415,8 @@ function Planungstool(){
   // v2.84.0: Gebucht wird unter dem kanonischen Namen des erkannten
   // Mitarbeiters. Der eingetippte Name bleibt nur die Rueckfallebene --
   // sonst haengt die Zuordnung an der Schreibweise beim Anmelden.
-  function timeUser(){return (selfEmp&&selfEmp.name)||dashUser||"";}
+  // v3.42.0: Timer, Nachbuchen, Export, Inaktivitaet und Tastenkuerzel der Zeiterfassung leben in zeit.html.
 
-  function timeToast(msg){
-    setToast(msg);setTimeout(function(){setToast(null);},2500);
-  }
-
-  // Aus den Segmenten des aktiven Timers Buchungen bauen — je Kalendertag
-  // eine Zeile (Kap. 4.3). Pausen sind mehrere Segmente am selben Tag und
-  // werden zu einer Zeile summiert (Von = frueheste, Bis = spaeteste Zeit).
-  function timeBuildEntries(act,comment){
-    var byDate={};
-    (act.segments||[]).forEach(function(sg){
-      if(sg.to==null)return;
-      splitAcrossMidnight(sg.from,sg.to).forEach(function(part){
-        if(!(part.seconds>0))return;
-        var b=byDate[part.date];
-        if(!b){byDate[part.date]={date:part.date,start:part.start,end:part.end,seconds:part.seconds};}
-        else{
-          if(part.start<b.start)b.start=part.start;
-          if(part.end>b.end)b.end=part.end;
-          b.seconds+=part.seconds;
-        }
-      });
-    });
-    var user=timeUser();
-    return Object.keys(byDate).sort().map(function(d){
-      var b=byDate[d];
-      return {id:uid(),wiId:act.wiId,wiTitle:act.wiTitle||"",bc:act.bc||"",fc:act.fc||"",
-              employeeName:user,date:b.date,start:b.start,end:b.end,
-              seconds:Math.round(b.seconds),comment:comment||"",manual:false,
-              billable:acctBillableOf(act.wiId)}; // v2.68.0: Snapshot des Kennzeichens
-    });
-  }
-
-  // Stoppt den laufenden Timer und schreibt die Buchung(en). Gibt die
-  // erzeugten Eintraege zurueck (leer, wenn nichts zu buchen war).
-  function timeStop(comment){
-    if(!timeActive)return [];
-    var act=JSON.parse(JSON.stringify(timeActive));
-    var last=act.segments[act.segments.length-1];
-    if(last&&last.to==null)last.to=Date.now();
-    var made=timeBuildEntries(act,comment||"");
-    if(made.length)setTimeEntries((timeEntries||[]).concat(made));
-    setTimeActive(null);
-    return made;
-  }
-
-  // Kap. 6 — Automatischer Auftragswechsel: laufenden Timer stoppen,
-  // buchen, neuen Timer starten. Alles in einem Handler.
-  function timeStart(wi){
-    if(!wi||!wi.id)return;
-    if(timeActive){
-      if(timeActive.wiId===wi.id&&!activeIsPaused(timeActive))return;
-      var act=JSON.parse(JSON.stringify(timeActive));
-      var last=act.segments[act.segments.length-1];
-      if(last&&last.to==null)last.to=Date.now();
-      var made=timeBuildEntries(act,"");
-      if(made.length)setTimeEntries((timeEntries||[]).concat(made));
-    }
-    setTimeActive({wiId:wi.id,wiTitle:wi.title||"",bc:wi.bc||"",fc:wi.fc||"",
-                   segments:[{from:Date.now(),to:null}]});
-  }
-
-  function timePauseToggle(){
-    if(!timeActive)return;
-    var act=JSON.parse(JSON.stringify(timeActive));
-    var last=act.segments[act.segments.length-1];
-    if(last&&last.to==null){last.to=Date.now();}
-    else{act.segments.push({from:Date.now(),to:null});}
-    setTimeActive(act);
-  }
-
-  // Suche fuer die Schnellauswahl. Kap. 18.1/TC-IMP-03: geschlossene bzw.
-  // stornierte Workitems erscheinen nicht in der aktiven Suche.
-  // v2.58.0: openWorkitems liefert die vollstaendige Liste fuer die Overlays,
-  // die selbst filtern und begrenzen.
-  // v2.84.0: Buchungsziele sind die EIGENEN offenen Workitems plus alle
-  // Abrechnungsnummern. Die Nummern gehoeren keinem Mitarbeiter -- Meetings und
-  // Support bucht jeder auf dieselbe Kennung. Ohne erkannten Namen bleiben nur
-  // die Nummern; auf fremde Arbeitspakete bucht man ohnehin nicht.
-  var openWorkitems=useMemo(function(){
-    return timeWiIndex.filter(function(w){
-      if(w.isAcct)return true;
-      var l=(w.lcs||"").toLowerCase();
-      if(l==="closed"||l==="canceled")return false;
-      return selfEmp?w.employee===selfEmp.id:false;
-    });
-  },[timeWiIndex,selfEmp]);
-
-  // ── v2.84.0: Zuletzt gebuchte Ziele ───────────────────────────────
-  // Speist sich aus den eigenen Buchungen statt aus einer gepflegten
-  // Merkliste: wer etwas oft bucht, findet es oben, ohne dass jemand eine
-  // Liste fuehren muss. Abrechnungsnummern bleiben draussen -- sie haben
-  // ihre eigene Gruppe und wuerden die Zeile sonst doppelt fuellen.
-  var recentTargets=useMemo(function(){
-    var rows=(timeEntries||[]).filter(function(e){
-      if(!e||!e.wiId)return false;
-      if(isAcctId(e.wiId))return false;
-      if(timeEmp&&e.employeeName&&!sameEmpName(e.employeeName,timeEmp.name))return false;
-      return true;
-    }).sort(function(a,b){
-      var ka=(a.date||"")+(a.start||""),kb=(b.date||"")+(b.start||"");
-      return ka<kb?1:ka>kb?-1:0;
-    });
-    var seen={},out=[];
-    for(var i=0;i<rows.length&&out.length<8;i++){
-      var id=rows[i].wiId;
-      if(seen[id])continue;
-      seen[id]=true;
-      var w=timeWiById[id];
-      // Nur noch buchbare Ziele. Verschwundene Workitems bleiben in der
-      // Auswertung sichtbar, taugen aber nicht mehr zum Starten.
-      // v2.84.0: Was heute startet, steht schon in der ersten Gruppe --
-      // dieselbe Schaltflaeche zweimal waere nur Verwirrung.
-      if(w&&!startsToday(w))out.push(w);
-    }
-    return out;
-  },[timeEntries,timeWiById,timeEmp,canonName]);
-
-  // v2.84.0: Was heute anfaengt, gehoert nach vorn -- ohne Umweg ueber
-  // die Schnellauswahl und ohne dass es erst einmal gebucht worden sein
-  // muss, um in "Zuletzt gebucht" aufzutauchen.
-  var todayTargets=useMemo(function(){
-    return openWorkitems.filter(function(w){return !w.isAcct&&startsToday(w);});
-  },[openWorkitems]);
-
-  // Alle aktiven Abrechnungsnummern als feste Auswahl
-  var acctTargets=useMemo(function(){
-    return timeWiIndex.filter(function(w){return w.isAcct;});
-  },[timeWiIndex]);
-
-  function openNachbuchung(pref){
-    var t=new Date();
-    setTimeEdit(Object.assign({
-      id:null,wiId:"",wiTitle:"",bc:"",fc:"",
-      date:dateStr(t),start:"09:00",end:"10:00",comment:"",pick:""
-    },pref||{}));
-  }
-
-  // Nachbuchung/Bearbeitung speichern. Ende <= Start wird als Ueberlauf in
-  // den Folgetag interpretiert und entsprechend aufgeteilt.
-  function saveTimeEdit(draft){
-    var t=draft||timeEdit;if(!t)return;
-    if(!t.wiId){timeToast("⚠️ Bitte ein Workitem waehlen");return;}
-    var st=normTime(t.start),en=normTime(t.end);
-    if(!t.date||!st||!en){timeToast("⚠️ Datum, Von und Bis werden benoetigt");return;}
-    var sMs=new Date(t.date+"T"+st).getTime();
-    var eMs=new Date(t.date+"T"+en).getTime();
-    if(isNaN(sMs)||isNaN(eMs)){timeToast("⚠️ Ungueltige Zeitangabe");return;}
-    if(eMs<=sMs)eMs+=864e5;
-    var w=timeWiById[t.wiId];
-    var made=splitAcrossMidnight(sMs,eMs).filter(function(p){return p.seconds>0;}).map(function(p){
-      return {id:uid(),wiId:t.wiId,wiTitle:(w&&w.title)||t.wiTitle||"",
-              bc:(w&&w.bc)||t.bc||"",fc:(w&&w.fc)||t.fc||"",
-              employeeName:timeUser(),date:p.date,start:p.start,end:p.end,
-              seconds:p.seconds,comment:t.comment||"",manual:true,
-              billable:acctBillableOf(t.wiId)};
-    });
-    if(!made.length){timeToast("⚠️ Dauer ist 0");return;}
-    var base=(timeEntries||[]).filter(function(e){return e.id!==t.id;});
-    setTimeEntries(base.concat(made));
-    setTimeEdit(null);
-    timeToast("✅ Zeitbuchung gespeichert");
-  }
-
-  function deleteTimeEntry(id){
-    setTimeEntries((timeEntries||[]).filter(function(e){return e.id!==id;}));
-  }
-
-  // ── v2.74.0: Zeilen fuer den Export. Eine Quelle fuer CSV und XLSX --
-  // zwei getrennte Aufbereitungen waeren beim naechsten Feld auseinandergelaufen.
-  function timeExportRows(){
-    var rows=(timeInRange||[]).slice().sort(function(a,b){
-      var ka=(a.date||"")+(a.start||""),kb=(b.date||"")+(b.start||"");
-      return ka<kb?-1:ka>kb?1:0;
-    });
-    return rows.map(function(e){
-      var sec=roundSeconds(e.seconds||0,timeCfg.round);
-      return {Datum:e.date,Von:e.start,Bis:e.end,
-              Dauer_h:Math.round(sec/36)/100,
-              Dauer_hhmm:secToHHMM(sec),
-              Sekunden_roh:e.seconds||0,
-              "WI-ID":e.wiId,"WI-Titel":e.wiTitle,BC:e.bc,FC:e.fc,
-              Gruppe:acctGroupOf(e.wiId),
-              Mitarbeiter:e.employeeName,Kommentar:e.comment,
-              Art:e.manual?"Nachbuchung":"Timer",
-              Abrechenbar:e.billable==null?"":(e.billable?"ja":"nein")};
-    });
-  }
-
-  // XLSX statt CSV. SheetJS ist seit der ersten Fassung eingebunden, wurde aber
-  // nur zum Lesen der Importdatei benutzt -- die Schreibrichtung war ungenutzt.
-  function exportTimeXlsx(){
-    if(typeof XLSX==="undefined"||!XLSX.utils||!XLSX.utils.json_to_sheet){
-      timeToast("\u26A0 XLSX-Bibliothek nicht geladen \u2014 bitte CSV verwenden");
-      return;
-    }
-    var rows=timeExportRows();
-    if(!rows.length){timeToast("\u26A0 Keine Buchungen im Zeitraum");return;}
-    try{
-      var ws=XLSX.utils.json_to_sheet(rows);
-      var wb=XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb,ws,"Zeiten");
-      var d=new Date(),pad=function(n){return(n<10?"0":"")+n;};
-      XLSX.writeFile(wb,"CAPLAN_Zeiten_"+d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+".xlsx");
-    }catch(err){
-      timeToast("\u26A0 XLSX-Export fehlgeschlagen \u2014 bitte CSV verwenden");
-    }
-  }
-
-  // ── CSV-Export mit konfigurierbarer Rundung (Kap. 11) ─────────────
-  function exportTimeCsv(){
-    var head=["Datum","Von","Bis","Dauer_h","Dauer_hhmm","Sekunden_roh","WI-ID","WI-Titel","BC","FC","Gruppe","Mitarbeiter","Kommentar","Art","Abrechenbar"];
-    var lines=[head.join(";")];
-    timeExportRows().forEach(function(r){
-      lines.push(head.map(function(h){
-        var v=r[h];
-        // Im CSV bleibt das deutsche Dezimalkomma; XLSX bekommt echte Zahlen.
-        if(h==="Dauer_h")return csvCell(String(v).replace(".",","));
-        return csvCell(v);
-      }).join(";"));
-    });
-    var blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
-    var d=new Date(),pad=function(n){return(n<10?"0":"")+n;};
-    var fname="CAPLAN_Zeiten_"+d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+".csv";
-    var isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-    if(isIOS&&navigator.share&&typeof File!=="undefined"){
-      try{var f=new File([blob],fname,{type:"text/csv"});
-        if(!navigator.canShare||navigator.canShare({files:[f]})){
-          navigator.share({files:[f],title:fname}).catch(function(err){if(!err||err.name!=="AbortError")_dl(blob,fname);});return;}
-      }catch(_){}
-    }
-    _dl(blob,fname);
-  }
-
-  // ── Idle-Erkennung (Kap. 7, Browser-Ersatz fuer GetLastInputInfo) ──
-  var idleRef=useRef(Date.now());
-  useEffect(function(){
-    function mark(){idleRef.current=Date.now();}
-    var evs=["mousemove","mousedown","keydown","wheel","touchstart"];
-    evs.forEach(function(ev){window.addEventListener(ev,mark,{passive:true});});
-    return function(){evs.forEach(function(ev){window.removeEventListener(ev,mark);});};
-  },[]);
-  useEffect(function(){
-    if(!timeCfg.idleOn)return;
-    if(!timeActive||activeIsPaused(timeActive))return;
-    var limit=(timeCfg.idleMin||15)*60000;
-    var iv=setInterval(function(){
-      if(Date.now()-idleRef.current<limit)return;
-      var since=idleRef.current;
-      var act=JSON.parse(JSON.stringify(timeActive));
-      var last=act.segments[act.segments.length-1];
-      if(last&&last.to==null)last.to=Date.now();
-      setTimeActive(act);
-      setIdleAsk({since:since,wiTitle:act.wiTitle});
-    },15000);
-    return function(){clearInterval(iv);};
-  },[timeActive,timeCfg]);
-
-  // Wiederkehr-Dialog: verwerfen schneidet das letzte Segment auf den
-  // Zeitpunkt der letzten Eingabe zurueck (Kap. 18.3/TC-TIM-03).
-  function idleResolve(keep,resume){
-    idleRef.current=Date.now();
-    if(!keep&&timeActive&&idleAsk){
-      var act=JSON.parse(JSON.stringify(timeActive));
-      var last=act.segments[act.segments.length-1];
-      if(last&&last.to!=null&&idleAsk.since>last.from)last.to=idleAsk.since;
-      if(resume)act.segments.push({from:Date.now(),to:null});
-      setTimeActive(act);
-    }else if(resume&&timeActive){
-      var a2=JSON.parse(JSON.stringify(timeActive));
-      a2.segments.push({from:Date.now(),to:null});
-      setTimeActive(a2);
-    }
-    setIdleAsk(null);
-  }
-
-  // ── Shortcuts (Kap. 14, browsertauglich angepasst) ────────────────
-  // Strg+K bleibt wie spezifiziert. Strg+P/S/N sind im Browser belegt
-  // (Drucken/Speichern/Neues Fenster) und laufen daher auf Alt+P/S/N.
-  useEffect(function(){
-    function onKey(e){
-      var k=String(e.key||"").toLowerCase();
-      if((e.ctrlKey||e.metaKey)&&k==="k"){
-        e.preventDefault();setQsOpen(true);return;
-      }
-      if(e.altKey&&!e.ctrlKey&&!e.metaKey){
-        if(k==="p"){e.preventDefault();timePauseToggle();return;}
-        if(k==="s"){e.preventDefault();if(timeActive){var m=timeStop("");timeToast(m.length?"⏹ Zeit gebucht":"⏹ Timer gestoppt");}return;}
-        if(k==="n"){e.preventDefault();setView("zeit");openNachbuchung();return;}
-      }
-    }
-    window.addEventListener("keydown",onKey);
-    return function(){window.removeEventListener("keydown",onKey);};
-  },[timeActive,timeEntries,dashUser,timeCfg]);
-
-
-  // ══════════════════════════════════════════════════════════════════
-  // v2.57.0 — Zeiterfassung: Oberflaeche
-  // ══════════════════════════════════════════════════════════════════
-
-  // Kleiner Fortschrittsbalken mit Budget-Ampel (Backlog v2.0: 80/100 %)
-  function SollIstBar(p){
-    var soll=p.soll||0,ist=p.ist||0;
-    var pct=soll>0?(ist/soll*100):0;
-    var col=soll<=0?A.textLight:pct>100?A.coral:pct>80?A.amber:A.green;
-    return React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,minWidth:0}},
-      React.createElement("div",{style:{flex:1,minWidth:60,height:6,borderRadius:"var(--r-xs)",background:A.border,overflow:"hidden"}},
-        React.createElement("div",{style:{width:Math.min(100,pct)+"%",height:"100%",background:col,borderRadius:"var(--r-xs)"}})
-      ),
-      React.createElement("span",{style:{fontSize:"var(--fs-xs)",fontWeight:700,color:col,width:46,textAlign:"right",flexShrink:0}},
-        soll>0?Math.round(pct)+"%":"—")
-    );
-  }
-
-  // ── Timer-Leiste (Ersatz fuer das Taskleisten-Widget, Kap. 5) ─────
-  // Liegt im Kopfbereich und ist damit in jeder Ansicht sichtbar.
-  function TimerBar(){
-    if(!timeActive)return null;
-    var paused=activeIsPaused(timeActive);
-    var wi=timeWiById[timeActive.wiId];
-    return React.createElement("div",{style:{background:paused?A.amberLight:A.mintLight,
-      borderBottom:"2px solid "+(paused?A.amber:A.mint),padding:"6px 20px",
-      display:"flex",alignItems:"center",gap:12,flexShrink:0,flexWrap:"wrap"}},
-      React.createElement("span",{style:{width:8,height:8,borderRadius:"50%",flexShrink:0,
-        background:paused?A.amber:A.mint}}),
-      React.createElement("div",{style:{minWidth:0,display:"flex",flexDirection:"column"}},
-        React.createElement("span",{style:{fontSize:"var(--fs-2xs)",fontWeight:700,letterSpacing:0.5,
-          color:A.textLight,textTransform:"uppercase"}},
-          (timeActive.bc||"—")+(timeActive.fc?" / "+timeActive.fc:"")),
-        React.createElement("span",{style:{fontSize:"var(--fs-md)",fontWeight:700,color:A.text,
-          whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",maxWidth:340}},
-          String(timeActive.wiId)+" · "+(timeActive.wiTitle||"(ohne Titel)"))
-      ),
-      React.createElement(LiveTimer,{active:timeActive,running:!paused,
-        style:{fontFamily:"var(--font-mono)",fontSize:"var(--fs-2xl)",fontWeight:800,letterSpacing:1,
-          color:paused?A.amber:A.text,marginLeft:4}}),
-      paused&&React.createElement("span",{style:{fontSize:"var(--fs-xs)",fontWeight:700,color:A.amber}},"PAUSIERT"),
-      React.createElement("div",{style:{flex:1}}),
-      wi&&wi.hours>0&&React.createElement("span",{style:{fontSize:"var(--fs-xs)",color:A.textMid,fontWeight:600}},
-        "Soll "+wi.hours+" h · Ist "+fmtHoursDe((timeByWi[timeActive.wiId]||0)+activeElapsed(timeActive))),
-      React.createElement("button",{onClick:timePauseToggle,title:"Pause / Fortsetzen (Alt+P)",
-        style:{padding:"4px 12px",borderRadius:"var(--r-xl)",cursor:"pointer",fontSize:"var(--fs-sm)",fontWeight:700,
-          border:"1.5px solid "+A.borderMid,background:A.surface,color:A.textMid}},
-        paused?"▶ Fortsetzen":"⏸ Pause"),
-      React.createElement("button",{onClick:function(){var m=timeStop("");timeToast(m.length?"⏹ Zeit gebucht":"⏹ Timer gestoppt");},
-        title:"Stoppen und buchen (Alt+S)",
-        style:{padding:"4px 12px",borderRadius:"var(--r-xl)",cursor:"pointer",fontSize:"var(--fs-sm)",fontWeight:700,
-          border:"none",background:A.coral,color:"var(--c-on-accent)"}},"⏹ Stopp"),
-      React.createElement("button",{onClick:function(){setQsOpen(true);},
-        title:"Workitem wechseln (Strg+K)",
-        style:{padding:"4px 12px",borderRadius:"var(--r-xl)",cursor:"pointer",fontSize:"var(--fs-sm)",fontWeight:700,
-          border:"1.5px solid "+A.mint,background:A.surface,color:A.mint}},"⇄ Wechseln")
-    );
-  }
-
-  // ── Wiederkehr-Dialog nach Inaktivitaet (Kap. 7) ──────────────────
-  function IdleDialog(){
-    if(!idleAsk)return null;
-    var mins=Math.round((Date.now()-idleAsk.since)/60000);
-    return React.createElement("div",{style:{position:"fixed",inset:0,background:"rgb(var(--c-ink-rgb) / 0.45)",
-      zIndex:410,display:"flex",alignItems:"center",justifyContent:"center"}},
-      React.createElement("div",{className:"glass-modal",style:{width:440,maxWidth:"92vw",background:A.surface,borderRadius:"var(--r-xl)",
-        padding:24,boxShadow:"0 24px 70px rgb(var(--c-ink-rgb) / 0.28)"}},
-        React.createElement("div",{style:{fontSize:"var(--fs-lg)",fontWeight:800,color:A.text,marginBottom:8}},"⏸ Inaktivitaet erkannt"),
-        React.createElement("div",{style:{fontSize:"var(--fs-md)",color:A.textMid,lineHeight:1.6,marginBottom:18}},
-          "Der Timer fuer "+(idleAsk.wiTitle||"das aktive Workitem")+" wurde nach rund "+mins+
-          " Minuten ohne Eingabe pausiert. Soll die Zeit seit der letzten Eingabe gebucht werden?"),
-        React.createElement("div",{style:{display:"flex",gap:8,flexWrap:"wrap"}},
-          React.createElement("button",{onClick:function(){idleResolve(false,true);},
-            style:{flex:1,minWidth:130,padding:"9px 12px",borderRadius:"var(--r-lg)",cursor:"pointer",fontSize:"var(--fs-md)",
-              fontWeight:700,border:"none",background:A.mint,color:A.onMint}},"Zeit verwerfen & weiter"),
-          React.createElement("button",{onClick:function(){idleResolve(true,true);},
-            style:{flex:1,minWidth:110,padding:"9px 12px",borderRadius:"var(--r-lg)",cursor:"pointer",fontSize:"var(--fs-md)",
-              fontWeight:700,border:"1.5px solid "+A.border,background:A.surface,color:A.textMid}},"Zeit behalten"),
-          React.createElement("button",{onClick:function(){idleResolve(false,false);},
-            style:{padding:"9px 12px",borderRadius:"var(--r-lg)",cursor:"pointer",fontSize:"var(--fs-md)",fontWeight:700,
-              border:"1.5px solid "+A.border,background:A.surface,color:A.textMid}},"Pausiert lassen")
-        )
-      )
-    );
-  }
-
-  // ── Hauptansicht Zeiterfassung ────────────────────────────────────
-  function ZeitView(){
-    var today=dateStr(new Date());
-    var wkStart=(function(){var d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return dateStr(d);})();
-    var sumToday=0,sumWeek=0,sumRange=0;
-    (timeEntries||[]).forEach(function(e){
-      if(!entryMatchesEmp(e))return; // v2.58.0
-      if(e.date===today)sumToday+=(e.seconds||0);
-      if(e.date>=wkStart)sumWeek+=(e.seconds||0);
-    });
-    timeInRange.forEach(function(e){sumRange+=(e.seconds||0);});
-
-    var card={background:A.surface,border:"1px solid "+A.border,borderRadius:"var(--r-xl)",padding:16};
-    var lbl={fontSize:"var(--fs-xs)",fontWeight:700,color:A.textLight,textTransform:"uppercase",letterSpacing:0.6};
-
-    function kpi(label,value,sub,col){
-      return React.createElement("div",{style:Object.assign({},card,{flex:1,minWidth:150})},
-        React.createElement("div",{style:lbl},label),
-        React.createElement("div",{style:{fontSize:"var(--fs-2xl)",fontWeight:800,color:col||A.text,marginTop:4,fontFamily:"var(--font-mono)"}},value),
-        sub&&React.createElement("div",{style:{fontSize:"var(--fs-xs)",color:A.textLight,marginTop:2}},sub)
-      );
-    }
-    function qb(label,fn,active){
-      return React.createElement("button",{onClick:fn,style:{padding:"4px 10px",borderRadius:"var(--r-sm)",cursor:"pointer",
-        fontSize:"var(--fs-xs)",fontWeight:700,border:"1px solid "+(active?A.mint:A.border),
-        background:active?A.mintLight:"transparent",color:active?A.mint:A.textMid,whiteSpace:"nowrap"}},label);
-    }
-
-    var actWi=timeActive?timeWiById[timeActive.wiId]:null;
-    var listRows=timeInRange.slice().sort(function(a,b){
-      var ka=(a.date||"")+(a.start||""),kb=(b.date||"")+(b.start||"");
-      return ka<kb?1:ka>kb?-1:0;
-    });
-
-    return React.createElement("div",{style:{padding:20,display:"flex",flexDirection:"column",gap:16,maxWidth:1180}},
-
-      // ── v2.84.0: Reiter ─────────────────────────────────────────────
-      // Buchen, Nachsehen und Auswerten fallen in ganz verschiedenen
-      // Rhythmen an. Gestapelt zwingt das jeden, an allem vorbeizuscrollen,
-      // was er gerade nicht braucht.
-      React.createElement("div",{"data-zeit-tabs":"1",
-        style:{display:"flex",gap:6,borderBottom:"1.5px solid "+A.border,paddingBottom:0}},
-        [["buchen","\u23f1 Buchen"],["zeiten","\uD83D\uDCCB Meine Zeiten"],["auswertung","\uD83D\uDCCA Auswertung"]]
-        .map(function(t){
-          var act=zeitTab===t[0];
-          return React.createElement("button",{key:t[0],"data-zeit-tab":t[0],
-            onClick:function(){setZeitTab(t[0]);},
-            style:{padding:"8px 16px",borderRadius:"var(--r-lg) var(--r-lg) 0 0",cursor:"pointer",
-              fontSize:"var(--fs-md)",fontWeight:act?800:600,marginBottom:-1.5,
-              border:"1.5px solid "+(act?A.border:"transparent"),
-              borderBottomColor:act?A.surface:"transparent",
-              background:act?A.surface:"transparent",
-              color:act?A.text:A.textMid}},t[1]);
-        })
-      ),
-
-      // Timer-Karte + Detailansicht (Kap. 9)
-      zeitTab==="buchen"&&React.createElement("div",{"data-zeit-timer":"1",style:Object.assign({},card,{display:"flex",flexDirection:"column",gap:14})},
-        React.createElement("div",{style:{display:"flex",alignItems:"center",gap:14,flexWrap:"wrap"}},
-          timeActive
-            ? React.createElement(Fragment,null,
-                React.createElement(LiveTimer,{active:timeActive,running:!activeIsPaused(timeActive),
-                  style:{fontFamily:"var(--font-mono)",fontSize:"var(--fs-3xl)",fontWeight:800,letterSpacing:1,
-                    color:activeIsPaused(timeActive)?A.amber:A.text}}),
-                React.createElement("div",{style:{minWidth:0,flex:1}},
-                  React.createElement("div",{style:{fontSize:"var(--fs-lg)",fontWeight:700,color:A.text,
-                    whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}},timeActive.wiTitle||"(ohne Titel)"),
-                  React.createElement("div",{style:{fontSize:"var(--fs-sm)",color:A.textLight,marginTop:2}},
-                    String(timeActive.wiId)+" · "+(timeActive.bc||"—")+(timeActive.fc?" / "+timeActive.fc:""))
-                ),
-                React.createElement("button",{onClick:timePauseToggle,
-                  style:{padding:"8px 16px",borderRadius:"var(--r-pill)",cursor:"pointer",fontSize:"var(--fs-md)",fontWeight:700,
-                    border:"1.5px solid "+A.borderMid,background:A.surface,color:A.textMid}},
-                  activeIsPaused(timeActive)?"▶ Fortsetzen":"⏸ Pause"),
-                React.createElement("button",{onClick:function(){var m=timeStop("");timeToast(m.length?"⏹ Zeit gebucht":"⏹ Timer gestoppt");},
-                  style:{padding:"8px 18px",borderRadius:"var(--r-pill)",cursor:"pointer",fontSize:"var(--fs-md)",fontWeight:700,
-                    border:"none",background:A.coral,color:"var(--c-on-accent)"}},"⏹ Stopp & buchen")
-              )
-            : React.createElement(Fragment,null,
-                React.createElement("div",{style:{fontFamily:"var(--font-mono)",fontSize:"var(--fs-3xl)",fontWeight:800,color:A.textLight}},"00:00:00"),
-                React.createElement("div",{style:{flex:1,fontSize:"var(--fs-md)",color:A.textLight}},
-                  "Kein Timer aktiv — Workitem ueber die Schnellauswahl waehlen."),
-                React.createElement("button",{onClick:function(){setQsOpen(true);},
-                  style:{padding:"9px 20px",borderRadius:"var(--r-pill)",cursor:"pointer",fontSize:"var(--fs-md)",fontWeight:700,
-                    border:"none",background:A.mint,color:A.onMint}},"▶ Timer starten (Strg+K)")
-              )
-        ),
-        // Soll/Ist des aktiven Workitems
-        actWi&&React.createElement("div",{style:{borderTop:"1px solid "+A.border,paddingTop:12,
-          display:"flex",alignItems:"center",gap:16,flexWrap:"wrap"}},
-          React.createElement("span",{style:{fontSize:"var(--fs-sm)",color:A.textMid}},
-            "Soll ",React.createElement("b",null,actWi.hours+" h"),
-            " · Ist ",React.createElement("b",null,fmtHoursDe((timeByWi[actWi.id]||0)+activeElapsed(timeActive))),
-            " · Rest ",React.createElement("b",null,fmtHoursDe(Math.max(0,actWi.hours*3600-(timeByWi[actWi.id]||0)-activeElapsed(timeActive))))),
-          React.createElement("div",{style:{flex:1,minWidth:180}},
-            React.createElement(SollIstBar,{soll:actWi.hours*3600,ist:(timeByWi[actWi.id]||0)+activeElapsed(timeActive)}))
-        ),
-        // ── v2.84.0: Direktstart ─────────────────────────────────────
-        (todayTargets.length>0||recentTargets.length>0||acctTargets.length>0)&&React.createElement("div",
-          {"data-direktstart":"1",style:{borderTop:"1px solid "+A.border,paddingTop:12,marginBottom:4}},
-          (function(){
-            function chip(w,key){
-              var running=!!(timeActive&&timeActive.wiId===w.id&&!activeIsPaused(timeActive));
-              var untertitel=w.isAcct?(w.fc||""):((w.bc||"")+(w.fc?" / "+w.fc:""));
-              return React.createElement("button",{key:key,"data-quickstart":String(w.id),
-                onClick:function(){timeStart(w);},
-                title:running?"Laeuft bereits":"Timer starten: "+(w.title||w.id)+(untertitel?" ("+untertitel+")":""),
-                style:{display:"flex",alignItems:"center",gap:6,maxWidth:260,
-                  padding:"5px 10px",borderRadius:"var(--r-md)",cursor:"pointer",textAlign:"left",
-                  border:"1.5px solid "+(running?A.mint:A.border),
-                  background:running?A.mintLight:A.surface}},
-                React.createElement("span",{style:{fontSize:"var(--fs-xs)",color:running?A.mint:A.textLight,flexShrink:0}},
-                  running?"\u25a0":"\u25b6"),
-                React.createElement("span",{style:{display:"flex",flexDirection:"column",minWidth:0}},
-                  React.createElement("span",{style:{fontSize:"var(--fs-sm)",fontWeight:700,color:A.text,
-                    whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}},
-                    wiLabel(w.title,w.bc,w.fc)||String(w.id)),
-                  untertitel&&React.createElement("span",{style:{fontSize:"var(--fs-2xs)",color:A.textLight,
-                    whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}},untertitel)
-                )
-              );
-            }
-            function gruppe(titel,liste,marke){
-              if(!liste.length)return null;
-              return React.createElement("div",{key:marke,"data-qs-group":marke,style:{marginBottom:8}},
-                React.createElement("div",{style:{fontSize:"var(--fs-2xs)",fontWeight:800,color:A.textLight,
-                  textTransform:"uppercase",letterSpacing:0.5,marginBottom:5}},titel),
-                React.createElement("div",{style:{display:"flex",gap:6,flexWrap:"wrap"}},
-                  liste.map(function(w,i){return chip(w,marke+i);}))
-              );
-            }
-            return [
-              gruppe("Startet heute",todayTargets,"today"),
-              gruppe("Zuletzt gebucht",recentTargets,"recent"),
-              gruppe("Abrechnungsnummern",acctTargets,"acct")
-            ];
-          })()
-        ),
-        React.createElement("div",{style:{display:"flex",gap:8,flexWrap:"wrap",borderTop:"1px solid "+A.border,paddingTop:12}},
-          React.createElement("button",{onClick:function(){setQsOpen(true);},
-            style:{padding:"6px 14px",borderRadius:"var(--r-md)",cursor:"pointer",fontSize:"var(--fs-sm)",fontWeight:700,
-              border:"1.5px solid "+A.mint,background:A.mintLight,color:A.mint}},"🔍 Schnellauswahl (Strg+K)"),
-          React.createElement("button",{onClick:function(){openNachbuchung();},
-            style:{padding:"6px 14px",borderRadius:"var(--r-md)",cursor:"pointer",fontSize:"var(--fs-sm)",fontWeight:700,
-              border:"1.5px solid "+A.border,background:A.surface,color:A.textMid}},"✎ Nachbuchen (Alt+N)"),
-          React.createElement("button",{onClick:exportTimeCsv,"data-exp-csv":"1",
-            style:{padding:"6px 14px",borderRadius:"var(--r-md)",cursor:"pointer",fontSize:"var(--fs-sm)",fontWeight:700,
-              border:"1.5px solid "+A.border,background:A.surface,color:A.textMid}},"⭳ CSV"),
-          React.createElement("button",{onClick:exportTimeXlsx,"data-exp-xlsx":"1",
-            title:"Als Excel-Arbeitsmappe mit echten Zahlen statt Text",
-            style:{padding:"6px 14px",borderRadius:"var(--r-md)",cursor:"pointer",fontSize:"var(--fs-sm)",fontWeight:700,
-              border:"1.5px solid "+A.border,background:A.surface,color:A.textMid}},"⭳ XLSX"),
-          React.createElement("button",{onClick:function(){setAcctOpen(true);},"data-acct-btn":"1",
-            title:"Eigene Buchungsziele f\u00fcr T\u00e4tigkeiten ohne CQ-Workitem",
-            style:{padding:"6px 14px",borderRadius:"var(--r-md)",cursor:"pointer",fontSize:"var(--fs-sm)",fontWeight:700,
-              border:"1.5px solid "+A.border,background:A.surface,color:A.textMid}},
-            "\uD83E\uDDFE Abrechnungsnummern"+((accounts||[]).length?" ("+accounts.length+")":"")),
-          React.createElement("div",{style:{flex:1}}),
-          React.createElement("span",{style:{fontSize:"var(--fs-xs)",color:A.textLight,alignSelf:"center"}},"Export-Rundung:"),
-          TIME_ROUNDINGS.map(function(r){
-            return React.createElement("button",{key:r.key,onClick:function(){setTimeCfg(Object.assign({},timeCfg,{round:r.key}));},
-              style:{padding:"4px 10px",borderRadius:"var(--r-sm)",cursor:"pointer",fontSize:"var(--fs-xs)",fontWeight:700,
-                border:"1px solid "+(timeCfg.round===r.key?A.mint:A.border),
-                background:timeCfg.round===r.key?A.mintLight:"transparent",
-                color:timeCfg.round===r.key?A.mint:A.textMid}},r.label);
-          }),
-          React.createElement("button",{onClick:function(){setTimeCfg(Object.assign({},timeCfg,{idleOn:!timeCfg.idleOn}));},
-            title:"Timer automatisch pausieren, wenn laenger keine Eingabe erfolgt",
-            style:{padding:"4px 10px",borderRadius:"var(--r-sm)",cursor:"pointer",fontSize:"var(--fs-xs)",fontWeight:700,
-              border:"1px solid "+(timeCfg.idleOn?A.mint:A.border),
-              background:timeCfg.idleOn?A.mintLight:"transparent",
-              color:timeCfg.idleOn?A.mint:A.textMid}},"Idle "+(timeCfg.idleOn?timeCfg.idleMin+" min":"aus"))
-      )
-      ),
-
-      // KPI-Zeile
-      zeitTab!=="auswertung"&&React.createElement("div",{"data-zeit-kpi":"1",style:{display:"flex",gap:12,flexWrap:"wrap"}},
-        kpi("Heute",secToHHMM(sumToday),fmtHoursDe(sumToday),A.mint),
-        // v2.84.0: Die Kennzahl "Zeitraum" steht nur da, wo sich der Zeitraum
-        // auch einstellen laesst -- sonst zeigt sie eine Zahl, deren Herkunft
-        // nirgends sichtbar ist.
-        kpi("Diese Woche",secToHHMM(sumWeek),fmtHoursDe(sumWeek)),
-        kpi(zMode==="month"?monthLabel(zMonth):"Im Zeitraum",secToHHMM(sumRange),timeInRange.length+" Buchungen"),
-        kpi("Erfasst gesamt",String((timeEntries||[]).length),"Zeitbuchungen")
-      ),
-
-      // Zeitraum-Filter: Monatsmodus (Standard) oder freier Zeitraum
-      // Steuert die Kennzahl "Zeitraum", den Soll/Ist-Baum und die Liste --
-      // steht deshalb bei "Meine Zeiten", wo diese drei liegen.
-      zeitTab==="zeiten"&&React.createElement("div",{"data-zeit-range":"1",style:Object.assign({},card,{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap",padding:"10px 14px"})},
-        React.createElement("span",{style:lbl},"Filter"),
-        qb("Monat",function(){setZMode("month");},zMode==="month"),
-        qb("Zeitraum",function(){setZMode("range");},zMode==="range"),
-        React.createElement("div",{style:{width:1,height:16,background:A.border}}),
-        zMode==="month"
-          ? React.createElement(Fragment,null,
-              React.createElement("button",{onClick:function(){setZMonth(shiftMonth(zMonth,-1));},
-                title:"Vorheriger Monat","data-month-nav":"prev",
-                style:{padding:"3px 9px",borderRadius:"var(--r-sm)",cursor:"pointer",fontSize:"var(--fs-sm)",fontWeight:800,
-                  border:"1px solid "+A.border,background:A.surface,color:A.textMid}},"◀"),
-              React.createElement("input",{type:"month",value:zMonth,
-                onChange:function(e){if(e.target.value)setZMonth(e.target.value);},
-                style:{padding:"3px 7px",border:"1px solid "+A.mint,borderRadius:"var(--r-sm)",fontSize:"var(--fs-sm)",
-                  background:A.mintLight,color:A.text,fontWeight:700}}),
-              React.createElement("button",{onClick:function(){setZMonth(shiftMonth(zMonth,1));},
-                title:"Naechster Monat","data-month-nav":"next",
-                style:{padding:"3px 9px",borderRadius:"var(--r-sm)",cursor:"pointer",fontSize:"var(--fs-sm)",fontWeight:800,
-                  border:"1px solid "+A.border,background:A.surface,color:A.textMid}},"▶"),
-              zMonth!==currentMonth()&&qb("Aktueller Monat",function(){setZMonth(currentMonth());},false),
-              React.createElement("span",{style:{fontSize:"var(--fs-xs)",color:A.textLight,marginLeft:4}},
-                zRange.from+" – "+zRange.to)
-            )
-          : React.createElement(Fragment,null,
-              qb("Heute",function(){setZFrom(today);setZTo(today);},zFrom===today&&zTo===today),
-              qb("Woche",function(){setZFrom(wkStart);setZTo(today);},zFrom===wkStart&&zTo===today),
-              qb("Alles",function(){setZFrom("");setZTo("");},!zFrom&&!zTo),
-              React.createElement("input",{type:"date",value:zFrom,onChange:function(e){setZFrom(e.target.value);},
-                style:{padding:"3px 7px",border:"1px solid "+(zFrom?A.mint:A.border),borderRadius:"var(--r-sm)",fontSize:"var(--fs-xs)",
-                  background:zFrom?A.mintLight:A.surface,color:A.text}}),
-              React.createElement("span",{style:{fontSize:"var(--fs-xs)",color:A.textLight}},"–"),
-              React.createElement("input",{type:"date",value:zTo,onChange:function(e){setZTo(e.target.value);},
-                style:{padding:"3px 7px",border:"1px solid "+(zTo?A.mint:A.border),borderRadius:"var(--r-sm)",fontSize:"var(--fs-xs)",
-                  background:zTo?A.mintLight:A.surface,color:A.text}})
-            )
-      ),
-
-      // ── v2.58.0: Monats-Soll/Ist ───────────────────────────────────
-      zeitTab==="auswertung"&&monthStat&&React.createElement("div",{"data-zeit-month":"1",style:card},
-        React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10,marginBottom:12,flexWrap:"wrap"}},
-          React.createElement("span",{style:{fontSize:"var(--fs-base)",fontWeight:800,color:A.text}},"Monatsuebersicht"),
-          React.createElement("span",{style:{fontSize:"var(--fs-sm)",color:A.textMid,fontWeight:600}},monthStat.label),
-          React.createElement("div",{style:{flex:1}}),
-          React.createElement("span",{style:{fontSize:"var(--fs-xs)",color:A.textLight}},"Mitarbeiter:"),
-          React.createElement("select",{value:timeCfg.empName||"",
-            "data-emp-select":"1",
-            onChange:function(e){setTimeCfg(Object.assign({},timeCfg,{empName:e.target.value}));},
-            style:{padding:"3px 7px",borderRadius:"var(--r-sm)",fontSize:"var(--fs-sm)",color:A.text,background:A.surface,
-              border:"1px solid "+(monthStat.emp?A.border:A.coral)}},
-            // v2.75.2: Ohne Freischaltung steht nur der eigene Name zur Wahl --
-            // "Alle Mitarbeiter" waere sonst ein Fenster ins Team.
-            canSeeAll&&React.createElement("option",{value:"__all__"},"Alle Mitarbeiter"),
-            visibleEmployees().map(function(e){
-              return React.createElement("option",{key:e.id,value:e.name},e.name);
-            })
-          )
-        ),
-        monthStat.crew.length===0
-          ? React.createElement("div",{style:{fontSize:"var(--fs-md)",color:A.coral,lineHeight:1.6}},
-              "Keine Mitarbeiter vorhanden — ohne Wochenarbeitszeit laesst sich kein Soll berechnen. ",
-              "Bitte zuerst Daten importieren oder Mitarbeiter anlegen.")
-          : React.createElement(Fragment,null,
-              (function(){
-                var diff=monthStat.istMtd-monthStat.sollMtd;
-                var diffCol=monthStat.sollMtd<=0?A.textLight
-                  :diff>=0?A.green
-                  :diff>=-0.1*monthStat.sollMtd?A.amber:A.coral;
-                function box(label,value,sub,col){
-                  return React.createElement("div",{style:{flex:1,minWidth:158,padding:"10px 12px",
-                    borderRadius:"var(--r-lg)",background:A.bg,border:"1px solid "+A.border}},
-                    React.createElement("div",{style:lbl},label),
-                    React.createElement("div",{style:{fontSize:"var(--fs-2xl)",fontWeight:800,marginTop:3,
-                      fontFamily:"var(--font-mono)",color:col||A.text}},value),
-                    sub&&React.createElement("div",{style:{fontSize:"var(--fs-xs)",color:A.textLight,marginTop:2}},sub)
-                  );
-                }
-                return React.createElement("div",{style:{display:"flex",gap:10,flexWrap:"wrap"}},
-                  box("Soll gesamter Monat",secToHHMM(monthStat.sollAll),
-                      monthStat.wdAll+(monthStat.emp?" Arbeitstage":" Personentage")+
-                      (monthStat.holAll?" · "+monthStat.holAll+" Feiertage":"")+
-                      (monthStat.absAll?" · "+monthStat.absAll+" abwesend":"")),
-                  box("Soll bis heute",secToHHMM(monthStat.sollMtd),
-                      monthStat.isFuture?"Monat liegt in der Zukunft"
-                        :monthStat.wdMtd+(monthStat.emp?" Arbeitstage":" Personentage")+
-                         (monthStat.absMtd?" · "+monthStat.absMtd+" abwesend":"")),
-                  box("Ist gebucht",secToHHMM(monthStat.ist),fmtHoursDe(monthStat.ist),A.mint),
-                  box("Differenz zu heute",(diff>=0?"+":"−")+secToHHMM(Math.abs(diff)),
-                      diff>=0?"im Plan bzw. darueber":"noch offen",diffCol)
-                );
-              })(),
-              React.createElement("div",{style:{marginTop:14,display:"flex",alignItems:"center",gap:12,flexWrap:"wrap"}},
-                React.createElement("span",{style:{fontSize:"var(--fs-xs)",color:A.textLight,width:96,flexShrink:0}},"Monat gesamt"),
-                React.createElement("div",{style:{flex:1,minWidth:180}},
-                  React.createElement(SollIstBar,{soll:monthStat.sollAll,ist:monthStat.ist})),
-                React.createElement("span",{style:{fontSize:"var(--fs-sm)",color:A.textMid,fontWeight:600,flexShrink:0}},
-                  fmtHoursDe(monthStat.ist)+" / "+fmtHoursDe(monthStat.sollAll))
-              ),
-              React.createElement("div",{style:{marginTop:6,display:"flex",alignItems:"center",gap:12,flexWrap:"wrap"}},
-                React.createElement("span",{style:{fontSize:"var(--fs-xs)",color:A.textLight,width:96,flexShrink:0}},"Bis heute"),
-                React.createElement("div",{style:{flex:1,minWidth:180}},
-                  React.createElement(SollIstBar,{soll:monthStat.sollMtd,ist:monthStat.istMtd})),
-                React.createElement("span",{style:{fontSize:"var(--fs-sm)",color:A.textMid,fontWeight:600,flexShrink:0}},
-                  fmtHoursDe(monthStat.istMtd)+" / "+fmtHoursDe(monthStat.sollMtd))
-              ),
-              React.createElement("div",{style:{fontSize:"var(--fs-xs)",color:A.textLight,marginTop:10,lineHeight:1.6}},
-                monthStat.emp
-                  ? "Soll = Arbeitstage (Mo–Fr) × "+monthStat.hpdMin.toFixed(1).replace(".",",")+
-                    " h/Tag aus "+(monthStat.emp.weeklyHours||35)+" h/Woche, abzueglich erfasster Abwesenheiten."
-                  : "Soll = Summe über "+monthStat.crew.length+" Mitarbeiter, jeder mit eigener Wochenarbeitszeit ("+
-                    (monthStat.hpdMin===monthStat.hpdMax
-                      ? monthStat.hpdMin.toFixed(1).replace(".",",")+" h/Tag"
-                      : monthStat.hpdMin.toFixed(1).replace(".",",")+"–"+monthStat.hpdMax.toFixed(1).replace(".",",")+" h/Tag")+
-                    "), abzueglich erfasster Abwesenheiten.",
-                holCfg.land
-                  ? " Gesetzliche Feiertage sind ber\u00fccksichtigt ("+
-                    ((BUNDESLAENDER.filter(function(b){return b.key===holCfg.land;})[0]||{}).name||holCfg.land)+")."
-                  : " \u26A0 Kein Bundesland gew\u00e4hlt \u2014 gesetzliche Feiertage fehlen und das Soll f\u00e4llt zu hoch aus."
-              )
-            )
-      ),
-
-
-      // ── v2.59.0: Abrechenbare Stunden aus der Monatsplanung ────────
-      zeitTab==="auswertung"&&monthBilling&&React.createElement("div",{"data-zeit-billing":"1",style:card},
-        React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10,marginBottom:12,flexWrap:"wrap"}},
-          React.createElement("span",{style:{fontSize:"var(--fs-base)",fontWeight:800,color:A.text}},"Abrechenbare Stunden"),
-          React.createElement("span",{style:{fontSize:"var(--fs-sm)",color:A.textMid,fontWeight:600}},monthBilling.label),
-          React.createElement("span",{style:{fontSize:"var(--fs-xs)",color:A.textLight}},
-            monthBilling.count+" Workitems beruehren den Monat")
-        ),
-        (monthBilling.count===0&&monthBilling.acctRows.length===0)
-          ? React.createElement("div",{style:{fontSize:"var(--fs-md)",color:A.textLight,padding:"6px 0"}},
-              "In diesem Monat ist kein Workitem geplant und es wurde nichts gebucht.")
-          : React.createElement(Fragment,null,
-              (function(){
-                var offen=monthBilling.billable-monthBilling.booked;
-                var quote=monthBilling.billable>0?monthBilling.booked/monthBilling.billable*100:0;
-                var qCol=monthBilling.billable<=0?A.textLight
-                  :quote>110?A.coral:quote>=90?A.green:quote>=60?A.amber:A.coral;
-                function box(label,value,sub,col){
-                  return React.createElement("div",{style:{flex:1,minWidth:158,padding:"10px 12px",
-                    borderRadius:"var(--r-lg)",background:A.bg,border:"1px solid "+A.border}},
-                    React.createElement("div",{style:lbl},label),
-                    React.createElement("div",{style:{fontSize:"var(--fs-2xl)",fontWeight:800,marginTop:3,
-                      fontFamily:"var(--font-mono)",color:col||A.text}},value),
-                    sub&&React.createElement("div",{style:{fontSize:"var(--fs-xs)",color:A.textLight,marginTop:2}},sub)
-                  );
-                }
-                return React.createElement("div",{style:{display:"flex",gap:10,flexWrap:"wrap"}},
-                  box("Moeglich im Monat",secToHHMM(monthBilling.billable),
-                      "anteilig aus "+secToHHMM(monthBilling.planTotal)+" Gesamtplan"),
-                  box("Darauf gebucht",secToHHMM(monthBilling.booked),fmtHoursDe(monthBilling.booked),A.mint),
-                  box("Differenz",(offen<=0?"+":"−")+secToHHMM(Math.abs(offen)),
-                      offen>0?"noch nicht gebucht":"ueber Plan gebucht"),
-                  box("Deckung",monthBilling.billable>0?Math.round(quote)+" %":"—",
-                      "gebucht / moeglich",qCol)
-                );
-              })(),
-              React.createElement("div",{style:{marginTop:14,display:"flex",alignItems:"center",gap:12,flexWrap:"wrap"}},
-                React.createElement("span",{style:{fontSize:"var(--fs-xs)",color:A.textLight,width:96,flexShrink:0}},"Deckung"),
-                React.createElement("div",{style:{flex:1,minWidth:180}},
-                  React.createElement(SollIstBar,{soll:monthBilling.billable,ist:monthBilling.booked})),
-                React.createElement("span",{style:{fontSize:"var(--fs-sm)",color:A.textMid,fontWeight:600,flexShrink:0}},
-                  fmtHoursDe(monthBilling.booked)+" / "+fmtHoursDe(monthBilling.billable))
-              ),
-              // v2.68.0: Zeiten auf eigenen Abrechnungsnummern. Sie haben keinen
-              // Plan und wuerden die Deckungsquote verzerren, stehen deshalb hier.
-              (monthBilling.acctRows.length>0)&&React.createElement("div",{"data-acct-block":"1",
-                style:{marginTop:14,paddingTop:12,borderTop:"1px solid "+A.border}},
-                React.createElement("div",{style:{display:"flex",gap:10,flexWrap:"wrap",marginBottom:10}},
-                  React.createElement("span",{style:{fontSize:"var(--fs-sm)",fontWeight:800,color:A.text}},"Abrechnungsnummern"),
-                  React.createElement("span",{"data-acct-billable-sum":"1",
-                    style:{fontSize:"var(--fs-xs)",fontWeight:700,color:A.mint,background:A.mintLight,
-                      border:"1px solid "+alpha(A.mint,"55"),borderRadius:"var(--r-md)",padding:"1px 8px"}},
-                    "Abrechenbar "+secToHHMM(monthBilling.acctBillable)),
-                  React.createElement("span",{"data-acct-internal-sum":"1",
-                    style:{fontSize:"var(--fs-xs)",fontWeight:700,color:A.textMid,background:A.bg,
-                      border:"1px solid "+A.border,borderRadius:"var(--r-md)",padding:"1px 8px"}},
-                    "Intern "+secToHHMM(monthBilling.acctInternal))
-                ),
-                monthBilling.acctRows.map(function(r){
-                  return React.createElement("div",{key:r.id,"data-acct-sum-row":r.number,
-                    style:{display:"flex",alignItems:"center",gap:10,padding:"4px 0"}},
-                    React.createElement("span",{style:{fontSize:"var(--fs-2xs)",fontFamily:"var(--font-mono)",color:A.textLight,
-                      width:90,flexShrink:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}},r.number),
-                    React.createElement("span",{style:{fontSize:"var(--fs-sm)",color:A.text,flex:1,minWidth:0,
-                      whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}},r.title),
-                    React.createElement("span",{style:{fontSize:"var(--fs-2xs)",fontWeight:700,flexShrink:0,
-                      color:r.billable?A.mint:A.textLight}},r.billable?"abrechenbar":"intern"),
-                    React.createElement("span",{style:{fontSize:"var(--fs-sm)",fontWeight:700,fontFamily:"var(--font-mono)",
-                      flexShrink:0,width:60,textAlign:"right"}},secToHHMM(r.booked))
-                  );
-                })
-              ),
-              React.createElement("div",{style:{overflowX:"auto",marginTop:12}},
-                React.createElement("table",{style:{width:"100%",borderCollapse:"collapse",fontSize:"var(--fs-sm)"}},
-                  React.createElement("thead",null,
-                    React.createElement("tr",null,
-                      ["WI-ID","Workitem","Mitarbeiter","Geplanter Zeitraum","Plan gesamt","Davon im Monat","Gebucht","Deckung"]
-                      .map(function(h,i){
-                        return React.createElement("th",{key:i,style:{textAlign:i>=4&&i<=6?"right":"left",
-                          padding:"6px 8px",borderBottom:"1.5px solid "+A.border,fontSize:"var(--fs-2xs)",fontWeight:800,
-                          color:A.textLight,textTransform:"uppercase",letterSpacing:0.5,whiteSpace:"nowrap"}},h);
-                      })
-                    )
-                  ),
-                  React.createElement("tbody",null,
-                    monthBilling.rows.slice(0,200).map(function(r,i){
-                      return React.createElement("tr",{key:r.id,"data-bill-row":String(r.id),
-                        style:{background:i%2?A.bg:"transparent"}},
-                        React.createElement("td",{style:{padding:"5px 8px",fontSize:"var(--fs-2xs)",color:A.textLight}},
-                          React.createElement(CopyID,{id:String(r.id),label:String(r.id),
-                            style:{fontSize:"var(--fs-2xs)",color:A.textLight,border:"none",background:"transparent",padding:0}})),
-                        React.createElement("td",{style:{padding:"5px 8px",maxWidth:230,overflow:"hidden",
-                          textOverflow:"ellipsis",whiteSpace:"nowrap"}},
-                          React.createElement("span",{style:{display:"inline-block",width:6,height:6,borderRadius:"50%",
-                            background:r.color||A.textLight,marginRight:6}}),
-                          r.title||"(ohne Titel)"),
-                        React.createElement("td",{style:{padding:"5px 8px",fontSize:"var(--fs-xs)",color:A.textMid,
-                          maxWidth:130,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}},r.emp||"—"),
-                        React.createElement("td",{style:{padding:"5px 8px",fontSize:"var(--fs-xs)",color:A.textLight,whiteSpace:"nowrap"}},
-                          r.hasDates?(r.start+" – "+r.end):React.createElement("span",{style:{color:A.amber,fontWeight:700}},"ohne Termin")),
-                        React.createElement("td",{style:{padding:"5px 8px",textAlign:"right",fontFamily:"var(--font-mono)",color:A.textMid}},secToHHMM(r.planned)),
-                        React.createElement("td",{style:{padding:"5px 8px",textAlign:"right",fontFamily:"var(--font-mono)",fontWeight:700}},
-                          secToHHMM(r.inMonth),
-                          r.hasDates&&r.share<0.999&&r.share>0&&React.createElement("span",{style:{fontSize:"var(--fs-2xs)",color:A.textLight,fontWeight:400}},
-                            " ("+Math.round(r.share*100)+" %)")),
-                        React.createElement("td",{style:{padding:"5px 8px",textAlign:"right",fontFamily:"var(--font-mono)",
-                          fontWeight:700,color:r.booked>0?A.mint:A.textLight}},secToHHMM(r.booked)),
-                        React.createElement("td",{style:{padding:"5px 8px",minWidth:110}},
-                          React.createElement(SollIstBar,{soll:r.inMonth,ist:r.booked}))
-                      );
-                    })
-                  )
-                )
-              ),
-              monthBilling.rows.length>200&&React.createElement("div",{style:{fontSize:"var(--fs-xs)",color:A.textLight,marginTop:8}},
-                "Nur die 200 groessten Positionen werden angezeigt."),
-              React.createElement("div",{style:{fontSize:"var(--fs-xs)",color:A.textLight,marginTop:10,lineHeight:1.6}},
-                "Reicht ein Workitem ueber den Monat hinaus, werden seine Planstunden anteilig nach Arbeitstagen umgelegt ",
-                "(Anteil in Klammern). Stornierte Workitems bleiben aussen vor. ",
-                monthBilling.noDates>0
-                  ? monthBilling.noDates+" Workitem(s) ohne Planungszeitraum koennen nicht umgelegt werden und erscheinen nur mit ihren gebuchten Stunden."
-                  : "Workitems ohne Planungszeitraum erscheinen nur mit ihren gebuchten Stunden."
-              )
-            )
-      ),
-
-      // Soll/Ist-Kaskade BC -> FC -> WI
-      zeitTab==="zeiten"&&React.createElement("div",{"data-zeit-tree":"1",style:card},
-        React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10,marginBottom:12}},
-          React.createElement("span",{style:{fontSize:"var(--fs-base)",fontWeight:800,color:A.text}},"Soll / Ist"),
-          React.createElement("span",{style:{fontSize:"var(--fs-xs)",color:A.textLight}},"BC → FC → Workitem · Soll = geplante Workitem-Stunden"),
-          React.createElement("div",{style:{flex:1}}),
-          qb(zAll?"Nur mit Buchungen":"Alle anzeigen",function(){setZAll(!zAll);},zAll)
-        ),
-        (function(){
-          var rows=timeTree.filter(function(b){return zAll||b.ist>0;});
-          if(!rows.length)return React.createElement("div",{style:{fontSize:"var(--fs-md)",color:A.textLight,padding:"12px 0"}},
-            "Noch keine Zeiten erfasst.");
-          return rows.map(function(b){
-            var open=zExpBc[b.name]===true;
-            return React.createElement("div",{key:b.name,style:{borderBottom:"1px solid "+A.border}},
-              React.createElement("div",{onClick:function(){var n=Object.assign({},zExpBc);if(n[b.name])delete n[b.name];else n[b.name]=true;setZExpBc(n);},
-                style:{display:"flex",alignItems:"center",gap:10,padding:"9px 2px",cursor:"pointer"}},
-                React.createElement("span",{style:{fontSize:"var(--fs-2xs)",color:A.textLight,width:10}},open?"▾":"▸"),
-                React.createElement("span",{style:{width:8,height:8,borderRadius:"50%",background:b.color,flexShrink:0}}),
-                React.createElement("span",{style:{fontSize:"var(--fs-md)",fontWeight:700,color:A.text,flex:1,minWidth:0,
-                  whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}},b.name),
-                React.createElement("span",{style:{fontSize:"var(--fs-sm)",color:A.textMid,fontWeight:600,flexShrink:0}},
-                  fmtHoursDe(b.ist)+" / "+(b.soll/3600).toFixed(0)+" h"),
-                React.createElement("div",{style:{width:150,flexShrink:0}},React.createElement(SollIstBar,{soll:b.soll,ist:b.ist}))
-              ),
-              open&&React.createElement("div",{style:{paddingLeft:26,paddingBottom:8}},
-                b.fcList.filter(function(f){return zAll||f.ist>0;}).map(function(f){
-                  return React.createElement("div",{key:f.name,style:{marginBottom:6}},
-                    React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10,padding:"4px 0"}},
-                      React.createElement("span",{style:{fontSize:"var(--fs-sm)",fontWeight:700,color:A.textMid,flex:1,minWidth:0,
-                        whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}},f.name),
-                      React.createElement("span",{style:{fontSize:"var(--fs-xs)",color:A.textLight,flexShrink:0}},
-                        fmtHoursDe(f.ist)+" / "+(f.soll/3600).toFixed(0)+" h"),
-                      React.createElement("div",{style:{width:130,flexShrink:0}},React.createElement(SollIstBar,{soll:f.soll,ist:f.ist}))
-                    ),
-                    f.wis.filter(function(w){return zAll||w.ist>0;}).map(function(w){
-                      return React.createElement("div",{key:w.id,style:{display:"flex",alignItems:"center",gap:10,
-                        padding:"3px 0 3px 14px",borderLeft:"2px solid "+A.border,marginLeft:4}},
-                        React.createElement(CopyID,{id:String(w.id),label:String(w.id),
-                          style:{fontSize:"var(--fs-2xs)",color:A.textLight,flexShrink:0,width:74,border:"none",background:"transparent",padding:0,
-                            overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}),
-                        React.createElement("span",{title:w.title||"",style:{fontSize:"var(--fs-sm)",color:A.text,flex:1,minWidth:0,
-                          whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}},
-                          wiLabel(w.title,b.name,f.name)||"(ohne Titel)"),
-                        React.createElement("span",{style:{fontSize:"var(--fs-xs)",color:A.textLight,flexShrink:0}},
-                          fmtHoursDe(w.ist)+" / "+(w.soll/3600).toFixed(0)+" h"),
-                        React.createElement("div",{style:{width:110,flexShrink:0}},React.createElement(SollIstBar,{soll:w.soll,ist:w.ist})),
-                        React.createElement("button",{onClick:function(){var wx=timeWiById[w.id];if(wx)timeStart(wx);},
-                          title:"Timer fuer dieses Workitem starten",
-                          style:{fontSize:"var(--fs-2xs)",fontWeight:800,padding:"2px 7px",borderRadius:"var(--r-sm)",cursor:"pointer",flexShrink:0,
-                            border:"1px solid "+A.border,background:A.surface,color:A.mint}},"▶")
-                      );
-                    })
-                  );
-                })
-              )
-            );
-          });
-        })()
-      ),
-
-      // Buchungsliste
-      zeitTab==="zeiten"&&React.createElement("div",{"data-zeit-list":"1",style:card},
-        React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10,marginBottom:10}},
-          React.createElement("span",{style:{fontSize:"var(--fs-base)",fontWeight:800,color:A.text}},"Zeitbuchungen"),
-          React.createElement("span",{style:{fontSize:"var(--fs-xs)",color:A.textLight}},listRows.length+" Eintraege im Zeitraum")
-        ),
-        listRows.length===0
-          ? React.createElement("div",{style:{fontSize:"var(--fs-md)",color:A.textLight,padding:"10px 0"}},"Keine Buchungen im gewaehlten Zeitraum.")
-          : React.createElement("div",{style:{overflowX:"auto"}},
-              React.createElement("table",{style:{width:"100%",borderCollapse:"collapse",fontSize:"var(--fs-sm)"}},
-                React.createElement("thead",null,
-                  React.createElement("tr",null,
-                    ["Datum","Von","Bis","Dauer","WI-ID","Workitem","BC / FC","Kommentar","",""].map(function(h,i){
-                      return React.createElement("th",{key:i,style:{textAlign:i===3?"right":"left",padding:"6px 8px",
-                        borderBottom:"1.5px solid "+A.border,fontSize:"var(--fs-2xs)",fontWeight:800,color:A.textLight,
-                        textTransform:"uppercase",letterSpacing:0.5,whiteSpace:"nowrap"}},h);
-                    })
-                  )
-                ),
-                React.createElement("tbody",null,
-                  listRows.slice(0,300).map(function(e,i){
-                    return React.createElement("tr",{key:e.id,style:{background:i%2?A.bg:"transparent"}},
-                      React.createElement("td",{style:{padding:"5px 8px",whiteSpace:"nowrap"}},e.date),
-                      React.createElement("td",{style:{padding:"5px 8px",fontFamily:"var(--font-mono)",color:A.textMid}},(e.start||"").slice(0,5)),
-                      React.createElement("td",{style:{padding:"5px 8px",fontFamily:"var(--font-mono)",color:A.textMid}},(e.end||"").slice(0,5)),
-                      React.createElement("td",{style:{padding:"5px 8px",textAlign:"right",fontWeight:700,fontFamily:"var(--font-mono)",whiteSpace:"nowrap"}},secToHHMM(e.seconds)),
-                      React.createElement("td",{style:{padding:"5px 8px",fontSize:"var(--fs-2xs)",color:A.textLight}},
-                        React.createElement(CopyID,{id:String(e.wiId),label:String(e.wiId),
-                          style:{fontSize:"var(--fs-2xs)",color:A.textLight,border:"none",background:"transparent",padding:0}})),
-                      React.createElement("td",{style:{padding:"5px 8px",maxWidth:220,overflow:"hidden",
-                        textOverflow:"ellipsis",whiteSpace:"nowrap"},title:e.wiTitle||""},
-                        wiLabel(e.wiTitle,e.bc,e.fc)||"—"),
-                      React.createElement("td",{style:{padding:"5px 8px",fontSize:"var(--fs-xs)",color:A.textLight,maxWidth:170,
-                        overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}},
-                        (function(){
-                          // v2.84.0: Bei Abrechnungsnummern zeigt die Spalte die AKTUELLE
-                          // Gruppe, nicht die beim Buchen gespeicherte Bezeichnung.
-                          var g=acctGroupOf(e.wiId);
-                          if(g)return g+(e.fc?" / "+e.fc:"");
-                          return (e.bc||"—")+(e.fc?" / "+e.fc:"");
-                        })()),
-                      React.createElement("td",{style:{padding:"5px 8px",fontSize:"var(--fs-xs)",color:A.textLight,maxWidth:150,
-                        overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}},
-                        (e.manual?"✎ ":"")+(e.comment||"")),
-                      React.createElement("td",{style:{padding:"5px 4px"}},
-                        React.createElement("button",{onClick:function(){setTimeEdit(Object.assign({},e,{pick:""}));},
-                          title:"Bearbeiten",style:{fontSize:"var(--fs-xs)",padding:"2px 7px",borderRadius:"var(--r-sm)",cursor:"pointer",
-                            border:"1px solid "+A.border,background:A.surface,color:A.textMid}},"✎")),
-                      React.createElement("td",{style:{padding:"5px 4px"}},
-                        React.createElement("button",{onClick:function(){deleteTimeEntry(e.id);},
-                          title:"Loeschen",style:{fontSize:"var(--fs-xs)",padding:"2px 7px",borderRadius:"var(--r-sm)",cursor:"pointer",
-                            border:"1px solid "+alpha(A.coral,"55"),background:A.coralLight,color:A.coral}},"✕"))
-                    );
-                  })
-                )
-              )
-            ),
-        listRows.length>300&&React.createElement("div",{style:{fontSize:"var(--fs-xs)",color:A.textLight,marginTop:8}},
-          "Nur die 300 neuesten Buchungen werden angezeigt — der CSV-Export enthaelt alle.")
-      ),
-
-      zeitTab==="buchen"&&React.createElement("div",{"data-zeit-hint":"1",style:{fontSize:"var(--fs-xs)",color:A.textLight,lineHeight:1.7}},
-        "Shortcuts: Strg+K Schnellauswahl · Alt+P Pause/Fortsetzen · Alt+S Stoppen & buchen · Alt+N Nachbuchen. ",
-        "Speicherung erfolgt sekundengenau; die Rundung wirkt ausschliesslich im CSV-Export. ",
-        "Dieses Werkzeug dient der internen Auftragszeitverfolgung und ist keine rechtskonforme Arbeitszeiterfassung nach § 16 ArbZG."
-      )
-    );
-  }
 
   // v2.70.0: Die Navigationsgruppen werden an zwei Stellen gebraucht --
   // ausgeklappt als Liste, eingeklappt als Symbolleiste. Eine Quelle.
@@ -11122,9 +9436,8 @@ function Planungstool(){
                 {title:"Auswertung",items:[
                   {key:"report",label:"\uD83D\uDCC4 Bericht"}
                 ]},
-                {title:"Team & Zeit",items:[
-                  {key:"mitarbeiter",label:"\uD83D\uDC65 Mitarbeiter"},
-                  {key:"zeit",label:"\u23F1 Zeiterfassung"}
+                {title:"Team",items:[
+                  {key:"mitarbeiter",label:"\uD83D\uDC65 Mitarbeiter"}
                 ]}
               ].map(function(g){
                 return {title:g.title,items:g.items.filter(function(it){return viewAllowed(it.key);})};
@@ -17459,10 +15772,9 @@ function Planungstool(){
             )
           )
         ),
-        React.createElement(ViewHost,{key:"vh-TimerBar",render:TimerBar}),
         React.createElement("div",{style:{flex:1,display:"flex",flexDirection:"column",overflow:"hidden",minWidth:0,minHeight:0}},
 
-          KP_VARIANTE==="zeit"?null:React.createElement("div",{id:"wbm-ziel",key:"wbm",style:{flexShrink:0}}),
+          React.createElement("div",{id:"wbm-ziel",key:"wbm",style:{flexShrink:0}}),
           // v3.19.0: Umschalter der gebuendelten Ansichten
           (function(){
             var paar=(view==="umplanung"||view==="konflikte")?[["umplanung","Umplanung",replanCount],["konflikte","Konflikte",conflictChains.length]]
@@ -17477,7 +15789,7 @@ function Planungstool(){
           })(),
           React.createElement("div",{id:"main-scroll",style:{flex:1,overflowX:"auto",overflowY:"auto"}},
           view==="report"?React.createElement(ViewHost,{key:"vh-ReportView-"+(canSeeAll?1:0),render:ReportView}):view==="forecast"?React.createElement(ViewHost,{key:"vh-ForecastView-"+(canSeeAll?1:0),render:ForecastView}):view==="sprints"?React.createElement(ViewHost,{key:"vh-SprintsView",render:SprintsView}):view==="szenarien"?React.createElement(ViewHost,{key:"vh-SzenarienView",render:SzenarienView}):view==="planist"?React.createElement(ViewHost,{key:"vh-PlanIstView",render:PlanIstView}):
-          view==="dashboard"?React.createElement(ViewHost,{key:"vh-DashboardView",render:DashboardView}):view==="zeit"?React.createElement(ViewHost,{key:"vh-ZeitView",render:ZeitView}):view==="mitarbeiter"?React.createElement(ViewHost,{key:"vh-MitarbeiterView",render:MitarbeiterView}):view==="flow"?React.createElement(ViewHost,{key:"vh-FlowView",render:FlowView}):view==="bcplanung"?React.createElement(ViewHost,{key:"vh-BCPlanungView",render:BCPlanungView}):view==="rohdaten"?React.createElement(RohdatenView,{data:rawData,A:A}):view==="anforderungen"?React.createElement(ViewHost,{key:"vh-AnforderungenView",render:AnforderungenView}):view==="testfaelle"?React.createElement(ViewHost,{key:"vh-TestfaelleView",render:TestfaelleView}):view==="architektur"?React.createElement(ViewHost,{key:"vh-ArchitekturView",render:ArchitekturView}):view==="umplanung"?React.createElement(ViewHost,{key:"vh-UmplanungView",render:UmplanungView}):view==="konflikte"?React.createElement(ViewHost,{key:"vh-KonfliktView",render:KonfliktView}):React.createElement("div",{ref:ganttRef,style:{width:LW+tw,minWidth:LW+tw,position:"relative"}},
+          view==="dashboard"?React.createElement(ViewHost,{key:"vh-DashboardView",render:DashboardView}):view==="mitarbeiter"?React.createElement(ViewHost,{key:"vh-MitarbeiterView",render:MitarbeiterView}):view==="flow"?React.createElement(ViewHost,{key:"vh-FlowView",render:FlowView}):view==="bcplanung"?React.createElement(ViewHost,{key:"vh-BCPlanungView",render:BCPlanungView}):view==="rohdaten"?React.createElement(RohdatenView,{data:rawData,A:A}):view==="anforderungen"?React.createElement(ViewHost,{key:"vh-AnforderungenView",render:AnforderungenView}):view==="testfaelle"?React.createElement(ViewHost,{key:"vh-TestfaelleView",render:TestfaelleView}):view==="architektur"?React.createElement(ViewHost,{key:"vh-ArchitekturView",render:ArchitekturView}):view==="umplanung"?React.createElement(ViewHost,{key:"vh-UmplanungView",render:UmplanungView}):view==="konflikte"?React.createElement(ViewHost,{key:"vh-KonfliktView",render:KonfliktView}):React.createElement("div",{ref:ganttRef,style:{width:LW+tw,minWidth:LW+tw,position:"relative"}},
           React.createElement(ViewHost,{key:"vh-GanttHeader",render:GanttHeader}),React.createElement(ViewHost,{key:"vh-ausl-"+auslMode,render:auslMode==="matrix"?KapazitaetView:auslMode==="bc"?ReleaseView:AuslastungView}))
         )
         )
@@ -17488,11 +15800,6 @@ function Planungstool(){
     dashUser===null&&React.createElement(BootScreenOverlay,{recentNames:recentNames,
       onConfirm:confirmDashUser,onSkip:function(){setDashUser("");}}),
 
-    qsOpen&&React.createElement(QuickSelectOverlay,{
-      items:openWorkitems,istByWi:timeByWi,
-      onChoose:function(w){timeStart(w);setQsOpen(false);},
-      onClose:function(){setQsOpen(false);}}),
-    React.createElement(ViewHost,{key:"vh-IdleDialog",render:IdleDialog}),
     extAsk&&React.createElement(ExtViewOverlay,{
       onUnlock:function(){setExtView(true);setExtAsk(false);
         setToast("\uD83D\uDD13 Erweiterte Ansicht aktiv");setTimeout(function(){setToast(null);},2500);},
@@ -17554,13 +15861,6 @@ function Planungstool(){
       onSave:function(c){setHolCfg(c);setHolOpen(false);
         setToast("\u2705 Feiertage gespeichert");setTimeout(function(){setToast(null);},2500);},
       onCancel:function(){setHolOpen(false);}}),
-    acctOpen&&React.createElement(AccountsOverlay,{
-      accounts:accounts,
-      onSave:function(list){setAccounts(list);setAcctOpen(false);timeToast("\u2705 Abrechnungsnummern gespeichert");},
-      onCancel:function(){setAcctOpen(false);}}),
-    timeEdit&&React.createElement(TimeEditOverlay,{
-      initial:timeEdit,wiList:openWorkitems,
-      onSave:saveTimeEdit,onCancel:function(){setTimeEdit(null);}}),
     React.createElement(ViewHost,{key:"vh-ColorPicker",render:ColorPicker}),
 
     // ── Toast ──────────────────────────────────────────────────────────
@@ -18205,7 +16505,7 @@ WBMarke.start({ziel:'#wbm-ziel',fix:true,schritt:function(){return 'kp';}});
 /* Zeit-Lasche (seit 07.12.2026). Unter der Notiz-Lasche am rechten Rand und Alt+Z in
    jedem Produktiv-Werkzeug: Issue wählen, Timer starten und stoppen oder 5 · 15 · 30 min
    buchen. Gebucht wird über den gemeinsamen Eingang 'wb-zeit-eingang'; die Zeiterfassung
-   im KapazitätenPlaner übernimmt ihn (Start und Stopp zur vermerkten Uhrzeit). Liest nur
+   (KapazitaetenPlaner/zeit.html, seit 07.12.2026 eigenes Werkzeug) übernimmt ihn (Start und Stopp zur vermerkten Uhrzeit). Liest nur
    die Lesekopie des Planers, den laufenden Timer und die Buchungen, schreibt nur den
    Eingang. Im Kontor als Rahmen zeigt nur das Kontor die Lasche. */
 (function(){
@@ -18351,7 +16651,7 @@ WBMarke.start({ziel:'#wbm-ziel',fix:true,schritt:function(){return 'kp';}});
     var b = feld.querySelector('[data-los]');
     b.className = z ? 'stopp' : 'voll'; b.textContent = z ? '■ Stoppen' : '▶ Starten';
     var n = offen().length;
-    feld.querySelector('.wbz-fuss').textContent = (n ? n + ' vorgemerkt · ' : '') + 'Die Zeiterfassung im KapazitätenPlaner übernimmt es beim nächsten Öffnen.';
+    feld.querySelector('.wbz-fuss').textContent = (n ? n + ' vorgemerkt · ' : '') + 'Die Zeiterfassung übernimmt es beim nächsten Öffnen.';
   }
   function auf(opt){
     fuerW = (opt && opt.w) || (typeof window.WBSchnellKontext === 'function' && window.WBSchnellKontext()) || null;
