@@ -2439,7 +2439,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.40.0";
+var APP_VERSION="3.41.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -14910,8 +14910,20 @@ function Planungstool(){
           missing:missing,
           pver:iss.pver,pvName:iss.pvName,
         };
-      }).reduce(expandPver,[]).filter(function(r){return flowZeigeAus||!flowAus[r.id];}); // v3.4.0
-    },[issueIdx,allPkgs,releases,employees,capEndMap,canSeeAll,selfEmp,flowWunsch,flowAus,flowZeigeAus,closedWis]);
+      }).reduce(expandPver,[]).filter(function(r){return flowZeigeAus||!flowAus[r.id];}) // v3.4.0
+        // v3.41.0: nur Issues ohne Workitems oder mit mindestens einem Workitem
+        // eines eingeblendeten Mitarbeiters (Maik). Workitems ohne Mitarbeiter
+        // zaehlen wie "noch keine" -- sonst verschwaende die offene Zuordnung.
+        .filter(function(r){
+          var offen=r.wis.filter(function(p){var l=(p.lcs||"").toLowerCase();return l!=="closed"&&l!=="canceled";});
+          var liste=offen.length?offen:r.wis;
+          if(!liste.length)return true;
+          return liste.some(function(p){
+            var e=employees.find(function(x){return x.id===p.employee;});
+            return !e||!hiddenEmp[e.name];
+          });
+        });
+    },[issueIdx,allPkgs,releases,employees,capEndMap,canSeeAll,selfEmp,flowWunsch,flowAus,flowZeigeAus,closedWis,hiddenEmp]);
 
     // ── v2.96.0: PVER-Issues -> je Workitem eine Zeile (Entscheidung Maik) ──
     // Ein Issue, dessen gemapptes Release ein PVER ist, ist nur der Rahmen;
