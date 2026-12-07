@@ -2557,7 +2557,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.38.2";
+var APP_VERSION="3.38.3";
 // v3.35.0: Rollen am Mitarbeiter (Product Owner, Entwickler, Kodierer, Tester) -- steuern das Rollen-Dashboard im Kontor; Lesekopie mit Rollen, Teams und Workitems je Schritt.
 // v3.34.0: Sprint-Karten zeigen Fortschritt (erledigt = Aufwand minus Rest, 50 %-Regel fuer in Arbeit ohne Rem_Eff); Ringe im Sprint-Sync und Bericht rechnen mit demselben Rest.
 // v3.33.0: Sprints -- in Arbeit ohne Rem_Eff zaehlt 50 % des Aufwands als Rest; Rem_Eff="0" wird uebernommen (fiel vorher auf den Gesamtaufwand zurueck); Liste zeigt "Rest x h".
@@ -2603,6 +2603,10 @@ var APP_VERSION="3.38.2";
 // v3.7.0: Sprints je Team -- gemeinsamer Takt fuer alle Teams; Team = Abteilung, im Sprint-Reiter anpassbar (mitglied). Liste, Karten, Kapazitaet und Meldungen gelten fuer das gewaehlte Team; Lesekopie mit Team und teams[].
 // v3.6.0: Sprints -- Team-Sprints mit festen Zeiten, Workitems nach Dringlichkeit in Sprints einplanen (auch ueber mehrere Sprints); Workitems im Sprintzeitraum ausserhalb des Sprints melden sich in der Umplanung. Lesekopie wb-kapazitaetenplaner-sprint fuer das Kontor-Widget.
 // v3.5.1: Review-Anteil im Schritt einstellbar (vlauf.review, Standard 20 %).
+// v3.38.3: Im Kontor eingebettet kommen in Edge Ablegen und Dateiauswahl nicht an (Diagnose Maik 07.12.2026:
+//   "Ziehen erkannt", aber kein Ablegen, keine Auswahl; im eigenen Tab klappt es). Eingebettet zeigt das
+//   Import-Fenster deshalb oben "Im eigenen Tab einlesen" -- oeffnet den Planer mit #import, dort geht das
+//   Import-Fenster gleich auf. Der Kontor bekommt die Daten ueber die Lesekopie (gleiche Herkunft).
 // v3.38.2: Diagnose im Import-Fenster -- Lizenz-Tor (ohne Lizenz sperrt das Tor Dateiauswahl und Ablegen
 //   und oeffnet nur den Freischalt-Dialog), eingebettet im Kontor ja/nein, was zuletzt am Fenster ankam
 //   (Ziehen/Ablegen/Auswahl), Speicherbelegung der Herkunft. Hinweis in Rot, wenn das Tor zu ist.
@@ -8751,6 +8755,10 @@ function Planungstool(){
       }catch(err){setImportState("error");setImportMsg("Fehler: "+err.message);}
     };
     /\.csv$/i.test(file.name)?reader.readAsText(file):reader.readAsArrayBuffer(file);
+  },[]);
+  // v3.38.3: #import in der Adresse oeffnet gleich das Import-Fenster (Sprung aus dem Kontor)
+  useEffect(function(){
+    if(location.hash==="#import"){setModal("import");try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}}
   },[]);
   // v3.38.2: Diagnose -- was kommt am Fenster an? Capture, damit auch gesperrte Wege sichtbar werden.
   var s_impTick=useState(0);
@@ -18724,6 +18732,14 @@ function Planungstool(){
 
     // Import
     modal==="import"&&React.createElement(ModalWrap,{title:"Daten importieren",icon:"📂",onClose:function(){setModal(null);}},
+      // v3.38.3: eingebettet (Kontor) -> eigener Tab zum Einlesen
+      (function(){var eing=false;try{eing=window.self!==window.top;}catch(e){eing=true;}
+        if(!eing)return null;
+        var url=location.href.split("#")[0].split("?")[0]+"#import";
+        return React.createElement("div",{"data-imp-tab":"1",style:{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap",padding:"10px 14px",marginBottom:14,borderRadius:"var(--r-md)",background:"var(--c-amber-light)",border:"1px solid var(--c-amber-line)",color:"var(--c-amber-ink)",fontSize:"var(--fs-sm)"}},
+          React.createElement("span",{style:{flex:1,minWidth:220}},"Im Kontor eingebettet kommt die Datei in manchen Browsern (Edge) nicht an. Im eigenen Tab klappt es \u2013 der Kontor \u00fcbernimmt die Daten danach von selbst."),
+          React.createElement("a",{href:url,target:"_blank",rel:"noopener",onClick:function(){setModal(null);},
+            style:{padding:"7px 14px",borderRadius:"var(--r-pill)",background:A.mint,color:A.onLight,fontWeight:700,textDecoration:"none",whiteSpace:"nowrap"}},"Im eigenen Tab einlesen \u2197"));})(),
       // ── v2.50.0: Link zur Quelldatei-Erstellung (konfigurierbar) ──
       React.createElement("div",{style:{marginBottom:14}},
         cqUrlEdit===null
