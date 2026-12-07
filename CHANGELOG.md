@@ -2,6 +2,10 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.38.5
+
+- Fehler behoben: In Fenstern wie „Mitarbeiter hinzufügen“ ging nach jedem Tastendruck der Fokus verloren („Abc“ tippen ergab „A“). `Inp`, `Sel`, `ABtn`, `PillBtn` und `ModalWrap` waren innerhalb von `Planungstool` definiert und damit bei jedem Neuzeichnen ein neuer Komponententyp; React baute Felder und Fenster neu auf. Sie stehen jetzt außerhalb. Dieselbe Ursache machte die Diagnose aus v3.38.2 für die Dateiauswahl gefährlich.
+
 ## v3.38.4
 
 - Aufgeräumt ohne Verhaltensänderung: ungenutzte Variablen und Funktionen entfernt (u. a. die alte Zeitachse der BC-Planung, eine leere Auslastungsrechnung im Tooltip, `daysToHours`, `calcAutoRemaining`), drei ungenutzte CSS-Regeln entfernt, Versionsgeschichte aus `index.html` hierher verschoben, Code-Landkarte aktualisiert.
