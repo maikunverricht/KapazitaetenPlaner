@@ -2557,7 +2557,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.38.0";
+var APP_VERSION="3.38.1";
 // v3.35.0: Rollen am Mitarbeiter (Product Owner, Entwickler, Kodierer, Tester) -- steuern das Rollen-Dashboard im Kontor; Lesekopie mit Rollen, Teams und Workitems je Schritt.
 // v3.34.0: Sprint-Karten zeigen Fortschritt (erledigt = Aufwand minus Rest, 50 %-Regel fuer in Arbeit ohne Rem_Eff); Ringe im Sprint-Sync und Bericht rechnen mit demselben Rest.
 // v3.33.0: Sprints -- in Arbeit ohne Rem_Eff zaehlt 50 % des Aufwands als Rest; Rem_Eff="0" wird uebernommen (fiel vorher auf den Gesamtaufwand zurueck); Liste zeigt "Rest x h".
@@ -2603,6 +2603,8 @@ var APP_VERSION="3.38.0";
 // v3.7.0: Sprints je Team -- gemeinsamer Takt fuer alle Teams; Team = Abteilung, im Sprint-Reiter anpassbar (mitglied). Liste, Karten, Kapazitaet und Meldungen gelten fuer das gewaehlte Team; Lesekopie mit Team und teams[].
 // v3.6.0: Sprints -- Team-Sprints mit festen Zeiten, Workitems nach Dringlichkeit in Sprints einplanen (auch ueber mehrere Sprints); Workitems im Sprintzeitraum ausserhalb des Sprints melden sich in der Umplanung. Lesekopie wb-kapazitaetenplaner-sprint fuer das Kontor-Widget.
 // v3.5.1: Review-Anteil im Schritt einstellbar (vlauf.review, Standard 20 %).
+// v3.38.1: Import robuster -- Datei darf ueberall aufs Fenster gezogen werden (der Browser oeffnet sie nicht mehr
+//   selbst), Lesefehler und falsche Dateitypen melden sich, Status direkt unter dem Ablagefeld.
 // v3.38.0: Zuschnitt aus der Impact-Analyse (Kontor, wb-impact-analyse): entfallene Schritte bekommen keine
 //   Workitems mehr (Zuordnen gesperrt, offene unangetastete Planer-Workitems fallen beim Planen weg),
 //   der Stand ueberspringt sie, der V-Durchlauf zeigt sie als "entfällt", Lesekopie je Schritt mit entfaellt.
@@ -8679,11 +8681,14 @@ function Planungstool(){
 
   var handleFile=useCallback(function(file){
     if(!file)return;
+    // v3.38.1: nur Excel/CSV; sonst klare Meldung statt Stillstand
+    if(!/\.(xlsx|xls|csv)$/i.test(file.name||"")){setImportState("error");setImportMsg("Fehler: "+(file.name||"Datei")+" ist keine Excel- oder CSV-Datei.");return;}
     setImportState("loading");setImportMsg("Wird eingelesen...");
     var reader=new FileReader();
+    reader.onerror=function(){setImportState("error");setImportMsg("Fehler: Datei konnte nicht gelesen werden"+(reader.error&&reader.error.message?" ("+reader.error.message+")":"")+". Liegt sie in OneDrive/SharePoint, erst lokal speichern.");};
     reader.onload=function(ev){
       try{
-        var wb=file.name.endsWith(".csv")?XLSX.read(ev.target.result,{type:"string"}):XLSX.read(ev.target.result,{type:"array"});
+        var wb=/\.csv$/i.test(file.name)?XLSX.read(ev.target.result,{type:"string"}):XLSX.read(ev.target.result,{type:"array"});
         setImportWarning("");var parsed=parseImportData(wb);var impPend=false;
         var emps=parsed.employees,rels=parsed.releases;
         if(!emps.length&&!rels.length){setImportState("error");setImportMsg("Keine Daten erkannt.");return;}
@@ -8741,8 +8746,18 @@ function Planungstool(){
         if(impPend){setBriefOpen(false);setImpOpen(true);}
       }catch(err){setImportState("error");setImportMsg("Fehler: "+err.message);}
     };
-    file.name.endsWith(".csv")?reader.readAsText(file):reader.readAsArrayBuffer(file);
+    /\.csv$/i.test(file.name)?reader.readAsText(file):reader.readAsArrayBuffer(file);
   },[]);
+  // v3.38.1: Datei irgendwo aufs Fenster ziehen = einlesen. Ohne das oeffnet der Browser die Datei
+  // selbst in einem neuen Tab, sobald sie nicht genau auf dem Ablagefeld landet (Overlay, Rand, Banner).
+  useEffect(function(){
+    function hatDatei(e){var t=e.dataTransfer&&e.dataTransfer.types;return !!t&&Array.prototype.indexOf.call(t,"Files")>=0;}
+    function ueber(e){if(!hatDatei(e)||e.defaultPrevented)return;e.preventDefault();try{e.dataTransfer.dropEffect="copy";}catch(x){}}
+    function ab(e){if(!hatDatei(e)||e.defaultPrevented)return;e.preventDefault();var f=e.dataTransfer.files&&e.dataTransfer.files[0];if(!f)return;
+      setDragOver(false);setModal("import");handleFile(f);}
+    window.addEventListener("dragover",ueber);window.addEventListener("drop",ab);
+    return function(){window.removeEventListener("dragover",ueber);window.removeEventListener("drop",ab);};
+  },[handleFile]);
 
   // ── UI-Helpers ─────────────────────────────────────────
   function Inp(p){return React.createElement("div",{style:{marginBottom:14}},p.label&&React.createElement("div",{style:{fontSize:"var(--fs-sm)",color:A.textMid,marginBottom:5,fontWeight:600}},p.label),React.createElement("input",{type:p.type||"text",placeholder:p.placeholder,value:p.value,onChange:function(e){p.onChange(e.target.value);},style:{width:"100%",background:A.bg,border:"1.5px solid "+A.border,borderRadius:"var(--r-lg)",padding:"10px 14px",color:A.text,fontSize:"var(--fs-base)",boxSizing:"border-box",outline:"none"},onFocus:function(e){e.target.style.borderColor=A.mint;},onBlur:function(e){e.target.style.borderColor=A.border;}}));}
@@ -18746,8 +18761,11 @@ function Planungstool(){
         React.createElement("div",{style:{fontSize:"var(--fs-lg)",color:A.text,fontWeight:700,marginBottom:4}},"Datei ablegen oder klicken"),
         React.createElement("div",{style:{fontSize:"var(--fs-md)",color:A.textLight}},".xlsx · .xls · .csv"),
         React.createElement("div",{style:{fontSize:"var(--fs-sm)",color:A.textLight,marginTop:6}},"IBM ClearQuest QueryResult wird automatisch erkannt"),
-        React.createElement("input",{ref:fileRef,type:"file",accept:".xlsx,.xls,.csv",style:{display:"none"},onChange:function(e){handleFile(e.target.files[0]);}})
+        React.createElement("input",{ref:fileRef,type:"file",accept:".xlsx,.xls,.csv",style:{display:"none"},onChange:function(e){handleFile(e.target.files[0]);e.target.value="";}})
       ),
+      // v3.38.1: Status gleich unter dem Ablagefeld (vorher weit unten, oft ausserhalb des Blicks)
+      importState==="loading"&&React.createElement("div",{"data-imp-status":"loading",style:{padding:"10px 14px",background:A.bg,borderRadius:"var(--r-md)",marginBottom:12,fontSize:"var(--fs-md)"}},"Wird eingelesen \u2026"),
+      importState==="error"&&React.createElement("div",{"data-imp-status":"error",role:"alert",style:{padding:"10px 14px",background:A.coralLight,borderRadius:"var(--r-md)",marginBottom:12,fontSize:"var(--fs-md)",color:A.coral,fontWeight:600}},importMsg),
       // ── Backup sichern/laden (JSON) ──
       React.createElement("div",{style:{display:"flex",gap:8,marginBottom:12}},
         React.createElement("button",{
@@ -18814,10 +18832,8 @@ function Planungstool(){
       ),
       (snapshots&&snapshots.length>0)&&React.createElement("div",{className:"lwtitle",style:{fontSize:"var(--fs-2xs)",color:A.textLight,marginTop:-8,marginBottom:12,paddingLeft:2,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}},
         "Basislinie: "+((snapshots.find(function(x){return x.id===baselineId;})||snapshots[0]).name)),
-      importState==="loading"&&React.createElement("div",{style:{padding:"10px 14px",background:A.bg,borderRadius:"var(--r-md)",marginBottom:12,fontSize:"var(--fs-md)"}},"Wird geladen..."),
       importState==="success"&&React.createElement("div",{style:{padding:"10px 14px",background:A.mintLight,borderRadius:"var(--r-md)",marginBottom:12,fontSize:"var(--fs-md)",fontWeight:600,color:A.green}},importMsg),
       importWarning&&React.createElement("div",{style:{marginTop:8,padding:"8px 12px",background:"var(--c-amber-light)",border:"1px solid var(--c-amber-line)",borderRadius:"var(--r-md)",fontSize:"var(--fs-sm)",color:"var(--c-amber-ink)",whiteSpace:"pre-line"}},"⚠️ "+importWarning),
-      importState==="error"&&React.createElement("div",{style:{padding:"10px 14px",background:A.coralLight,borderRadius:"var(--r-md)",marginBottom:12,fontSize:"var(--fs-md)",color:A.coral}},importMsg),
       React.createElement(ABtn,{variant:"secondary",onClick:function(){setModal(null);}},"Schließen")
     ),
 
