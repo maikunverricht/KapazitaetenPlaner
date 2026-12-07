@@ -2372,7 +2372,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.38.4";
+var APP_VERSION="3.38.5";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -5918,6 +5918,15 @@ function ImportBriefOverlay(p){
 }
 
 // ══════════════════════════════════════════════════════════
+// v3.38.5: Formular-Bausteine stehen ausserhalb von Planungstool. Innen definiert waren sie bei jedem
+// Neuzeichnen ein neuer Komponententyp: React baute Felder und Fenster neu auf, der Fokus ging nach
+// jedem Tastendruck verloren und Ereignisse konnten ins Leere laufen.
+function Inp(p){return React.createElement("div",{style:{marginBottom:14}},p.label&&React.createElement("div",{style:{fontSize:"var(--fs-sm)",color:A.textMid,marginBottom:5,fontWeight:600}},p.label),React.createElement("input",{type:p.type||"text",placeholder:p.placeholder,value:p.value,onChange:function(e){p.onChange(e.target.value);},style:{width:"100%",background:A.bg,border:"1.5px solid "+A.border,borderRadius:"var(--r-lg)",padding:"10px 14px",color:A.text,fontSize:"var(--fs-base)",boxSizing:"border-box",outline:"none"},onFocus:function(e){e.target.style.borderColor=A.mint;},onBlur:function(e){e.target.style.borderColor=A.border;}}));}
+function Sel(p){return React.createElement("div",{style:{marginBottom:14}},p.label&&React.createElement("div",{style:{fontSize:"var(--fs-sm)",color:A.textMid,marginBottom:5,fontWeight:600}},p.label),React.createElement("select",{value:p.value,onChange:function(e){p.onChange(e.target.value);},style:{width:"100%",background:A.bg,border:"1.5px solid "+A.border,borderRadius:"var(--r-lg)",padding:"10px 14px",color:A.text,fontSize:"var(--fs-base)"}},p.children));}
+function ABtn(p){var v=p.variant||"primary",bg=v==="primary"?A.mint:v==="danger"?A.coral:A.bg,col=v==="primary"?A.onLight:v==="danger"?"var(--c-on-accent)":A.textMid;return React.createElement("button",{onClick:p.onClick,style:{background:bg,border:"none",borderRadius:"var(--r-lg)",padding:"10px 20px",color:col,fontSize:"var(--fs-base)",fontWeight:700,cursor:"pointer",width:"100%",marginTop:6,display:"flex",alignItems:"center",justifyContent:"center",gap:6}},p.icon&&React.createElement("span",null,p.icon),p.children);}
+function PillBtn(p){return React.createElement("button",{onClick:p.onClick,style:{padding:"5px 12px",borderRadius:"var(--r-pill)",cursor:"pointer",fontSize:"var(--fs-sm)",fontWeight:600,border:"1.5px solid "+(p.active?A.mint:A.border),background:p.active?A.mintLight:"transparent",color:p.active?A.text:A.textLight}},p.children);}
+function ModalWrap(p){return React.createElement("div",{style:{position:"fixed",inset:0,background:"rgb(var(--c-ink-rgb) / 0.4)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:100}},React.createElement("div",{className:"glass-modal",style:{background:A.surface,borderRadius:"var(--r-xl)",padding:28,width:520,maxWidth:"92vw",boxShadow:"0 20px 60px rgb(var(--c-ink-rgb) / 0.15)",maxHeight:"90vh",overflowY:"auto"}},React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:24}},React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10}},p.icon&&React.createElement("span",{style:{fontSize:"var(--fs-2xl)"}},p.icon),React.createElement("span",{style:{color:A.text,fontWeight:700,fontSize:"var(--fs-xl)"}},p.title)),React.createElement("button",{onClick:p.onClose,style:{width:32,height:32,borderRadius:"50%",background:A.bg,border:"none",color:A.textMid,cursor:"pointer",fontSize:"var(--fs-xl)"}},"x")),p.children));}
+
 function Planungstool(){
   var s_sideOpen=useState(function(){try{return window.innerWidth>=768;}catch(_){return true;}}); var sideOpen=s_sideOpen[0],setSideOpen=s_sideOpen[1]; // v2.39.0: mobil default eingeklappt
   // ── Persistenz-Hilfsfunktionen (müssen vor useState stehen) ─────────
@@ -7728,10 +7737,6 @@ function Planungstool(){
   },[handleFile]);
 
   // ── UI-Helpers ─────────────────────────────────────────
-  function Inp(p){return React.createElement("div",{style:{marginBottom:14}},p.label&&React.createElement("div",{style:{fontSize:"var(--fs-sm)",color:A.textMid,marginBottom:5,fontWeight:600}},p.label),React.createElement("input",{type:p.type||"text",placeholder:p.placeholder,value:p.value,onChange:function(e){p.onChange(e.target.value);},style:{width:"100%",background:A.bg,border:"1.5px solid "+A.border,borderRadius:"var(--r-lg)",padding:"10px 14px",color:A.text,fontSize:"var(--fs-base)",boxSizing:"border-box",outline:"none"},onFocus:function(e){e.target.style.borderColor=A.mint;},onBlur:function(e){e.target.style.borderColor=A.border;}}));}
-  function Sel(p){return React.createElement("div",{style:{marginBottom:14}},p.label&&React.createElement("div",{style:{fontSize:"var(--fs-sm)",color:A.textMid,marginBottom:5,fontWeight:600}},p.label),React.createElement("select",{value:p.value,onChange:function(e){p.onChange(e.target.value);},style:{width:"100%",background:A.bg,border:"1.5px solid "+A.border,borderRadius:"var(--r-lg)",padding:"10px 14px",color:A.text,fontSize:"var(--fs-base)"}},p.children));}
-  function ABtn(p){var v=p.variant||"primary",bg=v==="primary"?A.mint:v==="danger"?A.coral:A.bg,col=v==="primary"?A.onLight:v==="danger"?"var(--c-on-accent)":A.textMid;return React.createElement("button",{onClick:p.onClick,style:{background:bg,border:"none",borderRadius:"var(--r-lg)",padding:"10px 20px",color:col,fontSize:"var(--fs-base)",fontWeight:700,cursor:"pointer",width:"100%",marginTop:6,display:"flex",alignItems:"center",justifyContent:"center",gap:6}},p.icon&&React.createElement("span",null,p.icon),p.children);}
-  function PillBtn(p){return React.createElement("button",{onClick:p.onClick,style:{padding:"5px 12px",borderRadius:"var(--r-pill)",cursor:"pointer",fontSize:"var(--fs-sm)",fontWeight:600,border:"1.5px solid "+(p.active?A.mint:A.border),background:p.active?A.mintLight:"transparent",color:p.active?A.text:A.textLight}},p.children);}
 
   // ── AnforderungenView ─────────────────────────────────────────────
   function AnforderungenView(){
@@ -11032,7 +11037,6 @@ function Planungstool(){
               }).filter(function(g){return g.items.length>0;});
   }
 
-  function ModalWrap(p){return React.createElement("div",{style:{position:"fixed",inset:0,background:"rgb(var(--c-ink-rgb) / 0.4)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:100}},React.createElement("div",{className:"glass-modal",style:{background:A.surface,borderRadius:"var(--r-xl)",padding:28,width:520,maxWidth:"92vw",boxShadow:"0 20px 60px rgb(var(--c-ink-rgb) / 0.15)",maxHeight:"90vh",overflowY:"auto"}},React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:24}},React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10}},p.icon&&React.createElement("span",{style:{fontSize:"var(--fs-2xl)"}},p.icon),React.createElement("span",{style:{color:A.text,fontWeight:700,fontSize:"var(--fs-xl)"}},p.title)),React.createElement("button",{onClick:p.onClose,style:{width:32,height:32,borderRadius:"50%",background:A.bg,border:"none",color:A.textMid,cursor:"pointer",fontSize:"var(--fs-xl)"}},"x")),p.children));}
 
   // ── GridBG ─────────────────────────────────────────────
   var GridBG=memo(function GridBG(p){
