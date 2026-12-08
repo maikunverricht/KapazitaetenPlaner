@@ -2,6 +2,11 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.43.0
+
+- BC-Planung: BCs mit Status closed oder canceled werden ausgeblendet. Der Status der BC kommt beim Import aus `hasMappedReleases.hasMappedRelease.LifeCycleState` und steht am Release als `lcs` (wirkt ab dem nächsten Import) (Maik).
+- BC-Planung, aufgeklappte BC: statt der Liste „Feature Components“ je **Function Component** eine Zeile – links Name, Reststunden, Fortschritt und „n von m erledigt“, rechts die Workitems als Kette. Erledigte (aus `ptool_closed_wis`) zuerst und abgehakt, dann nach Bearbeitungszeitraum (Start, Ende) und Fortschritt. Je Workitem Fortschritt in %, Zeitraum, laufend markiert, Ende nach Zieltermin rot, das prognosebestimmende Workitem hervorgehoben; Klick öffnet das Workitem (Maik).
+
 ## v3.42.1
 
 - Dashboard: Fenster „⚙ Kacheln“ öffnet nach rechts unter dem Knopf. Vorher ragte es nach links unter die Seitenleiste und war dort abgeschnitten, Häkchen und Namen waren nicht erreichbar (Maik).

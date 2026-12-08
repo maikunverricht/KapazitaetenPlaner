@@ -285,6 +285,40 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
     .kp-lead{font-size:clamp(21px,2.3vw,32px);font-weight:600;font-stretch:112%;letter-spacing:-.025em;line-height:1.14;color:var(--c-text-mid);max-width:28ch;margin:12px 0 14px;overflow-wrap:anywhere;}
     .kp-lead b{color:var(--c-text);font-weight:800;}
     .kp-chips{display:flex;flex-wrap:wrap;gap:8px;}
+    /* v3.43.0: BC-Planung -- Function Components mit Workitem-Kette */
+    .fck{margin-top:18px;border-top:1px solid var(--c-border);padding-top:12px}
+    .fck-kopf{display:grid;grid-template-columns:220px 1fr;gap:18px;font-size:var(--fs-2xs);font-weight:800;color:var(--c-text-light);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+    .fck-leer{font-size:var(--fs-sm);color:var(--c-text-light)}
+    .fck-zeile{display:grid;grid-template-columns:220px 1fr;gap:18px;align-items:stretch;padding:10px 0;border-top:1px dashed var(--c-border)}
+    .fck-zeile:first-of-type{border-top:0}
+    .fck-fc{min-width:0;padding:10px 12px;border-radius:14px;background:var(--c-surface);border:1px solid var(--c-border);display:flex;flex-direction:column;gap:4px}
+    .fck-fc.ohne{border-style:dashed}
+    .fck-name{font-weight:700;font-size:var(--fs-sm);color:var(--c-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .fck-tausch{margin-left:6px;color:var(--c-violet);font-weight:800}
+    .fck-rest b{font:800 24px/1 "Archivo",sans-serif;color:var(--c-text);font-variant-numeric:tabular-nums}
+    .fck-rest small{font-size:var(--fs-xs);color:var(--c-text-mid)}
+    .fck-balken,.fck-fort{height:4px;border-radius:4px;background:rgb(var(--c-border-rgb) / .9);overflow:hidden}
+    .fck-balken i,.fck-fort i{display:block;height:100%;background:var(--c-mint-ink);border-radius:4px}
+    .fck-zahl{font-size:var(--fs-2xs);color:var(--c-text-light)}
+    .fck-kette{list-style:none;margin:0;padding:2px 2px 8px;display:flex;align-items:stretch;gap:22px;overflow-x:auto;min-width:0;scroll-snap-type:x proximity}
+    .fck-wi{position:relative;flex:0 0 190px;scroll-snap-align:start}
+    .fck-wi+.fck-wi::before{content:"";position:absolute;left:-22px;top:22px;width:22px;height:2px;background:var(--c-border-mid)}
+    .fck-wi.zu+.fck-wi::before{background:var(--c-mint-ink)}
+    .fck-wi button{width:100%;height:100%;text-align:left;display:flex;flex-direction:column;gap:4px;padding:9px 10px 10px;border-radius:14px;border:1px solid var(--c-border);background:var(--c-surface);color:var(--c-text);font:inherit;cursor:pointer}
+    .fck-wi button:hover{border-color:var(--c-border-mid)}
+    .fck-wi button:focus-visible{outline:2px solid var(--c-mint-ink);outline-offset:2px}
+    .fck-punkt{align-self:flex-start;min-width:34px;height:24px;padding:0 7px;border-radius:999px;display:inline-grid;place-items:center;font:700 11px/1 "JetBrains Mono",ui-monospace,monospace;border:1.5px solid var(--c-border-mid);color:var(--c-text-mid);background:var(--c-bg)}
+    .fck-titel{font-weight:700;font-size:var(--fs-sm);line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .fck-meta{font-size:var(--fs-2xs);color:var(--c-text-mid);font-variant-numeric:tabular-nums}
+    .fck-mark{font-size:var(--fs-2xs);font-weight:800;color:var(--c-amber-ink)}
+    .fck-wi.zu button{cursor:default;background:transparent;border-style:dashed}
+    .fck-wi.zu .fck-punkt{background:var(--c-mint-ink);border-color:var(--c-mint-ink);color:var(--c-on-accent);font-size:13px}
+    .fck-wi.zu .fck-titel{color:var(--c-text-mid);font-weight:600}
+    .fck-wi.lauf .fck-punkt{border-color:var(--c-mint-ink);color:var(--c-mint-ink)}
+    .fck-wi.lauf button{box-shadow:inset 3px 0 0 var(--c-mint-ink)}
+    .fck-wi.spaet .fck-meta{color:var(--c-coral-ink);font-weight:700}
+    .fck-wi.krit button{border-color:var(--c-amber-ink);box-shadow:0 0 0 1px var(--c-amber-ink)}
+    @media (max-width:760px){.fck-kopf{display:none}.fck-zeile{grid-template-columns:1fr;gap:8px}.fck-wi{flex-basis:160px}}
     .kp-chip{--c:var(--c-amber);display:inline-flex;align-items:center;gap:9px;min-height:34px;padding:5px 14px 5px 11px;border-radius:999px;font-size:14px;color:var(--c-text);
       background:color-mix(in srgb,var(--c) 13%,transparent);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);}
     .kp-chip i{width:8px;height:8px;flex:none;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent);}
@@ -2441,7 +2475,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.42.1";
+var APP_VERSION="3.43.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -2902,6 +2936,7 @@ function parseClearQuest(rows,opt){
   });
 
   // Alle einzigartigen BC×FC-Kombinationen pro Workitem sammeln (vom Issue geerbt)
+  var bcLcsByName={}; // v3.43.0
   var widBcFc={};  // wid → [{key,bc,bcDate,fc,fcDate,fcTags:r.fc_tags||"",fcExtDesc:r.fc_ext_desc||""}]
   rows.forEach(function(r){
     var wid=String(r["Id Workitem"]||"").trim();
@@ -2913,6 +2948,9 @@ function parseClearQuest(rows,opt){
     var fcD=String(r["hasMappedReleases.hasMappedRelease.hasMappedChildren.hasMappedChildRelease.PlannedDate"]||"").trim();
     var fcId=String(r["hasMappedReleases.hasMappedRelease.hasMappedChildren.hasMappedChildRelease.id"]||r["hasMappedReleases.hasMappedRelease.hasMappedChildren.hasMappedChildRelease.Id"]||"").trim();
     if(!bc)return;
+    // v3.43.0: Status der BC selbst (nicht der Zuordnung) -- die BC-Planung blendet closed/canceled aus.
+    var bcL=String(r["hasMappedReleases.hasMappedRelease.LifeCycleState"]||r["hasMappedReleases.hasMappedRelease.lifecyclestate"]||"").trim().toLowerCase();
+    if(bcL)bcLcsByName[bc]=bcL;
     if(!widBcFc[wid])widBcFc[wid]=[];
     var key=bc+"|||"+(fc||"__none__");
     if(!widBcFc[wid].find(function(x){return x.key===key;}))
@@ -3029,7 +3067,7 @@ function parseClearQuest(rows,opt){
     .map(function(r){
       var sortedComponents=Object.values(r.components)
         .sort(function(a,b){return compareVersions(a.name,b.name);});
-      return{...r,components:sortedComponents};
+      return{...r,lcs:bcLcsByName[r.name]||"",components:sortedComponents};
     });
 
   // ── Automatische BC/FC-Abhängigkeiten ─────────────────
@@ -11910,7 +11948,7 @@ function Planungstool(){
         }).filter(function(fc){return fc.wiCount>0;});
 
         return{
-          id:r.id,name:r.name,cqId:r.cqId||"",
+          id:r.id,name:r.name,cqId:r.cqId||"",lcs:String(r.lcs||"").toLowerCase(),
           color:getBcColor(r),
           dueDate:r.dueDate||"",
           predStart:predStart,predDelivery:predDelivery,
@@ -11950,6 +11988,8 @@ function Planungstool(){
 
     // ── Filter ────────────────────────────────────────────────────────
     var filtered=bcList.filter(function(bc){
+      // v3.43.0: geschlossene und abgebrochene BCs gehoeren nicht in die Planung
+      if(bc.lcs==="closed"||bc.lcs==="canceled")return false;
       if(filter==="red")return bc.ampel==="red";
       if(filter==="redamber")return bc.ampel==="red"||bc.ampel==="amber";
       return true;
@@ -12149,6 +12189,91 @@ function Planungstool(){
       var k=ampelOfDelta(d);
       return k==="red"?A.coral:k==="amber"?A.amber:k==="green"?A.green:A.textLight;
     }
+    // ── v3.43.0: Function Components mit Workitem-Kette ──────────────
+    // Links je Function Component die Reststunden, rechts ihre Workitems als
+    // Kette: erledigte (aus ptool_closed_wis) zuerst und abgehakt, dann nach
+    // Bearbeitungszeitraum (Start, Ende) und bei Gleichstand nach Fortschritt.
+    function wiFortschritt(p){
+      if(p.lcs==="closed")return 1;
+      var h=Number(p.hours)||0;if(h<=0)return 0;
+      var rest=p.remainingHours!=null&&p.remainingHours>=0?Number(p.remainingHours):h;
+      return Math.max(0,Math.min(1,(h-rest)/h));
+    }
+    function kurzD(d){if(!d)return "";var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d);return m?m[3]+"."+m[2]+".":d;}
+    function fcKette(bc,x){
+      var rel=activeReleases.find(function(r){return r.id===bc.id;});
+      if(!rel)return null;
+      var zu=(closedWis||[]).filter(function(c){return c.bc===rel.name;});
+      var gruppen=rel.components.map(function(c){
+        var offen=c.packages.filter(function(p){return p.lcs!=="closed";});
+        var da={};offen.forEach(function(p){da[p.id]=true;});
+        var fertig=zu.filter(function(z){return z.fc===c.name&&!da[z.id];}).map(function(z){
+          return {id:z.id,title:z.t,hours:z.h,remainingHours:0,lcs:"closed",_ma:z.ma};});
+        return {id:c.id,cqId:c.cqId||"",name:c.name,wis:fertig.concat(offen)};
+      });
+      if((rel.directPackages||[]).length){
+        gruppen.push({id:rel.id+"-ohne",name:"Ohne Function Component",wis:rel.directPackages.filter(function(p){return p.lcs!=="closed";}),ohne:true});
+      }
+      gruppen=gruppen.filter(function(g){return g.wis.length;});
+      gruppen.forEach(function(g){
+        g.rest=Math.round(g.wis.reduce(function(s2,p){return s2+(p.lcs==="closed"?0:(p.remainingHours!=null?p.remainingHours:p.hours||0));},0));
+        g.ges=Math.round(g.wis.reduce(function(s2,p){return s2+(Number(p.hours)||0);},0));
+        g.zu=g.wis.filter(function(p){return p.lcs==="closed";}).length;
+        g.wis.sort(function(a,b){
+          var ca=a.lcs==="closed"?0:1,cb=b.lcs==="closed"?0:1;if(ca!==cb)return ca-cb;
+          var sa=a.start||"9999",sb=b.start||"9999";if(sa!==sb)return sa<sb?-1:1;
+          var ea=capEndMap[a.id]||a.end||"9999",eb=capEndMap[b.id]||b.end||"9999";if(ea!==eb)return ea<eb?-1:1;
+          return wiFortschritt(b)-wiFortschritt(a);
+        });
+      });
+      gruppen.sort(function(a,b){return b.rest-a.rest;});
+      var krit=x.crit&&x.crit.pkg&&x.crit.pkg.id;
+      function maName(p){
+        if(p._ma)return canSeeAll?p._ma:"";
+        var e2=employees.find(function(q){return q.id===p.employee;});
+        if(!e2)return "";
+        return (canSeeAll||(selfEmp&&e2.id===selfEmp.id))?e2.name:"";
+      }
+      return React.createElement("div",{className:"fck","data-fc-kette":bc.id},
+        React.createElement("div",{className:"fck-kopf"},
+          React.createElement("span",null,"Function Components"),
+          React.createElement("span",null,"Workitems · nach Bearbeitungszeitraum")),
+        gruppen.length===0
+          ? React.createElement("div",{className:"fck-leer"},"Keine Workitems.")
+          : gruppen.map(function(g){
+              var anteil=g.ges>0?Math.max(0,Math.min(1,1-g.rest/g.ges)):0;
+              var isShared=!g.ohne&&!!sharedFcMap[g.cqId||g.name];
+              return React.createElement("div",{key:g.id,className:"fck-zeile"},
+                React.createElement("div",{className:"fck-fc"+(g.ohne?" ohne":"")},
+                  React.createElement("div",{className:"fck-name",title:g.name},g.name,
+                    isShared&&React.createElement("span",{className:"fck-tausch",title:"auch in anderen BCs"},"⇄")),
+                  React.createElement("div",{className:"fck-rest"},React.createElement("b",null,g.rest),React.createElement("small",null," h Rest")),
+                  React.createElement("div",{className:"fck-balken"},React.createElement("i",{style:{width:Math.round(anteil*100)+"%"}})),
+                  React.createElement("div",{className:"fck-zahl"},g.zu+" von "+g.wis.length+" erledigt")),
+                React.createElement("ol",{className:"fck-kette"},
+                  g.wis.map(function(p){
+                    var fz=wiFortschritt(p),zu2=p.lcs==="closed",ende=capEndMap[p.id]||p.end||"";
+                    var heute=dateStr(new Date()),lauf=!zu2&&p.start&&p.start<=heute&&(!ende||ende>=heute);
+                    var spaet=!zu2&&ende&&bc.dueDate&&ende>bc.dueDate;
+                    var ma=maName(p);
+                    return React.createElement("li",{key:p.id,className:"fck-wi"+(zu2?" zu":"")+(lauf?" lauf":"")+(spaet?" spaet":"")+(p.id===krit?" krit":"")},
+                      React.createElement("button",{type:"button",disabled:zu2,
+                        title:(p.title||p.id)+(zu2?" · erledigt":" · öffnen / umplanen"),
+                        onClick:zu2?null:function(e){e.stopPropagation();openWi(bc,p);}},
+                        React.createElement("span",{className:"fck-punkt"},zu2?"✓":Math.round(fz*100)+"%"),
+                        React.createElement("span",{className:"fck-titel"},p.title||p.id),
+                        React.createElement("span",{className:"fck-meta"},
+                          zu2?"erledigt":((p.start?kurzD(p.start):"?")+" – "+(ende?kurzD(ende):"?")),
+                          ma?" · "+ma:""),
+                        !zu2&&React.createElement("span",{className:"fck-fort"},React.createElement("i",{style:{width:Math.round(fz*100)+"%"}})),
+                        p.id===krit&&React.createElement("span",{className:"fck-mark"},"bestimmt die Prognose")
+                      ));
+                  }))
+              );
+            })
+      );
+    }
+
     function openWi(bc,pkg){
       setEditPkg(Object.assign({},pkg,{
         rc:bc.color,rn:bc.name,cn:"",
@@ -12416,25 +12541,10 @@ function Planungstool(){
                               cap.status==="nodue"?"Ohne Zieltermin ist keine Kapazitätsaussage möglich.":
                               cap.status==="overdue"?"Der Zieltermin liegt bereits in der Vergangenheit.":
                               "Keine Workitems mit Mitarbeiterzuordnung.")
-                      ),
-
-                      // FCs
-                      React.createElement("div",{style:{minWidth:220,flex:"1 1 220px"}},
-                        React.createElement("div",{style:{fontSize:"var(--fs-2xs)",fontWeight:800,color:A.textLight,textTransform:"uppercase",letterSpacing:0.5,marginBottom:6}},"Feature Components"),
-                        bc.fcList.length===0
-                          ? React.createElement("div",{style:{fontSize:"var(--fs-sm)",color:A.textLight}},"Keine FCs.")
-                          : React.createElement("div",{style:{display:"flex",flexDirection:"column",gap:3}},
-                              bc.fcList.slice().sort(function(a,b){return b.remH-a.remH;}).map(function(fc){
-                                var isShared=!!sharedFcMap[fc.cqId||fc.name];
-                                return React.createElement("div",{key:fc.id,style:{display:"flex",alignItems:"center",gap:6,fontSize:"var(--fs-sm)"}},
-                                  React.createElement("span",{className:"lwtitle",title:fc.name,style:{flex:1,minWidth:0,color:A.text}},fc.name),
-                                  isShared&&React.createElement("span",{title:"auch in anderen BCs",style:{fontSize:"var(--fs-2xs)",color:A.violet,fontWeight:800}},"⇄"),
-                                  React.createElement("span",{style:{color:A.textMid,whiteSpace:"nowrap"}},Math.round(fc.remH)+"h")
-                                );
-                              })
-                            )
                       )
-                    )
+                    ),
+                    // v3.43.0: Function Components links, rechts ihre Workitems als Kette
+                    fcKette(bc,x)
                   )
                 ));
               }
