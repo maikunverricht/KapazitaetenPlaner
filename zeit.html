@@ -1268,6 +1268,8 @@ var $$ = function(s, r){ return Array.prototype.slice.call((r || document).query
 var K = { E:'ptool_time_entries', A:'ptool_time_active', C:'ptool_time_cfg', ACC:'ptool_accounts', LK:'wb-kapazitaetenplaner-auftraege',
   IN:'wb-zeit-eingang', LOGIN:'ptool_login_tag', TAB:'ptool_zeit_tab', AKT:'wb-aktiver-auftrag' };
 var ACCT = 'ACC:', EXT_CODE = '1404';
+/* Im Kontor läuft die Zeiterfassung zusätzlich unsichtbar mit (?hintergrund=1): nur den Eingang übernehmen. */
+var HG = (function(){ try { return new URLSearchParams(location.search).get('hintergrund') === '1'; } catch (e) { return false; } })();
 var ROUND = [{ key:'exact', label:'Exakt', sec:0 }, { key:'m5', label:'5 Min.', sec:300 }, { key:'m15', label:'15 Min.', sec:900 }];
 var WI_SEP = "\\s\\-\\u2013\\u2014:/_|\\[\\](){}";
 
@@ -1929,7 +1931,7 @@ function extFenster(){
 var letzteEingabe = Date.now();
 ['mousemove', 'mousedown', 'keydown', 'wheel', 'touchstart'].forEach(function(ev){ window.addEventListener(ev, function(){ letzteEingabe = Date.now(); }, { passive:true }); });
 setInterval(function(){
-  if (!S.cfg.idleOn || !S.active || paused(S.active)) return;
+  if (HG || !S.cfg.idleOn || !S.active || paused(S.active)) return;
   if (Date.now() - letzteEingabe < (S.cfg.idleMin || 15) * 60000) return;
   var seit = letzteEingabe, act = JSON.parse(JSON.stringify(S.active)), l = act.segments[act.segments.length - 1];
   if (l && l.to == null) l.to = Date.now(); setActive(act); alles();
@@ -2033,6 +2035,14 @@ function takt(){
 }
 
 function start(){
+  if (HG){
+    laden(); indexBauen(); eingang();
+    var nach = function(){ laden(); indexBauen(); eingang(); };
+    window.addEventListener('storage', function(e){ if (!e.key || e.key === K.IN || e.key === K.LK || e.key === K.ACC) nach(); });
+    try { var bc = new BroadcastChannel('werkbank'); bc.onmessage = function(m){ if (m.data && m.data.thema === 'zeit') nach(); }; } catch (x) {}
+    setInterval(nach, 60000);
+    return;
+  }
   laden(); indexBauen(); binden(); eingang(); laden(); alles(); takt();
   setInterval(takt, 1000); setInterval(function(){ buehne(); }, 60000);
   try { var p = new URLSearchParams(location.search); if (p.get('nach') != null) bearbeiten(); } catch (e) {}
