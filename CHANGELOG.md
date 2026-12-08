@@ -2,6 +2,11 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.44.0
+
+- BC-Planung: Zeilen ausblenden – Auge in der Spalte „Details“, gemerkt nach BC-Name in `ptool_bc_aus`. Knopf „n ausgeblendet“ zeigt sie blass, einzeln wieder einblendbar (Maik).
+- Flow: Ausblenden jetzt auch in der ausführlichen Ansicht (bisher nur kompakt), gleicher Knopf; ausgeblendete Zeilen blass, Knopf bleibt kräftig (Maik).
+
 ## v3.43.0
 
 - BC-Planung: BCs mit Status closed oder canceled werden ausgeblendet. Der Status der BC kommt beim Import aus `hasMappedReleases.hasMappedRelease.LifeCycleState` und steht am Release als `lcs` (wirkt ab dem nächsten Import) (Maik).
