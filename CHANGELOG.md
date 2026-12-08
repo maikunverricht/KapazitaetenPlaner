@@ -2,6 +2,13 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.45.0
+
+- Datum überall als JJJJ-MM-TT: eigenes Datumsfeld `DatumFeld` (Text in JJJJ-MM-TT, Kalenderknopf öffnet den Browser-Kalender, TT.MM.JJJJ wird beim Tippen umgewandelt) statt `<input type="date">`, das in englischem Edge MM/TT/JJJJ zeigte. Wochenköpfe, Sprints, Abwesenheiten, Stände, Dashboard-Datum, BC-Kette und Flow zeigen JJJJ-MM-TT (Maik).
+- Zeiterfassung (`zeit.html`): Datum und Von/Bis als Textfelder, 24 h (HH:MM, auch 8:05 oder 0805), beim Verlassen in feste Form gebracht; Zeitraum-Filter ebenso (Maik).
+- Auslastung: Verschieben hält die geplante Länge in Werktagen und den Rest. Vorher wurde das Ende aus Rest und voller Tageskapazität neu gerechnet – das Workitem schrumpfte und die Auslastung der Person sprang. Nachfolger rutschen ebenfalls mit gleicher Länge (Maik).
+- Workitem-Fenster neu: zwei Spalten, als Portal (nicht mehr abgeschnitten), Titel vollständig; **Assignee** mit Liste aller Mitarbeiter und ihrer freien Kapazität im geplanten Zeitraum (eigene Last herausgerechnet, ohne erweiterte Ansicht nur man selbst); **Vorgänger** nur aus derselben Function Component (auch andere Version) oder demselben Issue, „Alle Workitems zeigen“ blendet den Rest ein (Maik).
+
 ## v3.44.0
 
 - BC-Planung: Zeilen ausblenden – Auge in der Spalte „Details“, gemerkt nach BC-Name in `ptool_bc_aus`. Knopf „n ausgeblendet“ zeigt sie blass, einzeln wieder einblendbar (Maik).
