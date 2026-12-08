@@ -528,6 +528,8 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
         max-width: 340px !important;
         right: 0 !important; left: auto !important;
       }
+      /* v3.42.1: Kachel-Wahl sitzt links am Rand -- nach rechts aufklappen */
+      .cfg-panel[data-kachel-wahl] { left: 0 !important; right: auto !important; }
       /* Eingabefeld der Startsequenz mitwachsen lassen */
       .bmorph { max-width: calc(100vw - 40px); }
       /* Heatmap: schmalere Namensspalte, damit die Wochen lesbar bleiben */
@@ -2439,7 +2441,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.42.0";
+var APP_VERSION="3.42.1";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -11750,8 +11752,10 @@ function Planungstool(){
           React.createElement("button",{onClick:function(){setShowCardCfg(function(v){return !v;});},
             title:"Kacheln ein- oder ausblenden und sortieren",className:"kp-sp"+(showCardCfg?" an":"")},
             "\u2699 Kacheln"),
-          showCardCfg&&React.createElement("div",{className:"cfg-panel",style:{
-            position:"absolute",top:"calc(100% + 5px)",right:0,zIndex:200,
+          showCardCfg&&React.createElement("div",{className:"cfg-panel","data-kachel-wahl":"1",style:{
+            // v3.42.1: links am Knopf ausrichten -- rechts ausgerichtet ragte das Fenster
+            // unter die Seitenleiste und war dort abgeschnitten.
+            position:"absolute",top:"calc(100% + 5px)",left:0,zIndex:200,
             background:A.surface,border:"1px solid "+A.border,borderRadius:"var(--r-lg)",
             padding:"11px 13px",boxShadow:"0 6px 24px rgba(0,0,0,0.14)",
             minWidth:270,maxWidth:"calc(100vw - 28px)",maxHeight:"66vh",overflowY:"auto"}},
