@@ -1282,7 +1282,20 @@ function pad(n){ return (n < 10 ? '0' : '') + n; }
 function dstr(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 function tsDate(ms){ return dstr(new Date(ms)); }
 function tsTime(ms){ var d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); }
-function normTime(t){ t = String(t || '').trim(); if (/^\d{2}:\d{2}$/.test(t)) return t + ':00'; return /^\d{2}:\d{2}:\d{2}$/.test(t) ? t : ''; }
+// v3.45.0: Zeit 24 h als Text (HH:MM oder HH:MM:SS, auch 8:05 oder 0805) --
+// das native Zeitfeld zeigte in englischem Edge AM/PM.
+function normTime(t){ t = String(t || '').trim().replace(/[.,]/g, ':'); var m;
+  if ((m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(t)) || (m = /^(\d{2})(\d{2})(\d{2})?$/.exec(t))){
+    var h = +m[1], mi = +m[2], se = +(m[3] || 0); if (h > 23 || mi > 59 || se > 59) return '';
+    return pad(h) + ':' + pad(mi) + ':' + pad(se); }
+  return ''; }
+// v3.45.0: Datum immer JJJJ-MM-TT; getippt werden darf auch TT.MM.JJJJ.
+function normDate(t){ t = String(t || '').trim(); var m, y, mo, d;
+  if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t))){ y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else if ((m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(t))){ y = +m[3]; mo = +m[2]; d = +m[1]; }
+  else return '';
+  var x = new Date(y, mo - 1, d); if (x.getFullYear() !== y || x.getMonth() !== mo - 1 || x.getDate() !== d) return '';
+  return y + '-' + pad(mo) + '-' + pad(d); }
 function fmtHMS(sec){ sec = Math.max(0, Math.round(sec || 0)); return pad(Math.floor(sec / 3600)) + ':' + pad(Math.floor(sec % 3600 / 60)) + ':' + pad(sec % 60); }
 function hhmm(sec){ sec = Math.max(0, Math.round(sec || 0)); return pad(Math.floor(sec / 3600)) + ':' + pad(Math.floor(sec % 3600 / 60)); }
 function hm(sec){ sec = Math.max(0, Math.round(sec || 0)); return Math.floor(sec / 3600) + ':' + pad(Math.floor(sec % 3600 / 60)); }
@@ -1726,7 +1739,7 @@ function filterLeiste(){
       ? '<button type="button" class="zt-knopf rund" data-mon="-1" aria-label="Vorheriger Monat">‹</button><input type="month" value="' + S.zMonth + '" data-monat><button type="button" class="zt-knopf rund" data-mon="1" aria-label="Nächster Monat">›</button>'
         + (S.zMonth !== curMonth() ? '<button type="button" class="zt-knopf" data-mon="0">Aktueller Monat</button>' : '')
       : '<button type="button" class="zt-knopf' + (S.zFrom === h && S.zTo === h ? ' an' : '') + '" data-rng="heute">Heute</button><button type="button" class="zt-knopf' + (S.zFrom === wk && S.zTo === h ? ' an' : '') + '" data-rng="woche">Woche</button><button type="button" class="zt-knopf' + (!S.zFrom && !S.zTo ? ' an' : '') + '" data-rng="alles">Alles</button>'
-        + '<input type="date" value="' + S.zFrom + '" data-von aria-label="Von"><span>–</span><input type="date" value="' + S.zTo + '" data-bis aria-label="Bis">')
+        + '<input type="text" inputmode="numeric" maxlength="10" placeholder="JJJJ-MM-TT" autocomplete="off" spellcheck="false" value="' + S.zFrom + '" data-von aria-label="Von"><span>–</span><input type="text" inputmode="numeric" maxlength="10" placeholder="JJJJ-MM-TT" autocomplete="off" spellcheck="false" value="' + S.zTo + '" data-bis aria-label="Bis">')
     + (S.ext ? '<select class="zt-knopf" data-emp aria-label="Mitarbeiter"><option value="__all__">Alle Mitarbeiter</option>' + emps().map(function(e){ return '<option' + (S.cfg.empName === e.name ? ' selected' : '') + '>' + esc(e.name) + '</option>'; }).join('') + '</select>' : '')
     + '</div>';
 }
@@ -1846,7 +1859,7 @@ function bearbeiten(t){
   var list = WI.filter(function(w){ return w.isAcct || !(w.lcs === 'closed' || w.lcs === 'canceled'); });
   var d = dlg('ztEdit', '<div class="zt-dk"><h2>' + (t.id ? 'Zeitbuchung bearbeiten' : 'Zeit nachbuchen') + '</h2><button type="button" class="zt-knopf rund" data-zu aria-label="Schließen">✕</button></div>'
     + '<form class="zt-di" method="dialog"><div data-wahl></div>'
-    + '<div class="zt-reihe"><label class="zt-feld"><span>Datum</span><input type="date" name="date" required></label><label class="zt-feld"><span>Von</span><input type="time" step="1" name="start"></label><label class="zt-feld"><span>Bis</span><input type="time" step="1" name="end"></label></div>'
+    + '<div class="zt-reihe"><label class="zt-feld"><span>Datum</span><input type="text" inputmode="numeric" maxlength="10" placeholder="JJJJ-MM-TT" autocomplete="off" spellcheck="false" name="date" required></label><label class="zt-feld"><span>Von</span><input type="text" inputmode="numeric" maxlength="8" placeholder="HH:MM" autocomplete="off" spellcheck="false" name="start"></label><label class="zt-feld"><span>Bis</span><input type="text" inputmode="numeric" maxlength="8" placeholder="HH:MM" autocomplete="off" spellcheck="false" name="end"></label></div>'
     + '<p class="fa-unter" data-dauer style="margin:0"></p><label class="zt-feld"><span>Kommentar</span><input name="comment" placeholder="optional"></label><p class="zt-fehler" data-fehler></p></form>'
     + '<div class="zt-df"><button type="button" class="zt-knopf" data-zu>Abbrechen</button><button type="button" class="zt-knopf voll" data-speichern>Speichern</button></div>');
   var f = $('form', d); ['date', 'start', 'end', 'comment'].forEach(function(n){ f[n].value = t[n] || ''; });
@@ -1860,16 +1873,23 @@ function bearbeiten(t){
     inp.oninput = zeigen; box.onclick = function(e){ var b = e.target.closest('[data-i]'); if (!b) return; var x = hits[+b.dataset.i]; t.wiId = x.id; t.wiTitle = x.title; t.bc = x.bc; t.fc = x.fc; wahl(); };
     zeigen(); setTimeout(function(){ inp.focus(); }, 30);
   }
-  function dauer(){ var st = normTime(f.start.value), en = normTime(f.end.value), out = '';
-    if (f.date.value && st && en){ var a = new Date(f.date.value + 'T' + st).getTime(), b = new Date(f.date.value + 'T' + en).getTime(); if (b <= a) b += 864e5;
+  function dauer(){ var st = normTime(f.start.value), en = normTime(f.end.value), dt = normDate(f.date.value), out = '';
+    if (dt && st && en){ var a = new Date(dt + 'T' + st).getTime(), b = new Date(dt + 'T' + en).getTime(); if (b <= a) b += 864e5;
       var s = Math.round((b - a) / 1000); out = 'Dauer: <b>' + fmtHMS(s) + '</b> (' + hDe(s) + ')' + (new Date(a).getDate() !== new Date(b - 1000).getDate() ? ' · <span style="color:var(--amber-text,var(--amber))">über Mitternacht, wird aufgeteilt</span>' : ''); }
     $('[data-dauer]', d).innerHTML = out; }
-  f.addEventListener('input', dauer); wahl(); dauer();
+  f.addEventListener('input', dauer);
+  // v3.45.0: beim Verlassen in die feste Form bringen (JJJJ-MM-TT, HH:MM:SS 24 h)
+  f.addEventListener('focusout', function(e){ var el = e.target, v;
+    if (el.name === 'date' && (v = normDate(el.value))) el.value = v;
+    else if ((el.name === 'start' || el.name === 'end') && (v = normTime(el.value))) el.value = v; });
+  wahl(); dauer();
   $$('[data-zu]', d).forEach(function(b){ b.onclick = function(){ d.close(); }; });
   $('[data-speichern]', d).onclick = function(){
     var fe = $('[data-fehler]', d), st = normTime(f.start.value), en = normTime(f.end.value);
     if (!t.wiId){ fe.textContent = 'Bitte ein Workitem oder einen eigenen Auftrag wählen.'; return; }
-    if (!f.date.value || !st || !en){ fe.textContent = 'Datum, Von und Bis werden gebraucht.'; return; }
+    var dt = normDate(f.date.value);
+    if (!dt || !st || !en){ fe.textContent = 'Datum (JJJJ-MM-TT), Von und Bis (HH:MM, 24 h) werden gebraucht.'; return; }
+    f.date.value = dt;
     var a = new Date(f.date.value + 'T' + st).getTime(), b = new Date(f.date.value + 'T' + en).getTime(); if (isNaN(a) || isNaN(b)){ fe.textContent = 'Ungültige Zeitangabe.'; return; } if (b <= a) b += 864e5;
     var w = WIB[t.wiId], made = splitMidnight(a, b).filter(function(p){ return p.seconds > 0; }).map(function(p){
       return { id:uid(), wiId:t.wiId, wiTitle:(w && w.title) || t.wiTitle || '', bc:(w && w.bc) || t.bc || '', fc:(w && w.fc) || t.fc || '', employeeName:user(), date:p.date, start:p.start, end:p.end,
@@ -2008,8 +2028,8 @@ function binden(){
   $('#ztInhalt').addEventListener('change', function(e){
     var t = e.target;
     if (t.matches('[data-monat]') && t.value){ S.zMonth = t.value; inhalt(); }
-    else if (t.matches('[data-von]')){ S.zFrom = t.value; inhalt(); }
-    else if (t.matches('[data-bis]')){ S.zTo = t.value; inhalt(); }
+    else if (t.matches('[data-von]')){ S.zFrom = t.value.trim() ? (normDate(t.value) || S.zFrom) : ''; inhalt(); }
+    else if (t.matches('[data-bis]')){ S.zTo = t.value.trim() ? (normDate(t.value) || S.zTo) : ''; inhalt(); }
     else if (t.matches('[data-emp]')){ setCfg(Object.assign({}, S.cfg, { empName:t.value })); alles(); }
   });
   window.addEventListener('keydown', function(e){

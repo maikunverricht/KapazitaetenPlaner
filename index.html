@@ -285,6 +285,49 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
     .kp-lead{font-size:clamp(21px,2.3vw,32px);font-weight:600;font-stretch:112%;letter-spacing:-.025em;line-height:1.14;color:var(--c-text-mid);max-width:28ch;margin:12px 0 14px;overflow-wrap:anywhere;}
     .kp-lead b{color:var(--c-text);font-weight:800;}
     .kp-chips{display:flex;flex-wrap:wrap;gap:8px;}
+    /* v3.45.0: Workitem-Fenster */
+    .epm-schleier{position:fixed;inset:0;z-index:400;background:rgb(var(--c-ink-rgb) / .42);display:flex;align-items:center;justify-content:center;padding:16px}
+    .epm{background:var(--c-surface);color:var(--c-text);border-radius:var(--r-xl);width:min(980px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;box-shadow:0 24px 70px rgb(var(--c-ink-rgb) / .22);overflow:hidden}
+    .epm-kopf{display:flex;gap:12px;align-items:flex-start;padding:20px 24px 14px;border-bottom:1px solid var(--c-border)}
+    .epm-titel{font-size:var(--fs-xl);font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+    .epm-meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:var(--fs-xs);color:var(--c-text-mid)}
+    .epm-x{margin-left:auto;flex:0 0 32px;width:32px;height:32px;border-radius:50%;border:none;background:var(--c-bg);color:var(--c-text-mid);cursor:pointer;font-size:var(--fs-lg)}
+    .epm-rumpf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;padding:18px 24px;overflow:auto;min-height:0;flex:1}
+    .epm-spalte{min-width:0}
+    .epm-block{margin-bottom:14px}
+    .epm-vorg{display:flex;flex-direction:column;min-height:0}
+    .epm-vliste{border:1.5px solid var(--c-border);border-radius:var(--r-lg);padding:6px;display:flex;flex-direction:column;gap:2px;overflow:auto;max-height:min(52vh,460px)}
+    .epm-dep{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:7px 8px;border:none;border-radius:var(--r-md);background:transparent;color:var(--c-text);cursor:pointer;font:inherit}
+    .epm-dep:hover{background:var(--c-bg)}
+    .epm-dep.an{background:var(--c-violet-light)}
+    .epm-haken{flex:0 0 16px;height:16px;border-radius:4px;border:2px solid var(--c-border-mid);display:grid;place-items:center;font-size:11px;font-weight:900;color:var(--c-on-accent)}
+    .epm-dep.an .epm-haken{background:var(--c-violet);border-color:var(--c-violet)}
+    .epm-dep-t{display:block;font-size:var(--fs-sm);font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+    .epm-dep-m{display:block;font-size:var(--fs-2xs);color:var(--c-text-light);font-variant-numeric:tabular-nums}
+    .epm-dep-tags{display:flex;gap:4px;flex-shrink:0}
+    .epm-dep-tags i{font-style:normal;font-size:var(--fs-2xs);font-weight:700;padding:1px 6px;border-radius:999px;background:var(--c-bg);color:var(--c-text-mid);border:1px solid var(--c-border)}
+    .epm-mehr{align-self:flex-start;margin-top:8px;border:none;background:none;color:var(--c-sky);font:inherit;font-size:var(--fs-xs);font-weight:700;cursor:pointer;padding:2px 0}
+    .epm-wahl{width:100%;display:flex;align-items:center;gap:10px;background:var(--c-bg);border:1.5px solid var(--c-border);border-radius:var(--r-lg);padding:9px 12px;color:var(--c-text);font:inherit;cursor:pointer;text-align:left}
+    .epm-wahl:focus-visible,.epm-opt:focus-visible,.epm-dep:focus-visible{outline:2px solid var(--c-mint-ink);outline-offset:1px}
+    .epm-wahl-name{font-weight:700}
+    .epm-wahl-kap,.epm-opt-kap{font-size:var(--fs-xs);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .epm-wahl-kap.ok,.epm-opt-kap.ok{color:var(--c-green-ink)}
+    .epm-wahl-kap.knapp,.epm-opt-kap.knapp{color:var(--c-coral-ink)}
+    .epm-liste{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--r-lg);box-shadow:0 14px 40px rgb(var(--c-ink-rgb) / .2);padding:6px;max-height:320px;overflow:auto}
+    .epm-liste-kopf{font-size:var(--fs-2xs);color:var(--c-text-light);padding:4px 8px 6px;font-weight:700}
+    .epm-liste-hinweis{font-size:var(--fs-2xs);color:var(--c-text-light);padding:6px 8px}
+    .epm-opt{display:grid;grid-template-columns:minmax(0,1fr) 80px auto;align-items:center;gap:10px;width:100%;padding:8px;border:none;border-radius:var(--r-md);background:transparent;color:var(--c-text);font:inherit;cursor:pointer;text-align:left}
+    .epm-opt:hover{background:var(--c-bg)}
+    .epm-opt.an{background:var(--c-mint-light)}
+    .epm-opt-name{font-size:var(--fs-sm);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .epm-opt-name small{font-weight:400;color:var(--c-text-light)}
+    .epm-opt-bar{height:6px;border-radius:6px;background:var(--c-border);overflow:hidden}
+    .epm-opt-bar i{display:block;height:100%;background:var(--c-amber);border-radius:6px}
+    .epm-fuss{display:flex;justify-content:flex-end;gap:10px;padding:14px 24px;border-top:1px solid var(--c-border)}
+    .epm-knopf{padding:10px 18px;border-radius:var(--r-lg);border:none;background:var(--c-bg);color:var(--c-text-mid);font:inherit;font-size:var(--fs-base);font-weight:700;cursor:pointer}
+    .epm-knopf.voll{background:var(--c-mint);color:var(--c-on-mint)}
+    .datum-feld.falsch{border-color:var(--c-coral-ink)!important}
+    @media (max-width:760px){.epm-rumpf{grid-template-columns:1fr}.epm-vliste{max-height:none}.epm-kopf,.epm-rumpf,.epm-fuss{padding-left:16px;padding-right:16px}}
     /* v3.44.0: Zeilen ausblenden */
     .aus-knopf{display:inline-grid;place-items:center;width:24px;height:24px;flex:0 0 24px;border-radius:8px;border:1px solid transparent;background:none;color:var(--c-text-light);cursor:pointer;padding:0;opacity:.55;transition:opacity .15s,background .15s}
     tr:hover .aus-knopf,.aus-knopf:focus-visible{opacity:1}
@@ -1969,7 +2012,7 @@ function makePlanSnapshot(name,releases,employees){
   var d=buildPlanSnapshotData(releases,employees);
   return {
     id:"snap_"+Date.now()+"_"+Math.floor(Math.random()*10000),
-    name:(name||"").trim()||("Stand "+new Date().toLocaleDateString("de-DE")),
+    name:(name||"").trim()||("Stand "+isoD(new Date())),
     createdAt:new Date().toISOString(),
     wi:d.wi,bc:d.bc,emps:d.emps,
     counts:{wi:Object.keys(d.wi).length,bc:Object.keys(d.bc).length}
@@ -2384,6 +2427,23 @@ function snapWorkday(ds){
   while(isWE(d)&&g++<7)d.setDate(d.getDate()+1);
   return dateStr(d);
 }
+// v3.45.0: Werktage (Mo-Fr) einer Spanne einschliesslich Start und Ende. So
+// rechnet buildLoadMap die Last je Tag (Rest / Werktage) -- wer die Zahl
+// beim Verschieben haelt, haelt Laenge und Last des Workitems.
+function wtZahl(s,e){
+  if(!s||!e||s>e)return 0;
+  var d=new Date(s+"T00:00:00"),z=new Date(e+"T00:00:00"),n=0,g=0;
+  if(isNaN(d.getTime())||isNaN(z.getTime()))return 0;
+  while(d<=z&&g++<4000){if(!isWE(d))n++;d.setDate(d.getDate()+1);}
+  return n;
+}
+// Ende, sodass ab Start (auf Werktag gezogen) genau n Werktage liegen.
+function wtEnde(s,n){
+  var st=snapWorkday(s);if(!st||n<=1)return st;
+  var d=new Date(st+"T00:00:00"),k=1,g=0;
+  while(k<n&&g++<4000){d.setDate(d.getDate()+1);if(!isWE(d))k++;}
+  return dateStr(d);
+}
 // Rueckwaerts auf den vorherigen Werktag ziehen (fuer das rechte Balkenende).
 // v2.67.0: Produkt und Version aus einem BC-Namen wie "BC : EGSDia / 1.120.0".
 // Wird fuer die Gruppierung im Filtermenue gebraucht und liegt deshalb global
@@ -2484,7 +2544,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.44.0";
+var APP_VERSION="3.45.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -2686,7 +2746,10 @@ function propagateDependencies(releases, absenceMap, changedPkgId, employees) {
     if(minStart<=x.pkg.start)return;
     var empAbs=absenceMap[x.pkg.employee]||{};
     var pEmp=(employees||[]).find(function(e){return e.id===x.pkg.employee;});
-    var newEnd=calcEndDate(minStart,x.pkg.remainingHours!=null?x.pkg.remainingHours:x.pkg.hours,empAbs,pEmp?dailyCapacity(pEmp):8);
+    // v3.45.0: Nachfolger rutschen mit gleicher Laenge (Werktage) nach hinten,
+    // statt aus dem Rest bei voller Tageskapazitaet neu gerechnet zu werden.
+    var _n=wtZahl(x.pkg.start,x.pkg.end);
+    var newEnd=_n>0?wtEnde(minStart,_n):calcEndDate(minStart,x.pkg.remainingHours!=null?x.pkg.remainingHours:x.pkg.hours,empAbs,pEmp?dailyCapacity(pEmp):8);
     updatedEnds[pkgId]=newEnd;x.newStart=minStart;x.newEnd=newEnd;
   });
   return releases.map(function(r){return{
@@ -3472,14 +3535,78 @@ function CopyID(props){
 }
 
 
+// ── v3.45.0: Datum immer als JJJJ-MM-TT (Maik) ─────────────────────
+// Das native <input type="date"> zeigt das Datum im Format des Browsers
+// (Edge englisch: MM/TT/JJJJ) und laesst sich nicht umstellen. DatumFeld ist
+// ein Textfeld in JJJJ-MM-TT mit Kalenderknopf; der Knopf oeffnet den
+// Kalender des Browsers ueber ein verstecktes Datumsfeld. onChange bekommt
+// ein Ereignis wie vom nativen Feld ({target:{value}}) -- bestehende
+// Handler laufen unveraendert. Getippt werden darf auch TT.MM.JJJJ.
+function isoAusEingabe(t){
+  t=String(t||"").trim();if(!t)return "";
+  var m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t)||null,y,mo,d;
+  if(m){y=+m[1];mo=+m[2];d=+m[3];}
+  else{m=/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(t);if(!m)return null;y=+m[3];mo=+m[2];d=+m[1];}
+  var dt=new Date(y,mo-1,d);
+  if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return null;
+  return dateStr(dt);
+}
+function isoD(x){ // Date oder ISO-String -> JJJJ-MM-TT
+  if(!x)return "";
+  if(x instanceof Date)return isNaN(x.getTime())?"":dateStr(x);
+  var s=String(x);if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);
+  var d=new Date(s);return isNaN(d.getTime())?s:dateStr(d);
+}
+function isoDZ(x){ // mit Uhrzeit 24 h: JJJJ-MM-TT HH:MM
+  var d=x instanceof Date?x:new Date(x);if(isNaN(d.getTime()))return "";
+  return dateStr(d)+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
+}
+function DatumFeld(p){
+  var val=p.value||"";
+  var s_t=useState(val);var txt=s_t[0],setTxt=s_t[1];
+  var s_f=useState(false);var fokus=s_f[0],setFokus=s_f[1];
+  var nat=useRef(null);
+  useEffect(function(){if(!fokus)setTxt(val);},[val,fokus]);
+  function melden(v){if(p.onChange)p.onChange({target:{value:v},currentTarget:{value:v},stopPropagation:function(){},preventDefault:function(){}});}
+  var rest={};Object.keys(p).forEach(function(k){if(["value","onChange","style","type","onClick"].indexOf(k)<0)rest[k]=p[k];});
+  var st=p.style||{};
+  var falsch=fokus&&txt&&isoAusEingabe(txt)===null;
+  return React.createElement("span",{className:"datum-feld"+(falsch?" falsch":""),onClick:p.onClick,
+      style:Object.assign({display:"inline-flex",alignItems:"center",gap:4,position:"relative",boxSizing:"border-box"},st)},
+    React.createElement("input",Object.assign({},rest,{type:"text",inputMode:"numeric",value:txt,placeholder:"JJJJ-MM-TT",
+      maxLength:10,spellCheck:false,autoComplete:"off","aria-invalid":falsch?"true":undefined,
+      onFocus:function(){setFokus(true);},
+      onChange:function(e){var t=e.target.value;setTxt(t);var iso=isoAusEingabe(t);if(iso!==null&&iso!==val)melden(iso);},
+      onBlur:function(){setFokus(false);var iso=isoAusEingabe(txt);if(iso===null)setTxt(val);else setTxt(iso);},
+      onKeyDown:function(e){if(e.key==="Enter"){var iso=isoAusEingabe(txt);if(iso!==null){setTxt(iso);}}if(p.onKeyDown)p.onKeyDown(e);},
+      style:{flex:1,minWidth:0,width:"10.5ch",border:"none",background:"transparent",padding:0,margin:0,color:"inherit",
+        font:"inherit",fontVariantNumeric:"tabular-nums",outline:"none"}})),
+    React.createElement("button",{type:"button",tabIndex:-1,"aria-label":"Kalender öffnen",title:"Kalender",
+      onClick:function(e){e.stopPropagation();var n=nat.current;if(!n)return;try{if(n.showPicker){n.showPicker();return;}}catch(_){}
+        n.focus();n.click();},
+      style:{border:"none",background:"none",padding:0,margin:0,cursor:"pointer",color:"inherit",opacity:.6,lineHeight:0,flexShrink:0}},
+      React.createElement("svg",{viewBox:"0 0 16 16",width:14,height:14,"aria-hidden":"true"},
+        React.createElement("rect",{x:2,y:3,width:12,height:11,rx:2,fill:"none",stroke:"currentColor",strokeWidth:1.4}),
+        React.createElement("path",{d:"M2 6.5h12M5.5 1.5v3M10.5 1.5v3",stroke:"currentColor",strokeWidth:1.4,strokeLinecap:"round"}))),
+    React.createElement("input",{ref:nat,type:"date",tabIndex:-1,"aria-hidden":"true",value:val,
+      onChange:function(e){var v=e.target.value||"";setTxt(v);melden(v);},
+      style:{position:"absolute",right:0,bottom:0,width:1,height:1,opacity:0,border:0,padding:0,pointerEvents:"none"}}));
+}
 function EditPkgModal(p){
+  // v3.45.0 (Maik): Fenster gross genug fuer den ganzen Inhalt (zwei Spalten,
+  // als Portal am body -- kein Abschneiden durch Glas-Container), Vorgaenger
+  // nur aus derselben Function Component (auch andere Version) oder demselben
+  // Issue, und ein Assignee-Feld: Liste aller Mitarbeiter mit ihrer freien
+  // Kapazitaet im geplanten Zeitraum.
   var pkg=p.pkg,onClose=p.onClose,employees=p.employees,absenceMap=p.absenceMap,allPkgs=p.allPkgs,
       updatePkgRemaining=p.updatePkgRemaining,updatePkgDependencies=p.updatePkgDependencies,
-      updatePkgDates=p.updatePkgDates,analysis=p.analysis;
-  var editEmp=employees.find(function(e){return e.id===pkg.employee;});
+      updatePkgDates=p.updatePkgDates,analysis=p.analysis,issueIdx=p.issueIdx||{},loadMap=p.loadMap||{},
+      updatePkgEmployee=p.updatePkgEmployee,canSeeAll=p.canSeeAll!==false,selfEmp=p.selfEmp||null;
+  var s_emp=useState(pkg.employee||""); var selEmp=s_emp[0],setSelEmp=s_emp[1];
+  var s_empOffen=useState(false); var empOffen=s_empOffen[0],setEmpOffen=s_empOffen[1];
+  var editEmp=employees.find(function(e){return e.id===selEmp;});
   var hoursPerDay=(editEmp&&editEmp.weeklyHours||35)/5;
   var initRemH=Math.round(pkg.remainingHours!=null?pkg.remainingHours:pkg.hours||0);
-  // Vorschlag aus Umplanungsanalyse
   var anlItem=analysis&&analysis.find(function(r){return r.pkg.id===pkg.id;});
   var sugStart=anlItem&&anlItem.capEnd>pkg.end?anlItem.planStart:null;
   var sugEnd=anlItem&&anlItem.capEnd>pkg.end?anlItem.capEnd:null;
@@ -3487,110 +3614,163 @@ function EditPkgModal(p){
   var s_start=useState(pkg.start); var editStart=s_start[0],setEditStart=s_start[1];
   var s_end=useState(pkg.end); var editEnd=s_end[0],setEditEnd=s_end[1];
   var s_deps=useState(pkg.dependencies||[]); var selDeps=s_deps[0],setSelDeps=s_deps[1];
+  var s_alleV=useState(false); var alleV=s_alleV[0],setAlleV=s_alleV[1];
   var remH2=Math.max(0,Number(remHVal)||0);
-  var empAbs=absenceMap[pkg.employee]||{};
+  var empAbs=absenceMap[selEmp]||{};
   var totalH=Math.max(pkg.hours||0,pkg.remainingHours||0);
   var saved=totalH>0?Math.max(0,Math.min(100,Math.round((1-remH2/totalH)*100))):0;
-  var candidatePkgs=allPkgs.filter(function(p){return p.id!==pkg.id;});
-  // Vorschau: Enddatum aus Start + Restaufwand berechnen
   var previewEnd=calcEndDate(editStart>dateStr(new Date())?editStart:dateStr(new Date()),remH2,empAbs,hoursPerDay);
-  return React.createElement("div",{style:{position:"fixed",inset:0,background:"rgb(var(--c-ink-rgb) / 0.4)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:100}},
-    React.createElement("div",{className:"glass-modal",style:{background:A.surface,borderRadius:"var(--r-xl)",padding:28,width:520,maxWidth:"92vw",boxShadow:"0 20px 60px rgb(var(--c-ink-rgb) / 0.15)",maxHeight:"90vh",overflowY:"auto"}},
-      React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}},
-        React.createElement("span",{style:{color:A.text,fontWeight:700,fontSize:"var(--fs-xl)"}},"✏ Bearbeiten: "+pkg.title),
-        React.createElement("button",{onClick:onClose,style:{width:32,height:32,borderRadius:"50%",background:A.bg,border:"none",color:A.textMid,cursor:"pointer",fontSize:"var(--fs-xl)"}},"✕")
-      ),
-      React.createElement("div",{style:{marginBottom:14,padding:"10px 14px",background:A.bg,borderRadius:"var(--r-lg)",fontSize:"var(--fs-md)",color:A.textMid}},
-        pkg.id&&React.createElement("div",{style:{marginBottom:4}},
-          React.createElement(CopyID,{id:String(pkg.id),label:String(pkg.id),
-            style:{fontSize:"var(--fs-xs)",color:A.textLight,border:"none",background:"transparent",padding:0}})),
-        "Geplant: ",React.createElement("strong",{style:{color:A.text}},totalH,"h")," · ",pkg.start," → ",pkg.end,
-        (pkg.rn||pkg.cn)&&React.createElement("div",{style:{fontSize:"var(--fs-xs)",color:A.textLight,marginTop:4}},pkg.rn," · ",pkg.cn)
-      ),
-      React.createElement("div",{style:{marginBottom:14}},
-        React.createElement("div",{style:{fontSize:"var(--fs-sm)",color:A.textMid,marginBottom:5,fontWeight:600}},"Remaining Effort (Stunden)"),
-        React.createElement("input",{type:"number",value:remHVal,onChange:function(e){setRemHVal(e.target.value);},
-          style:{width:"100%",background:A.bg,border:"1.5px solid "+A.border,borderRadius:"var(--r-lg)",padding:"10px 14px",color:A.text,fontSize:"var(--fs-base)",boxSizing:"border-box"}})
-      ),
-      React.createElement("div",{style:{marginBottom:14,fontSize:"var(--fs-sm)",color:A.textLight}},
-        "= ",(remH2/hoursPerDay%1===0?(remH2/hoursPerDay).toFixed(0):(remH2/hoursPerDay).toFixed(1))," Arbeitstage · ",hoursPerDay,"h/Tag"
-      ),
-      React.createElement("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:6}},
-        React.createElement("div",null,
-          React.createElement("div",{style:{fontSize:"var(--fs-sm)",color:A.textMid,marginBottom:5,fontWeight:600}},"Start"),
-          React.createElement("input",{type:"date",value:editStart,onChange:function(e){setEditStart(e.target.value);},
-            style:{width:"100%",background:A.bg,border:"1.5px solid "+A.border,borderRadius:"var(--r-lg)",padding:"8px 12px",color:A.text,fontSize:"var(--fs-base)",boxSizing:"border-box"}})
-        ),
-        React.createElement("div",null,
-          React.createElement("div",{style:{fontSize:"var(--fs-sm)",color:A.textMid,marginBottom:5,fontWeight:600}},"Ende"),
-          React.createElement("input",{type:"date",value:editEnd,onChange:function(e){setEditEnd(e.target.value);},
-            style:{width:"100%",background:A.bg,border:"1.5px solid "+A.border,borderRadius:"var(--r-lg)",padding:"8px 12px",color:A.text,fontSize:"var(--fs-base)",boxSizing:"border-box"}})
-        )
-      ),
-      previewEnd!==editEnd&&React.createElement("div",{style:{marginBottom:6,fontSize:"var(--fs-xs)",color:A.textLight}},
-        "Berechnetes Ende aus Restaufwand: ",
-        React.createElement("strong",{style:{color:previewEnd>editEnd?A.amber:A.mint}},previewEnd),
-        React.createElement("button",{onClick:function(){setEditEnd(previewEnd);},style:{marginLeft:8,padding:"1px 8px",borderRadius:"var(--r-sm)",border:"1px solid "+A.border,background:A.bg,color:A.textMid,fontSize:"var(--fs-xs)",cursor:"pointer"}},"übernehmen")
-      ),
-      sugStart&&React.createElement("div",{style:{marginBottom:14,padding:"10px 12px",background:A.mintLight,borderRadius:"var(--r-lg)",border:"1px solid "+alpha(A.mint,"66"),display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}},
-        React.createElement("div",{style:{flex:1}},
-          React.createElement("div",{style:{fontSize:"var(--fs-xs)",fontWeight:700,color:A.mint,marginBottom:2}},"💡 Umplanungs-Vorschlag"),
-          React.createElement("div",{style:{fontSize:"var(--fs-sm)",color:A.text}},sugStart," → ",sugEnd)
-        ),
-        React.createElement("button",{onClick:function(){setEditStart(sugStart);setEditEnd(sugEnd);},
-          style:{padding:"5px 12px",borderRadius:"var(--r-md)",border:"none",background:A.mint,color:A.onMint,fontSize:"var(--fs-sm)",fontWeight:700,cursor:"pointer",whiteSpace:"nowrap"}},
-          "Vorschlag übernehmen")
-      ),
-      React.createElement("div",{style:{marginBottom:14}},
-        React.createElement("div",{style:{display:"flex",justifyContent:"space-between",marginBottom:4}},
-          React.createElement("span",{style:{fontSize:"var(--fs-sm)",color:A.textMid}},"Fortschritt"),
-          React.createElement("span",{style:{fontSize:"var(--fs-sm)",fontWeight:700}},saved,"%")
-        ),
-        React.createElement("div",{style:{height:10,background:A.border,borderRadius:"var(--r-sm)",overflow:"hidden"}},
-          React.createElement("div",{style:{width:saved+"%",height:"100%",background:saved===100?A.green:A.mint,borderRadius:"var(--r-sm)"}})
-        ),
-        React.createElement("div",{style:{display:"flex",justifyContent:"space-between",marginTop:3,fontSize:"var(--fs-xs)",color:A.textLight}},
-          React.createElement("span",null,Math.max(0,totalH-remH2).toFixed(1),"h erledigt"),
-          React.createElement("span",null,remH2,"h verbleibend")
-        )
-      ),
+  useEffect(function(){
+    function k(e){if(e.key==="Escape"){if(empOffen)setEmpOffen(false);else onClose();}}
+    window.addEventListener("keydown",k);return function(){window.removeEventListener("keydown",k);};
+  },[empOffen]);
 
-      React.createElement("div",{style:{marginBottom:14}},
-        React.createElement("div",{style:{fontSize:"var(--fs-sm)",color:A.textMid,marginBottom:8,fontWeight:600}},"Vorgaenger (Finish-to-Start)"),
-        React.createElement("div",{style:{maxHeight:150,overflowY:"auto",border:"1.5px solid "+A.border,borderRadius:"var(--r-lg)",padding:8}},
-          candidatePkgs.map(function(p){
-            var isSel=selDeps.indexOf(p.id)>=0;
-            return React.createElement("div",{key:p.id,
-              onClick:function(){setSelDeps(function(prev){return isSel?prev.filter(function(d){return d!==p.id;}):[...prev,p.id];});},
-              style:{display:"flex",alignItems:"center",gap:8,padding:"6px 8px",borderRadius:"var(--r-md)",cursor:"pointer",background:isSel?A.violetLight:"transparent",marginBottom:2}},
-              React.createElement("div",{style:{width:14,height:14,borderRadius:"var(--r-sm)",border:"2px solid "+(isSel?A.violet:A.borderMid),background:isSel?A.violet:"transparent",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center"}},
-                isSel&&React.createElement("span",{style:{fontSize:"var(--fs-2xs)",color:"var(--c-on-accent)",fontWeight:900}},"✓")
-              ),
-              React.createElement("span",{style:{fontSize:"var(--fs-sm)",color:A.text,fontWeight:isSel?700:400}},p.title),
-              React.createElement("span",{style:{fontSize:"var(--fs-2xs)",color:A.textLight,marginLeft:"auto"}},p.rn||"")
-            );
-          })
-        )
+  // ── Vorgaenger: gleiche FC (Name ohne Version) oder gleiches Issue ──
+  function fcBasis(n){return String(n||"").replace(/^\s*FC\s*:\s*/i,"").split("/")[0].trim().toLowerCase();}
+  var wiIss={};
+  Object.keys(issueIdx||{}).forEach(function(iid){var x=issueIdx[iid];(x&&x.wis||[]).forEach(function(w){var k=typeof w==="string"?w:(w&&w.id);if(k&&!wiIss[k])wiIss[k]=iid;});});
+  var meinFc=fcBasis(pkg.cn),meinIss=wiIss[pkg.id]||"";
+  var kandidaten=allPkgs.filter(function(x){return x.id!==pkg.id;}).map(function(x){
+    var gleichFc=!!meinFc&&fcBasis(x.cn)===meinFc;
+    var gleichIss=!!meinIss&&wiIss[x.id]===meinIss;
+    return {p:x,fc:gleichFc,iss:gleichIss,an:selDeps.indexOf(x.id)>=0};
+  });
+  var passend=kandidaten.filter(function(k){return k.fc||k.iss||k.an;});
+  var liste=(alleV?kandidaten:passend).slice().sort(function(a,b){
+    if(a.an!==b.an)return a.an?-1:1;
+    var sa=(a.p.start||"9999"),sb=(b.p.start||"9999");return sa<sb?-1:sa>sb?1:0;});
+  var verborgen=kandidaten.length-passend.length;
+
+  // ── Assignee: freie Kapazitaet im Zeitraum Start..Ende ──
+  var vonD=editStart||pkg.start,bisD=editEnd||pkg.end;
+  var eigeneLast=useMemo(function(){
+    try{return (buildLoadMap([pkg],employees,dateStr(new Date()),{chargePast:true})[pkg.employee])||{};}catch(e){return {};}
+  },[pkg.id]);
+  function kapazitaet(e){
+    var hpd=dailyCapacity(e),abs=absenceMap[e.id]||{},lm=loadMap[e.id]||{},cap=0,last=0;
+    if(!vonD||!bisD||vonD>bisD)return {cap:0,last:0,frei:0};
+    getDays(vonD,bisD).forEach(function(d){
+      if(isWE(d))return;var k=dateStr(d);if(abs[k])return;
+      cap+=hpd;var l=lm[k]||0;if(e.id===pkg.employee)l-=(eigeneLast[k]||0);last+=Math.max(0,l);
+    });
+    return {cap:cap,last:last,frei:cap-last};
+  }
+  var sichtbar=employees.filter(function(e){return canSeeAll||e.id===pkg.employee||(selfEmp&&e.id===selfEmp.id);});
+  var empListe=sichtbar.map(function(e){var k=kapazitaet(e);return {e:e,k:k,passt:k.frei>=remH2};})
+    .sort(function(a,b){return b.k.frei-a.k.frei;});
+  var empAkt=empListe.find(function(x){return x.e.id===selEmp;});
+  function hh(v){return Math.round(v)+" h";}
+  function kapText(x){return x.k.cap>0?("frei "+hh(x.k.frei)+" von "+hh(x.k.cap)):"im Zeitraum abwesend";}
+
+  var lbl={fontSize:"var(--fs-sm)",color:A.textMid,marginBottom:5,fontWeight:600,display:"block"};
+  var feld={width:"100%",background:A.bg,border:"1.5px solid "+A.border,borderRadius:"var(--r-lg)",padding:"9px 12px",color:A.text,fontSize:"var(--fs-base)",boxSizing:"border-box"};
+
+  var inhalt=React.createElement("div",{className:"epm-schleier",onMouseDown:function(e){if(e.target===e.currentTarget)onClose();}},
+    React.createElement("div",{className:"glass-modal epm",role:"dialog","aria-modal":"true","aria-label":"Workitem bearbeiten"},
+      // Kopf
+      React.createElement("div",{className:"epm-kopf"},
+        React.createElement("div",{style:{minWidth:0}},
+          React.createElement("div",{className:"epm-titel"},pkg.title||pkg.id),
+          React.createElement("div",{className:"epm-meta"},
+            pkg.id&&React.createElement(CopyID,{id:String(pkg.id),label:String(pkg.id),style:{fontSize:"var(--fs-xs)",color:A.textLight,border:"none",background:"transparent",padding:0}}),
+            pkg.rn&&React.createElement("span",null,pkg.rn),
+            pkg.cn&&React.createElement("span",null,pkg.cn),
+            meinIss&&React.createElement("span",null,"Issue "+meinIss+(issueIdx[meinIss]&&issueIdx[meinIss].t?" · "+issueIdx[meinIss].t:"")),
+            React.createElement("span",null,"Geplant "+totalH+" h · "+pkg.start+" → "+pkg.end))),
+        React.createElement("button",{type:"button",onClick:onClose,"aria-label":"Schließen",className:"epm-x"},"✕")),
+      React.createElement("div",{className:"epm-rumpf"},
+        // ── linke Spalte: Planung ──
+        React.createElement("div",{className:"epm-spalte"},
+          // Assignee
+          React.createElement("div",{className:"epm-block",style:{position:"relative"}},
+            React.createElement("span",{style:lbl},"Assignee"),
+            React.createElement("button",{type:"button","data-epm-assignee":"1","aria-haspopup":"listbox","aria-expanded":empOffen?"true":"false",
+                onClick:function(){setEmpOffen(function(v){return !v;});},className:"epm-wahl"},
+              React.createElement("span",{className:"epm-wahl-name"},editEmp?editEmp.name:"– nicht zugeordnet –"),
+              empAkt&&React.createElement("span",{className:"epm-wahl-kap"+(empAkt.passt?" ok":" knapp")},kapText(empAkt)),
+              React.createElement("span",{"aria-hidden":"true",style:{marginLeft:"auto",opacity:.6}},empOffen?"▴":"▾")),
+            empOffen&&React.createElement("div",{className:"epm-liste",role:"listbox","aria-label":"Assignee wählen"},
+              React.createElement("div",{className:"epm-liste-kopf"},"Kapazität "+vonD+" – "+bisD+" · Bedarf "+hh(remH2)),
+              empListe.map(function(x){
+                var an=x.e.id===selEmp,pct=x.k.cap>0?Math.max(0,Math.min(1,x.k.last/x.k.cap)):1;
+                return React.createElement("button",{key:x.e.id,type:"button",role:"option","aria-selected":an?"true":"false","data-epm-emp":x.e.id,
+                    className:"epm-opt"+(an?" an":""),onClick:function(){setSelEmp(x.e.id);setEmpOffen(false);}},
+                  React.createElement("span",{className:"epm-opt-name"},x.e.name,x.e.id===pkg.employee?React.createElement("small",null," · bisher"):null),
+                  React.createElement("span",{className:"epm-opt-bar"},React.createElement("i",{style:{width:Math.round(pct*100)+"%"}})),
+                  React.createElement("span",{className:"epm-opt-kap"+(x.passt?" ok":" knapp")},kapText(x)));
+              }),
+              !canSeeAll&&React.createElement("div",{className:"epm-liste-hinweis"},"Andere Mitarbeiter erst in der erweiterten Ansicht."))),
+          // Restaufwand
+          React.createElement("div",{className:"epm-block"},
+            React.createElement("label",{style:lbl,htmlFor:"epmRest"},"Remaining Effort (Stunden)"),
+            React.createElement("input",{id:"epmRest",type:"number",min:0,value:remHVal,onChange:function(e){setRemHVal(e.target.value);},style:feld}),
+            React.createElement("div",{style:{marginTop:5,fontSize:"var(--fs-xs)",color:A.textLight}},
+              "= ",(remH2/hoursPerDay%1===0?(remH2/hoursPerDay).toFixed(0):(remH2/hoursPerDay).toFixed(1))," Arbeitstage · ",hoursPerDay," h/Tag")),
+          // Termine
+          React.createElement("div",{className:"epm-block",style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}},
+            React.createElement("div",null,React.createElement("span",{style:lbl},"Start"),
+              React.createElement(DatumFeld,{value:editStart,onChange:function(e){setEditStart(e.target.value);},style:feld})),
+            React.createElement("div",null,React.createElement("span",{style:lbl},"Ende"),
+              React.createElement(DatumFeld,{value:editEnd,onChange:function(e){setEditEnd(e.target.value);},style:feld}))),
+          previewEnd!==editEnd&&React.createElement("div",{style:{marginBottom:10,fontSize:"var(--fs-xs)",color:A.textLight}},
+            "Berechnetes Ende aus Restaufwand: ",
+            React.createElement("strong",{style:{color:previewEnd>editEnd?A.amber:A.mint}},previewEnd),
+            React.createElement("button",{type:"button",onClick:function(){setEditEnd(previewEnd);},style:{marginLeft:8,padding:"1px 8px",borderRadius:"var(--r-sm)",border:"1px solid "+A.border,background:A.bg,color:A.textMid,fontSize:"var(--fs-xs)",cursor:"pointer"}},"übernehmen")),
+          sugStart&&React.createElement("div",{style:{marginBottom:12,padding:"10px 12px",background:A.mintLight,borderRadius:"var(--r-lg)",border:"1px solid "+alpha(A.mint,"66"),display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}},
+            React.createElement("div",{style:{flex:1}},
+              React.createElement("div",{style:{fontSize:"var(--fs-xs)",fontWeight:700,color:A.mint,marginBottom:2}},"Umplanungs-Vorschlag"),
+              React.createElement("div",{style:{fontSize:"var(--fs-sm)",color:A.text}},sugStart," → ",sugEnd)),
+            React.createElement("button",{type:"button",onClick:function(){setEditStart(sugStart);setEditEnd(sugEnd);},
+              style:{padding:"5px 12px",borderRadius:"var(--r-md)",border:"none",background:A.mint,color:A.onMint,fontSize:"var(--fs-sm)",fontWeight:700,cursor:"pointer",whiteSpace:"nowrap"}},"Vorschlag übernehmen")),
+          // Fortschritt
+          React.createElement("div",{className:"epm-block"},
+            React.createElement("div",{style:{display:"flex",justifyContent:"space-between",marginBottom:4}},
+              React.createElement("span",{style:{fontSize:"var(--fs-sm)",color:A.textMid}},"Fortschritt"),
+              React.createElement("span",{style:{fontSize:"var(--fs-sm)",fontWeight:700}},saved,"%")),
+            React.createElement("div",{style:{height:8,background:A.border,borderRadius:"var(--r-sm)",overflow:"hidden"}},
+              React.createElement("div",{style:{width:saved+"%",height:"100%",background:saved===100?A.green:A.mint}})),
+            React.createElement("div",{style:{display:"flex",justifyContent:"space-between",marginTop:3,fontSize:"var(--fs-xs)",color:A.textLight}},
+              React.createElement("span",null,Math.max(0,totalH-remH2).toFixed(1)," h erledigt"),
+              React.createElement("span",null,remH2," h verbleibend")))
+        ),
+        // ── rechte Spalte: Vorgaenger ──
+        React.createElement("div",{className:"epm-spalte epm-vorg"},
+          React.createElement("div",{style:{display:"flex",alignItems:"baseline",gap:8,marginBottom:6}},
+            React.createElement("span",{style:Object.assign({},lbl,{marginBottom:0})},"Vorgänger (Finish-to-Start)"),
+            React.createElement("span",{style:{fontSize:"var(--fs-2xs)",color:A.textLight}},alleV?"alle Workitems":"gleiche Function Component oder gleiches Issue")),
+          React.createElement("div",{className:"epm-vliste"},
+            liste.length===0
+              ?React.createElement("div",{style:{padding:12,fontSize:"var(--fs-sm)",color:A.textLight}},meinFc||meinIss?"Keine Workitems in derselben Function Component oder demselben Issue.":"Function Component und Issue unbekannt.")
+              :liste.map(function(k){
+                var x=k.p,isSel=k.an;
+                return React.createElement("button",{key:x.id,type:"button","data-epm-dep":x.id,"aria-pressed":isSel?"true":"false",className:"epm-dep"+(isSel?" an":""),
+                    onClick:function(){setSelDeps(function(prev){return isSel?prev.filter(function(d){return d!==x.id;}):prev.concat([x.id]);});}},
+                  React.createElement("span",{className:"epm-haken","aria-hidden":"true"},isSel?"✓":""),
+                  React.createElement("span",{style:{minWidth:0,flex:1}},
+                    React.createElement("span",{className:"epm-dep-t"},x.title||x.id),
+                    React.createElement("span",{className:"epm-dep-m"},(x.start||"?")+" → "+(x.end||"?")+" · "+(x.cn||x.rn||""))),
+                  React.createElement("span",{className:"epm-dep-tags"},
+                    k.fc&&React.createElement("i",null,"FC"),k.iss&&React.createElement("i",null,"Issue")));
+              })),
+          verborgen>0&&React.createElement("button",{type:"button",className:"epm-mehr",onClick:function(){setAlleV(function(v){return !v;});}},
+            alleV?"Nur passende zeigen":("Alle Workitems zeigen ("+verborgen+" weitere)")))
       ),
-      React.createElement("button",{"data-edit-save":"1",onClick:function(){
-          // v2.97.1: nur schreiben, was sich geaendert hat. Reiner Restaufwand
-          // laesst Termine und Kette in Ruhe.
-          var oldDeps=(pkg.dependencies||[]).slice().sort().join("|"),newDeps=selDeps.slice().sort().join("|");
-          var datesChg=editStart!==pkg.start||editEnd!==pkg.end, depsChg=oldDeps!==newDeps;
-          var remChg=remH2!==(pkg.remainingHours!=null?pkg.remainingHours:(pkg.hours||0));
-          if(datesChg)updatePkgDates(pkg.id,editStart,editEnd,remH2);
-          else if(remChg)updatePkgRemaining(pkg.id,remH2);
-          if(depsChg)updatePkgDependencies(pkg.id,selDeps);
-          onClose();},
-        style:{background:A.mint,border:"none",borderRadius:"var(--r-lg)",padding:"10px 20px",color:A.onLight,fontSize:"var(--fs-base)",fontWeight:700,cursor:"pointer",width:"100%",marginTop:6,display:"flex",alignItems:"center",justifyContent:"center",gap:6}},
-        "✓ Uebernehmen & Kette aktualisieren"
-      ),
-      React.createElement("button",{onClick:onClose,
-        style:{background:A.bg,border:"none",borderRadius:"var(--r-lg)",padding:"10px 20px",color:A.textMid,fontSize:"var(--fs-base)",fontWeight:700,cursor:"pointer",width:"100%",marginTop:6}},
-        "Abbrechen"
-      )
-    )
-  );
+      // Fuss
+      React.createElement("div",{className:"epm-fuss"},
+        React.createElement("button",{type:"button",onClick:onClose,className:"epm-knopf"},"Abbrechen"),
+        React.createElement("button",{type:"button","data-edit-save":"1",className:"epm-knopf voll",onClick:function(){
+            var oldDeps=(pkg.dependencies||[]).slice().sort().join("|"),newDeps=selDeps.slice().sort().join("|");
+            var datesChg=editStart!==pkg.start||editEnd!==pkg.end, depsChg=oldDeps!==newDeps;
+            var remChg=remH2!==(pkg.remainingHours!=null?pkg.remainingHours:(pkg.hours||0));
+            var empChg=selEmp&&selEmp!==pkg.employee;
+            if(empChg&&updatePkgEmployee)updatePkgEmployee(pkg.id,selEmp);
+            if(datesChg)updatePkgDates(pkg.id,editStart,editEnd,remH2);
+            else if(remChg)updatePkgRemaining(pkg.id,remH2);
+            if(depsChg)updatePkgDependencies(pkg.id,selDeps);
+            onClose();}},
+          "✓ Übernehmen & Kette aktualisieren"))
+    ));
+  return ReactDOM.createPortal(inhalt,document.body);
 }
 
 // ── Layout-Konstanten ──────────────────────────────────────
@@ -4719,7 +4899,7 @@ function HolidaysOverlay(p){
       React.createElement("div",{style:{display:"flex",gap:8,alignItems:"center",marginBottom:12,flexWrap:"wrap"}},
         React.createElement("span",{style:{fontSize:"var(--fs-xs)",fontWeight:700,color:A.textLight,
           textTransform:"uppercase",letterSpacing:0.5}},"Eigener Tag"),
-        React.createElement("input",{type:"date",value:nd,"data-hol-newdate":"1",
+        React.createElement(DatumFeld,{value:nd,"data-hol-newdate":"1",
           onChange:function(e){setNd(e.target.value);},style:inp}),
         React.createElement("input",{value:nn,placeholder:"Bezeichnung","data-hol-newname":"1",
           onChange:function(e){setNn(e.target.value);},style:Object.assign({},inp,{flex:1,minWidth:120})}),
@@ -4818,9 +4998,9 @@ function ScenarioOverlay(p){
                     (p.employees||[]).map(function(e){
                       return React.createElement("option",{key:e.id,value:e.name},e.name);})
                   ),
-                  React.createElement("input",{type:"date",value:a.start||"","data-scen-abs-start":String(i),
+                  React.createElement(DatumFeld,{value:a.start||"","data-scen-abs-start":String(i),
                     onChange:function(e){updAbs(i,{start:e.target.value});},style:inp}),
-                  React.createElement("input",{type:"date",value:a.end||"","data-scen-abs-end":String(i),
+                  React.createElement(DatumFeld,{value:a.end||"","data-scen-abs-end":String(i),
                     onChange:function(e){updAbs(i,{end:e.target.value});},style:inp}),
                   React.createElement("select",{value:a.type||"sonstiges",
                     onChange:function(e){updAbs(i,{type:e.target.value});},style:inp},
@@ -5017,10 +5197,10 @@ function RowHost(p){return p.render(p);}
 var BRIEF_SEEN_KEY="ptool_brief_seen";
 var BR_WD=["So","Mo","Di","Mi","Do","Fr","Sa"];
 var BR_WDL=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
-var BR_MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+// v3.45.0: BR_MON entfaellt -- Datum steht als JJJJ-MM-TT.
 function brDay(ds){
   var m=String(ds||"").match(/^(\d{4})-(\d{2})-(\d{2})/);
-  return m?(m[3]+"."+m[2]+"."):"–";
+  return m?m[0]:"–"; // v3.45.0: JJJJ-MM-TT
 }
 // Wochentag und Datum, Zahl und Einheit mit geschuetztem Leerzeichen --
 // auf dem iPhone brach "70 / h" sonst um.
@@ -5031,7 +5211,7 @@ function brWdDay(ds){
 function brLongDate(ds){
   var d=localDay(ds);
   if(isNaN(d.getTime()))return String(ds||"");
-  return BR_WDL[d.getDay()]+", "+d.getDate()+". "+BR_MON[d.getMonth()];
+  return BR_WDL[d.getDay()]+", "+isoD(d); // v3.45.0
 }
 // Letzter Tag eines Fensters von n Arbeitstagen ab ds (ds zaehlt mit, wenn es
 // ein Werktag ist). Feiertage zaehlen hier mit -- das Fenster ist eine
@@ -5653,7 +5833,7 @@ function ImportBriefOverlay(p){
 // v3.38.5: Formular-Bausteine stehen ausserhalb von Planungstool. Innen definiert waren sie bei jedem
 // Neuzeichnen ein neuer Komponententyp: React baute Felder und Fenster neu auf, der Fokus ging nach
 // jedem Tastendruck verloren und Ereignisse konnten ins Leere laufen.
-function Inp(p){return React.createElement("div",{style:{marginBottom:14}},p.label&&React.createElement("div",{style:{fontSize:"var(--fs-sm)",color:A.textMid,marginBottom:5,fontWeight:600}},p.label),React.createElement("input",{type:p.type||"text",placeholder:p.placeholder,value:p.value,onChange:function(e){p.onChange(e.target.value);},style:{width:"100%",background:A.bg,border:"1.5px solid "+A.border,borderRadius:"var(--r-lg)",padding:"10px 14px",color:A.text,fontSize:"var(--fs-base)",boxSizing:"border-box",outline:"none"},onFocus:function(e){e.target.style.borderColor=A.mint;},onBlur:function(e){e.target.style.borderColor=A.border;}}));}
+function Inp(p){return React.createElement("div",{style:{marginBottom:14}},p.label&&React.createElement("div",{style:{fontSize:"var(--fs-sm)",color:A.textMid,marginBottom:5,fontWeight:600}},p.label),p.type==="date"?React.createElement(DatumFeld,{value:p.value,onChange:function(e){p.onChange(e.target.value);},style:{width:"100%",background:A.bg,border:"1.5px solid "+A.border,borderRadius:"var(--r-lg)",padding:"10px 14px",color:A.text,fontSize:"var(--fs-base)"}}):React.createElement("input",{type:p.type||"text",placeholder:p.placeholder,value:p.value,onChange:function(e){p.onChange(e.target.value);},style:{width:"100%",background:A.bg,border:"1.5px solid "+A.border,borderRadius:"var(--r-lg)",padding:"10px 14px",color:A.text,fontSize:"var(--fs-base)",boxSizing:"border-box",outline:"none"},onFocus:function(e){e.target.style.borderColor=A.mint;},onBlur:function(e){e.target.style.borderColor=A.border;}}));}
 function Sel(p){return React.createElement("div",{style:{marginBottom:14}},p.label&&React.createElement("div",{style:{fontSize:"var(--fs-sm)",color:A.textMid,marginBottom:5,fontWeight:600}},p.label),React.createElement("select",{value:p.value,onChange:function(e){p.onChange(e.target.value);},style:{width:"100%",background:A.bg,border:"1.5px solid "+A.border,borderRadius:"var(--r-lg)",padding:"10px 14px",color:A.text,fontSize:"var(--fs-base)"}},p.children));}
 // v3.39.0: Symbol und Farbe je Dashboard-Kachel (wie die Kacheln in „Meine Firma“)
 var KP_KACHEL=(function(){
@@ -5805,7 +5985,7 @@ function Planungstool(){
     var hasData=lsLoad("ptool_releases",null);
     if(savedAt&&hasData&&hasData.length){
       var d=new Date(savedAt);
-      var label=d.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"});
+      var label=isoD(d); // v3.45.0
       setToast("💾 Daten vom "+label+" geladen");
       var t=setTimeout(function(){setToast(null);},3000);
       return function(){clearTimeout(t);};
@@ -7238,6 +7418,18 @@ function Planungstool(){
     }catch(e){}
   },[sprCfg,sprMeld,pkgById,employees,hiddenEmp,absenceMap]);
 
+  // v3.45.0: Workitem einem anderen Mitarbeiter zuordnen (Umplanen im Fenster).
+  // Termine bleiben; die naechste ClearQuest-Einlesung setzt den Assignee
+  // wieder auf den Stand dort.
+  function updatePkgEmployee(pkgId,empId){
+    if(!pkgId||!empId)return;
+    setReleases(function(prev){
+      return prev.map(function(r){
+        function upd(p){return p.id===pkgId?{...p,employee:empId}:p;}
+        return{...r,directPackages:(r.directPackages||[]).map(upd),components:r.components.map(function(c){return{...c,packages:c.packages.map(upd)};})};
+      });
+    });
+  }
   function updatePkgRemaining(pkgId,newRemaining){
     setReleases(function(prev){
       var updated=prev.map(function(r){
@@ -7259,9 +7451,7 @@ function Planungstool(){
     });
   }
   // ── v2.62.0: Verschieben per Drag and Drop ────────────────────────
-  // Gesetzt wird nur der Start. Das Ende laesst updatePkgDates aus den
-  // Reststunden, der Tageskapazitaet und den Abwesenheiten neu rechnen --
-  // eine feste Dauer waere falsch, sobald Urlaub im Weg liegt.
+  // Seit v3.45.0 bleibt die Laenge in Werktagen erhalten (siehe movePkgTo).
   // Tageskapazitaet eines Mitarbeiters (Standard 35 h/Woche wie im Import)
   function hpdOf(empId){
     var em=(employees||[]).find(function(e){return e.id===empId;});
@@ -7278,7 +7468,12 @@ function Planungstool(){
   function movePkgTo(pk,newStart){
     if(!pk||!newStart||newStart===pk.start)return;
     setUndoMove(snapPkg(pk,"verschoben",newStart));
-    updatePkgDates(pk.id,newStart,null);
+    // v3.45.0 (Maik): Verschieben haelt die geplante Laenge in Werktagen und
+    // den Rest. Vorher rechnete updatePkgDates das Ende aus Rest und voller
+    // Tageskapazitaet neu -- ein WI mit 50 % Last schrumpfte auf die halbe
+    // Laenge und sprang auf 100 %, die Auslastung der Person verschob sich.
+    var n=wtZahl(pk.start,pk.end);
+    updatePkgDates(pk.id,newStart,n>0?wtEnde(newStart,n):null);
   }
   // Dauer geaendert: aus der aufgezogenen Spanne die Reststunden ableiten.
   // Uebersteigen sie den Gesamtaufwand, waechst dieser mit -- sonst zeigte der
@@ -8633,7 +8828,7 @@ function Planungstool(){
     var ein={background:A.surface,border:"1px solid "+A.border,borderRadius:"var(--r-sm)",padding:"3px 6px",fontSize:"var(--fs-xs)",color:A.text};
     var knopf={padding:"4px 10px",borderRadius:"var(--r-md)",border:"1px solid "+A.border,background:A.bg,color:A.text,cursor:"pointer",fontSize:"var(--fs-xs)",fontWeight:600};
     var nh=function(v){return (Math.round(v*10)/10).toLocaleString("de-DE");};
-    var tg=function(iso){return iso?iso.slice(8,10)+"."+iso.slice(5,7)+".":"";};
+    var tg=function(iso){return iso?String(iso).slice(0,10):"";}; // v3.45.0
     var empName=function(id){var e=employees.find(function(x){return x.id===id;});return e?e.name:"";};
     function aendern(fn){setSprCfg(function(c){var n=JSON.parse(JSON.stringify(c));
       if(!gTakt){fn(n);return n;}
@@ -8722,7 +8917,7 @@ function Planungstool(){
         reiter==="sync"?{}:{position:"sticky",top:-20,zIndex:6,margin:"-20px -20px 12px",padding:"20px 20px 10px",background:A.bg,borderBottom:"1px solid "+A.border,boxShadow:"0 6px 12px -10px rgb(var(--c-ink-rgb) / .25)"})},
       reiterLeiste,
       React.createElement("label",{style:Object.assign({},kl,{display:"inline-flex",gap:6,alignItems:"center"})},"Erster Sprint ab",
-        React.createElement("input",{type:"date",value:cfg.start||"","data-spr-start":"1",onChange:function(e){var v=e.target.value;aendern(function(n){n.start=v;});},style:ein})),
+        React.createElement(DatumFeld,{value:cfg.start||"","data-spr-start":"1",onChange:function(e){var v=e.target.value;aendern(function(n){n.start=v;});},style:ein})),
       React.createElement("label",{style:Object.assign({},kl,{display:"inline-flex",gap:6,alignItems:"center"})},"L\u00e4nge",
         React.createElement("select",{value:cfg.wochen,"data-spr-wochen":"1",onChange:function(e){var v=Number(e.target.value);aendern(function(n){n.wochen=v;n.ende={};});},style:ein},
           [1,2,3,4].map(function(w){return React.createElement("option",{key:w,value:w},w+(w>1?" Wochen":" Woche"));}))),
@@ -8883,7 +9078,7 @@ function Planungstool(){
           React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"baseline",gap:6}},
             React.createElement("b",{style:{color:A.text}},"Sprint "+x.nr+(aktiv?" \u00b7 l\u00e4uft":vorbei?" \u00b7 vorbei":"")),
             React.createElement("span",{style:kl},tg(x.start)+" \u2013 ",
-              React.createElement("input",{type:"date",value:x.ende,"data-spr-ende":x.nr,title:"Ende dieses Sprints",onClick:function(e){e.stopPropagation();},
+              React.createElement(DatumFeld,{value:x.ende,"data-spr-ende":x.nr,title:"Ende dieses Sprints",onClick:function(e){e.stopPropagation();},
                 onChange:function(e){var v=e.target.value;aendern(function(n){if(!n.ende)n.ende={};if(v)n.ende[x.nr]=v;else delete n.ende[x.nr];});},style:Object.assign({},ein,{padding:"1px 3px",fontSize:"var(--fs-2xs)"})}))),
           React.createElement("div",{style:{height:8,borderRadius:4,background:A.border,margin:"8px 0 3px",overflow:"hidden"}},
             React.createElement("div",{style:{width:Math.min(100,quote*100)+"%",height:"100%",background:quote>1?A.coral:quote>0.85?A.amber:A.mint}})),
@@ -9097,7 +9292,7 @@ function Planungstool(){
     var S=fcSumme(rows);
     var nf=function(v){return (Math.round(v*10)/10).toLocaleString("de-DE");};
     var pct=function(v){return v==null?"–":Math.round(v*100)+" %";};
-    var tag=function(iso){return iso?iso.slice(8,10)+"."+iso.slice(5,7)+"."+iso.slice(2,4):"–";};
+    var tag=function(iso){return iso?String(iso).slice(0,10):"–";}; // v3.45.0
     var SORT={d:function(a,b){return a.d-b.d;},h:function(a,b){return b.h-a.h;},u:function(a,b){return (b.u||0)-(a.u||0);},
       wk:function(a,b){return (b.wk||0)-(a.wk||0);},n:function(a,b){return b.n-a.n;},od:function(a,b){return b.od-a.od;},
       ende:function(a,b){return String(b.ende).localeCompare(String(a.ende));},a:function(a,b){return String(a.a).localeCompare(String(b.a));}};
@@ -9435,7 +9630,7 @@ function Planungstool(){
             return React.createElement("tr",{key:x.takt+x.nr,"data-rep-sprint":x.takt+"|"+x.nr},
               React.createElement("td",{style:td},x.takt),
               React.createElement("td",{style:td},"S"+x.nr+(x.laeuft?" \u00b7 l\u00e4uft":"")),
-              React.createElement("td",{style:Object.assign({},td,{color:A.textLight})},x.start.slice(8,10)+"."+x.start.slice(5,7)+".\u2013"+x.ende.slice(8,10)+"."+x.ende.slice(5,7)+"."),
+              React.createElement("td",{style:Object.assign({},td,{color:A.textLight})},x.start+" \u2013 "+x.ende),
               React.createElement("td",{style:num},String(x.n)),
               React.createElement("td",{style:num},nhR(x.ein)),
               React.createElement("td",{style:num},nhR(x.erl)),
@@ -9845,7 +10040,7 @@ function Planungstool(){
       ),
       React.createElement("div",{style:{display:"flex",width:tw,flexShrink:0}},units.map(function(w,i){return React.createElement("div",{key:i,style:{width:cw,minWidth:cw,borderRight:"1px solid "+A.border,padding:"5px 4px",fontSize:"var(--fs-sm)",color:A.textLight,textAlign:"center",fontWeight:500}},
         React.createElement("div",{style:{fontSize:"var(--fs-xs)",fontWeight:800,color:A.textMid}},"KW "+kwNum(w)),
-        React.createElement("div",{style:{fontSize:"var(--fs-xs)",marginTop:1}},w.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})));})));}
+        React.createElement("div",{style:{fontSize:"var(--fs-xs)",marginTop:1}},isoD(w)));})));}
 
     // Monatsmodus
     if(zoom==="month"){return React.createElement("div",{style:{display:"flex",background:A.surface,borderBottom:"1px solid "+A.border,position:"sticky",top:0,zIndex:10}},
@@ -9970,7 +10165,7 @@ function Planungstool(){
               var isCur=dateStr(w)===curMondayS;
               return React.createElement("th",{key:i,style:{padding:"6px 4px",minWidth:CW_CELL,borderBottom:"2px solid "+A.border,borderLeft:"1px solid "+A.border,background:isCur?A.mintLight:A.surface,color:isCur?A.mint:A.textMid,fontWeight:700}},
                 React.createElement("div",null,"KW "+kwNum(w)),
-                React.createElement("div",{style:{fontSize:"var(--fs-2xs)",fontWeight:400}},w.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"}))
+                React.createElement("div",{style:{fontSize:"var(--fs-2xs)",fontWeight:400}},isoD(w))
               );
             })
           )
@@ -10475,7 +10670,7 @@ function Planungstool(){
   function MitarbeiterView(){
     if(!canSeeAll&&!selfEmp)return React.createElement(LockedHint,null);
     var sortedAbs=absences.slice().sort(function(a,b){return a.start<b.start?-1:a.start>b.start?1:0;});
-    function dateStr2(s){if(!s)return"";var p=s.split("-");return p.length===3?p[2]+"."+p[1]+"."+p[0]:s;}
+    function dateStr2(s){return s?isoD(s):"";} // v3.45.0
     function delAbs(id){if(window.confirm("Abwesenheit löschen?"))setAbsences(function(prev){var nx=prev.filter(function(a){return a.id!==id;});lsPersist("ptool_absences",nx);return nx;});}
     function setHours(empId,h){
       setEmployees(function(prev){var nx=prev.map(function(e){return e.id===empId?{...e,weeklyHours:h}:e;});lsPersist("ptool_employees",nx);return nx;});
@@ -11280,7 +11475,7 @@ function Planungstool(){
     function dColor(d){var k=ampelOfDelta(d);return k==="red"?A.coral:k==="amber"?A.amber:k==="green"?A.green:A.textLight;} // v2.92.2
     function short(dstr){
       if(!dstr)return "\u2013";
-      var p=String(dstr).split("-");return p.length===3?(p[2]+"."+p[1]+"."):dstr;
+      return isoD(dstr); // v3.45.0
     }
 
     var GRID={display:"grid",gap:12,gridTemplateColumns:"repeat(auto-fit,minmax(290px,1fr))"};
@@ -11749,7 +11944,7 @@ function Planungstool(){
     var kpHrs=function(h){return String(Math.round(h*10)/10).replace(".",",")+"\u00a0h";};
     var kpHM=function(sec){var m=Math.round(sec/60);return Math.floor(m/60)+":"+("0"+(m%60)).slice(-2);};
     var kpHeuteD=new Date();
-    var kpEyebrow=kpHeuteD.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})+" \u00b7 KW "+isoWeek(kpHeuteD)
+    var kpEyebrow=kpHeuteD.toLocaleDateString("de-DE",{weekday:"long"})+", "+isoD(kpHeuteD)+" \u00b7 KW "+isoWeek(kpHeuteD)
       +(me?" \u00b7 "+me.name:dashUser?"":" \u00b7 Planersicht");
     var kpB=briefing&&briefing.board?briefing.board:null;
     var kpSp=function(k){return kpB?(kpB.filter(function(x){return x.k===k;})[0]||null):null;};
@@ -12228,7 +12423,7 @@ function Planungstool(){
       var rest=p.remainingHours!=null&&p.remainingHours>=0?Number(p.remainingHours):h;
       return Math.max(0,Math.min(1,(h-rest)/h));
     }
-    function kurzD(d){if(!d)return "";var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d);return m?m[3]+"."+m[2]+".":d;}
+    function kurzD(d){return isoD(d);} // v3.45.0
     function fcKette(bc,x){
       var rel=activeReleases.find(function(r){return r.id===bc.id;});
       if(!rel)return null;
@@ -12634,7 +12829,7 @@ function Planungstool(){
                     React.createElement("div",{className:"lwtitle",title:sn.name,style:{fontSize:"var(--fs-md)",fontWeight:act?800:600,color:act?A.mint:A.text}},
                       (act?"\u25CF ":"\u25CB ")+sn.name),
                     React.createElement("div",{style:{fontSize:"var(--fs-2xs)",color:A.textLight}},
-                      new Date(sn.createdAt).toLocaleString("de-DE")+" \u00b7 "+
+                      isoDZ(sn.createdAt)+" \u00b7 "+
                       ((sn.counts&&sn.counts.wi)||0)+" WI \u00b7 "+((sn.counts&&sn.counts.bc)||0)+" BC"+
                       (sn.legacy?" \u00b7 \u26A0 aus altem Snapshot \u00fcbernommen (ohne BC-Termine)":""))
                   ),
@@ -12697,7 +12892,7 @@ function Planungstool(){
       snapCard(),
 
       React.createElement("div",{style:{fontSize:"var(--fs-sm)",color:A.textMid,marginBottom:12}},
-        "Vergleich: ",React.createElement("b",null,base.name)," (",new Date(base.createdAt).toLocaleDateString("de-DE"),") \u2192 aktueller Stand"),
+        "Vergleich: ",React.createElement("b",null,base.name)," (",isoD(new Date(base.createdAt)),") \u2192 aktueller Stand"),
 
       React.createElement("div",{style:{display:"flex",gap:10,flexWrap:"wrap",marginBottom:16}},
         kpi("Workitems sp\u00e4ter",spaeter.length,A.coral),
@@ -13453,7 +13648,7 @@ function Planungstool(){
     }
     // v2.95.1: Ablieferwunsch des Auftraggebers -- direkt in der Zeile pflegbar.
     function CellWunsch(iss){
-      return React.createElement("input",{type:"date","data-flow-wunsch":iss.id,value:iss.bcWunsch||"",
+      return React.createElement(DatumFeld,{"data-flow-wunsch":iss.id,value:iss.bcWunsch||"",
         title:"Ablieferwunsch des Auftraggebers"+(iss.bcWunsch?"":" \u2014 noch nicht eingetragen"),
         onClick:function(e){e.stopPropagation();},
         onChange:function(e){var v=e.target.value;setFlowWunsch(function(p){var n=Object.assign({},p);if(v)n[iss.id]=v;else delete n[iss.id];return n;});},
@@ -13712,8 +13907,7 @@ function Planungstool(){
     function ViewBoard(){
       function kurz(d){
         if(!d)return "\u2014";
-        var p=String(d).slice(0,10).split("-");
-        return p.length===3?(p[2]+"."+p[1]+"."):String(d);
+        return isoD(d); // v3.45.0
       }
       // Reihenfolge innerhalb einer Spalte: erst was brennt, dann nach
       // Groesse des Verzugs. Grau ganz nach hinten -- fehlende Daten sind
@@ -15866,12 +16060,12 @@ function Planungstool(){
                 })
               ),
               React.createElement("div",{style:{display:"flex",alignItems:"center",gap:6}},
-                React.createElement("input",{type:"date",value:rangeStart,title:"Von",
+                React.createElement(DatumFeld,{value:rangeStart,title:"Von",
                   onChange:function(e){setRangeStart(e.target.value);},
                   style:{flex:1,padding:"5px 7px",border:"1px solid "+(rangeStart?A.mint:A.border),
                     borderRadius:"var(--r-sm)",fontSize:"var(--fs-sm)",background:rangeStart?A.mintLight:A.surface,color:A.text}}),
                 React.createElement("span",{style:{fontSize:"var(--fs-sm)",color:A.textLight}},"\u2013"),
-                React.createElement("input",{type:"date",value:rangeEnd,title:"Bis",
+                React.createElement(DatumFeld,{value:rangeEnd,title:"Bis",
                   onChange:function(e){setRangeEnd(e.target.value);},
                   style:{flex:1,padding:"5px 7px",border:"1px solid "+(rangeEnd?A.mint:A.border),
                     borderRadius:"var(--r-sm)",fontSize:"var(--fs-sm)",background:rangeEnd?A.mintLight:A.surface,color:A.text}})
@@ -16054,7 +16248,9 @@ function Planungstool(){
       employees:employees,absenceMap:absenceMap,allPkgs:allPkgs,
       updatePkgRemaining:updatePkgRemaining,updatePkgDependencies:updatePkgDependencies,
       updatePkgDates:updatePkgDates,
-      analysis:analysis
+      analysis:analysis,
+      // v3.45.0
+      issueIdx:issueIdx,loadMap:loadMap,updatePkgEmployee:updatePkgEmployee,canSeeAll:canSeeAll,selfEmp:selfEmp
     }),
 
     // Import
