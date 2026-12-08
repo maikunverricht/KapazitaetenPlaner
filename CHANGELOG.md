@@ -2,6 +2,10 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.42.1
+
+- Dashboard: Fenster „⚙ Kacheln“ öffnet nach rechts unter dem Knopf. Vorher ragte es nach links unter die Seitenleiste und war dort abgeschnitten, Häkchen und Namen waren nicht erreichbar (Maik).
+
 ## v3.42.0
 
 - Zeiterfassung ganz ausgezogen: eigenes Werkzeug `zeit.html` im selben Repository, Design wie „Meine Firma“ (Maik). Uhr in der Mitte, rechts im Bogen die eigenen Issues, links die eigenen Aufträge (Abrechnungsnummern); Mausrad über der Uhr wechselt, der mittlere Eintrag ist scharf. Darunter Schnellbuchung (Anruf · Teams · Mail · Sonstiges, 5 · 15 · 30 min); ohne Wahl läuft die Uhr normal los. Reiter Überblick, Meine Zeiten, Auswertung mit allen bisherigen Funktionen (Nachbuchen, Suchen, Export mit Rundung, Inaktivität, Monatsübersicht, abrechenbare Stunden). Gleiche Speicher (`ptool_time_*`, `ptool_accounts`), läuft mit der Lizenz des Planers.
