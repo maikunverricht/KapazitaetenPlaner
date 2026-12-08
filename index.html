@@ -285,6 +285,28 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
     .kp-lead{font-size:clamp(21px,2.3vw,32px);font-weight:600;font-stretch:112%;letter-spacing:-.025em;line-height:1.14;color:var(--c-text-mid);max-width:28ch;margin:12px 0 14px;overflow-wrap:anywhere;}
     .kp-lead b{color:var(--c-text);font-weight:800;}
     .kp-chips{display:flex;flex-wrap:wrap;gap:8px;}
+    /* v3.46.0: Spaltengruppen im Flow */
+    .flow-grp{box-shadow:inset 0 3px 0 var(--g,var(--c-border-mid));white-space:nowrap}
+    .flow-grp-stand{--g:var(--c-mint)}.flow-grp-bc{--g:var(--c-amber)}.flow-grp-fc{--g:var(--c-violet)}
+    .flow-grp-knopf,.flow-grp-chip{border:none;background:none;padding:2px 0;font:inherit;font-size:var(--fs-2xs);font-weight:800;color:var(--c-text-mid);cursor:pointer;letter-spacing:.02em}
+    .flow-grp-chip{margin-right:10px;color:var(--c-sky)}
+    .flow-grp-knopf:focus-visible,.flow-grp-chip:focus-visible{outline:2px solid var(--c-mint-ink);outline-offset:2px;border-radius:4px}
+    /* v3.46.0 (Entwurf): FC-Versionsfolge */
+    .fcf-chip{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;margin-top:4px;padding:2px 8px;border-radius:8px;border-left:3px solid var(--c-violet);background:var(--c-violet-light);font-size:var(--fs-2xs);color:var(--c-text-mid);width:fit-content;max-width:100%}
+    .fcf-chip b{color:var(--c-text);font-weight:700;font-variant-numeric:tabular-nums}
+    .fcf-chip.konflikt{border-left-color:var(--c-coral-ink)}
+    .fcf-chip.konflikt b{color:var(--c-coral-ink)}
+    .fcf-haken{position:absolute;top:0;height:22px;width:10px;border-left:2px solid var(--c-violet);border-bottom:2px solid var(--c-violet);border-bottom-left-radius:6px}
+    /* v3.46.0: Info (i) */
+    .info-wrap{display:inline-flex;vertical-align:middle;margin-left:5px}
+    .info-i{display:inline-grid;place-items:center;width:15px;height:15px;padding:0;border-radius:50%;border:1.2px solid currentColor;background:none;color:var(--c-text-light);font:italic 700 10px/1 Georgia,"Times New Roman",serif;cursor:help;opacity:.75;flex-shrink:0;text-transform:none;letter-spacing:0}
+    .info-i:hover,.info-i.an,.info-i:focus-visible{opacity:1;color:var(--c-sky)}
+    .info-i:focus-visible{outline:2px solid var(--c-mint-ink);outline-offset:2px}
+    .info-kopf{position:absolute;right:14px;top:50%;transform:translateY(-50%);margin:0;opacity:0;transition:opacity .12s;background:var(--c-surface);border-radius:50%;z-index:4}
+    th:hover .info-kopf,th:focus-within .info-kopf,.info-kopf:focus-within{opacity:1}
+    @media (hover:none){.info-kopf{opacity:1}}
+    .info-pop{position:fixed;z-index:2147482500;background:var(--c-surface);color:var(--c-text);border:1px solid var(--c-border);border-radius:12px;box-shadow:0 12px 34px rgb(var(--c-ink-rgb) / .22);padding:10px 12px;font-size:13px;line-height:1.45;font-weight:400;font-style:normal;font-family:inherit;text-transform:none;letter-spacing:0;white-space:normal;text-align:left;pointer-events:none}
+    .info-pop b{display:block;font-weight:700;margin-bottom:3px}
     /* v3.45.0: Workitem-Fenster */
     .epm-schleier{position:fixed;inset:0;z-index:400;background:rgb(var(--c-ink-rgb) / .42);display:flex;align-items:center;justify-content:center;padding:16px}
     .epm{background:var(--c-surface);color:var(--c-text);border-radius:var(--r-xl);width:min(980px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;box-shadow:0 24px 70px rgb(var(--c-ink-rgb) / .22);overflow:hidden}
@@ -408,6 +430,11 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
     .kp-k::before{content:"";position:absolute;width:260px;height:260px;right:-100px;top:-120px;border-radius:50%;pointer-events:none;
       background:radial-gradient(circle,color-mix(in srgb,var(--c,var(--c-amber)) 24%,transparent),transparent 66%);opacity:.8;}
     .kp-k > *{position:relative;}
+    /* v3.46.0: Kacheln zeigen alles -- Titel brechen um, Hoehe nach Inhalt */
+    .kp-k .dash-body .lwtitle{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+    .kp-k .dash-body{overflow:visible !important}
+    .dash-mehr{align-self:flex-start;margin-top:6px;padding:2px 0;border:none;background:none;color:var(--c-sky);font:inherit;font-size:var(--fs-xs);font-weight:700;cursor:pointer}
+    .dash-mehr:focus-visible{outline:2px solid var(--c-mint-ink);outline-offset:2px;border-radius:4px}
     .kp-ic{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;color:#fff;
       background:linear-gradient(145deg,color-mix(in srgb,var(--c) 68%,#fff) 0%,var(--c) 45%,color-mix(in srgb,var(--c) 62%,#000) 100%);
       box-shadow:inset 0 1px 1px rgba(255,255,255,.5),inset 0 -5px 10px rgba(0,0,0,.16),0 8px 18px -8px color-mix(in srgb,var(--c) 80%,transparent);}
@@ -1936,6 +1963,10 @@ var FLOW_COL_DEFS=[
   {key:"entw",     label:"Entw.",         w:72},
   {key:"progress", label:"Fortschritt",   w:120}
 ];
+// v3.46.0 (Maik): Spaltengruppen im Flow -- Fortschritt & Status vorn, dann BC, dann FC.
+var FLOW_GRUPPEN=[{k:"stand",n:"Fortschritt & Status"},{k:"bc",n:"Business Case"},{k:"fc",n:"Function Component"}];
+var FLOW_GRUPPE={ampel:"stand",fehlt:"stand",progress:"stand",rest:"stand",gesamt:"stand",entw:"stand",predStart:"stand",predDel:"stand",
+  bc:"bc",bcWunsch:"bc",bcPlan:"bc",committed:"bc",fc:"fc"};
 var FLOW_COL_BY_KEY={};
 FLOW_COL_DEFS.forEach(function(c){FLOW_COL_BY_KEY[c.key]=c;});
 var FLOW_COL_MIN=60,FLOW_COL_MAX=600;
@@ -2544,7 +2575,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.45.0";
+var APP_VERSION="3.46.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -3514,6 +3545,154 @@ function ausKnopf(aus,onToggle,was,extra){
           React.createElement("circle",{cx:8,cy:8,r:2,fill:"none",stroke:"currentColor",strokeWidth:1.4}),
           React.createElement("path",{d:"M2.5 13.5l11-11",stroke:"currentColor",strokeWidth:1.6,strokeLinecap:"round"})));
 }
+// ── v3.46.0 (Maik): Info (i) mit der Berechnungsgrundlage eines Feldes ──
+// Kleiner Knopf; Maus darauf, Fokus oder Tippen zeigt die Erklaerung. Das
+// Fenster haengt am body (Portal), damit Tabellen und Kacheln es nicht
+// abschneiden. Klick wird nicht weitergereicht (Sortieren, Aufklappen).
+var INFO={
+  // Dashboard -- Mitarbeiter
+  M0:"Briefing des Tages: Überfällige Workitems (geplantes Ende vor heute, nicht closed), heute startende, deine Überlast-Tage der nächsten 3 Wochen (Last laut Plan über Tageskapazität) und Änderungen seit dem letzten Import.",
+  M1:"Deine Workitems, deren geplanter Zeitraum heute einschließt (Start ≤ heute ≤ Ende), sortiert nach Ende. Rechts der Restaufwand (Remaining Effort, sonst Gesamtaufwand).",
+  M3:"Workitems, deren Prognose-Ende (capEnd) nach dem geplanten Ende liegt. capEnd: deine freien Stunden je Tag werden nacheinander belegt – früheste BC-Ziele zuerst, dann Planstart; Abwesenheiten und Wochenenden zählen nicht. Rechts die Verschiebung in Arbeitstagen.",
+  M5:"Deine Workitems mit einem Vorgänger, der noch nicht closed ist und dessen Ende (capEnd, sonst geplantes Ende) am oder nach deinem Start liegt.",
+  M6:"Business Cases, in denen mindestens ein offenes Workitem von dir liegt. Ampel und Δ AT wie in der BC-Planung: Arbeitstage zwischen Ziel und Prognose (spätestes capEnd aller offenen WIs). Rot = nach dem Ziel, Gelb = höchstens "+DEADLINE_BUFFER+" AT Puffer, Grün = mehr Puffer.",
+  M7:"BCs, deren Prognose von einem deiner Workitems bestimmt wird – es hat das späteste capEnd im BC.",
+  M8:"Restaufwand deiner Workitems (nur Issues mit Status evaluated oder committed) gegen deine Netto-Stunden bis zum nächsten BC-Ziel: Arbeitstage ab heute × Wochenstunden/5, ohne Abwesenheiten.",
+  M9:"Restaufwand deiner Workitems je SWE-Phase. Die Phase wird aus dem Workitem-Titel gelesen (SWE.1 … SWE.6).",
+  M10:"Deine Abwesenheiten ab heute (höchstens 4) und die dadurch fehlenden Stunden: Arbeitstage × Wochenstunden/5.",
+  M11:"Vergleich mit einem gespeicherten Planungsstand (Vergleichsstand, sonst der neueste): wie viele deiner Workitems heute später, früher oder gleich enden (capEnd gegen das damals geplante Ende).",
+  M12:"Anzahl BCs, FCs und offener Workitems, in denen du eingeplant bist. „geteilt“ = FC kommt in mehr als einem BC vor.",
+  M13:"Deine Buchungen aus der Zeiterfassung (ptool_time_entries): heute, diese Woche (ab Montag) und dieser Monat; abrechenbar nach Einstellung des Kontos.",
+  // Dashboard -- Planer
+  P1:"Auslastung je Mitarbeiter und Woche für 10 Wochen: geplante Last (Restaufwand je Workitem gleichmäßig auf seine Werktage verteilt, laufende ab heute bis zur Tageskapazität) geteilt durch die Kapazität (Werktage ohne Abwesenheit × Wochenstunden/5).",
+  P2:"BCs nach Verzug in Arbeitstagen (Prognose − Ziel). Prognose = spätestes capEnd aller offenen Workitems des BC.",
+  P3:"Mitarbeiter mit Tagen in den nächsten 30 Tagen, an denen die geplante Last die Tageskapazität übersteigt (Abwesenheitstage ausgenommen). Stunden = Summe der Überschreitung.",
+  P4:"Offene Workitems ohne Mitarbeiter. „bald“ = geplantes Ende in den nächsten 30 Tagen.",
+  P5:"Je BC mit Ziel ab heute: Netto-Stunden aller beteiligten Mitarbeiter bis zum Ziel minus Restaufwand des BC (nur evaluated/committed). Negativ = Lücke.",
+  P6:"Kommende Abwesenheiten im Team (ab heute, höchstens 5).",
+  P7:"Vergleich mit einem gespeicherten Planungsstand: wie viele Workitems heute später, früher oder gleich enden.",
+  P8:"Offene Workitems ohne Ende oder ohne Start, BCs ohne Zieltermin und offene Workitems mit Restaufwand 0 – solche Sätze verfälschen die Prognose still.",
+  // BC-Planung
+  "bc.ampel":"Rot = Prognose nach dem Ziel, Gelb = höchstens "+DEADLINE_BUFFER+" Arbeitstage Puffer, Grün = mehr Puffer, Grau = Ziel oder Prognose fehlt.",
+  "bc.name":"Business Case aus ClearQuest (hasMappedRelease). MA = beteiligte Mitarbeiter, FC = Function Components.",
+  "bc.ziel":"Plandatum des BC aus ClearQuest (PlannedDate).",
+  "bc.prognose":"Spätestes capEnd aller offenen Workitems des BC. capEnd: Workitems belegen nacheinander die freien Stunden ihres Mitarbeiters (früheste BC-Ziele zuerst, dann Planstart; ohne Wochenenden und Abwesenheiten).",
+  "bc.delta":"Arbeitstage zwischen Ziel und Prognose. Positiv = Verzug, negativ = Puffer.",
+  "bc.rest":"Summe Restaufwand der offenen Workitems (nur Issues evaluated/committed). Darunter: erledigter Anteil am Gesamtaufwand.",
+  "bc.engpass":"Mitarbeiter mit dem größten Fehlbetrag bis zum Ziel: Bedarf (Rest seiner WIs im BC) gegen verfügbare Stunden (Werktage × Wochenstunden/5, ohne Abwesenheit und ohne Stunden für andere BCs).",
+  "bc.detail":"Aufklappen zeigt das prognosebestimmende Workitem, die Kapazität bis zum Ziel und die Function Components mit ihrer Workitem-Kette.",
+  // Flow
+  "flow.ampel":"Rot = Prognose nach dem BC-Ziel, Gelb = höchstens "+DEADLINE_BUFFER+" AT Puffer, Grün = mehr, Uhr = Start überfällig, Grau = keine Daten.",
+  "flow.fehlt":"Was fehlt, damit der Issue seinen Termin schafft: Termin (Prognose gegen BC Plan), Ablieferwunsch verfehlt, Start überfällig (Start vor heute, kein WI started), Workitems ohne Mitarbeiter oder Start, unvollständige FC-Angaben (Tags, Beschreibung).",
+  "flow.bc":"BC-Release, auf das der Issue gemappt ist.",
+  "flow.fc":"Am Issue verknüpfte Function Components.",
+  "flow.predStart":"Frühester geplanter Start der Workitems des Issues.",
+  "flow.predDel":"Spätestes capEnd der Workitems des Issues (Prognose bei verfügbarer Kapazität).",
+  "flow.bcWunsch":"Ablieferwunsch des Auftraggebers – von dir eingetragen, nur im Planer gespeichert.",
+  "flow.bcPlan":"Plandatum des gemappten BC (PlannedDate aus ClearQuest).",
+  "flow.committed":"Implementation Freeze des BC aus ClearQuest.",
+  "flow.rest":"Summe Restaufwand der offenen Workitems des Issues.",
+  "flow.gesamt":"Summe Gesamtaufwand (Estimation) aller Workitems des Issues, auch der geschlossenen.",
+  "flow.entw":"Anzahl der Mitarbeiter mit Workitems am Issue.",
+  "flow.progress":"1 − Rest / Gesamt.",
+  // Auslastung
+  "ausl.person":"Durchschnittliche Auslastung von heute bis Ende nächster Woche: geplante Last je Werktag / Tageskapazität (Wochenstunden/5). Abwesenheitstage zählen mit 0 h. Die Balken zeigen die Last je Tag bzw. Woche, rot ab 100 %.",
+  "ausl.team":"Teamauslastung je Spalte: Summe der geplanten Last aller Mitglieder / Summe ihrer Kapazität (Werktage ohne Abwesenheit × Wochenstunden/5).",
+  "ausl.last":"Last je Workitem: Restaufwand gleichmäßig auf seine Werktage verteilt. Läuft das WI schon, liegt der Rest ab heute, höchstens bis zur Tageskapazität je Tag – was nicht passt, läuft über das Ende hinaus.",
+  // Workitem-Fenster
+  "wi.assignee":"Freie Kapazität je Mitarbeiter zwischen Start und Ende: Werktage ohne Abwesenheit × Wochenstunden/5 minus geplante Last anderer Workitems. Grün = der Restaufwand passt hinein.",
+  "wi.rest":"Remaining Effort in Stunden. Arbeitstage = Rest / (Wochenstunden/5) des Assignees.",
+  "wi.termine":"Geplanter Zeitraum. Beim Speichern rutschen Nachfolger mit gleicher Länge nach hinten, falls sie sonst vor dem Ende beginnen.",
+  "wi.berechnet":"Ende, wenn der Rest ab Start (frühestens heute) mit voller Tageskapazität abgearbeitet wird, ohne Wochenenden und Abwesenheiten.",
+  "wi.vorschlag":"Aus der Analyse: Start und capEnd, wenn das Workitem in die freien Stunden seines Mitarbeiters eingeplant wird.",
+  "wi.fortschritt":"1 − Rest / Gesamtaufwand.",
+  "wi.vorg":"Finish-to-Start: das Workitem darf erst nach dem Ende aller gewählten Vorgänger beginnen. Gezeigt werden Workitems derselben Function Component (auch anderer Version) und desselben Issues.",
+  // Bericht
+  "rep.AT":"Arbeitstage im Zeitraum ohne Feiertage und Abwesenheiten.",
+  "rep.Soll":"Arbeitstage × Wochenstunden/5.",
+  "rep.Geplant":"Geplante Last im Zeitraum (wie in der Auslastung verteilt).",
+  "rep.Quote":"Geplant / Soll.",
+  "rep.Überlast-Wo.":"Wochen, in denen die geplante Last die verfügbaren Stunden übersteigt.",
+  "rep.Prognose":"Spätestes capEnd der offenen Workitems des BC.",
+  "rep.Verzug":"Arbeitstage zwischen Zieltermin und Prognose.",
+  "rep.Fortschritt":"Erledigt / Plan. Erledigt = Aufwand geschlossener WIs + (Aufwand − Rest) offener WIs.",
+  "rep.Plan h":"Summe Gesamtaufwand aller Workitems, auch geschlossener.",
+  "rep.Rest h":"Summe Restaufwand der offenen Workitems.",
+  "rep.s.Eingeplant h":"Stunden, die Workitems für diesen Sprint zugeteilt wurden.",
+  "rep.s.Erledigt h":"Zugeteilte Stunden von Workitems, die inzwischen closed sind.",
+  "rep.s.\u00dcbertragen h":"Zugeteilte Stunden offener Workitems, die auch in einem späteren Sprint eingeplant sind.",
+  "rep.s.Liegen geblieben h":"Zugeteilte Stunden offener Workitems eines beendeten Sprints, ohne Folgesprint.",
+  "rep.s.Quote":"Erledigt / Eingeplant."
+};
+function Info(p){
+  var t=p.text||INFO[p.k];
+  var s_o=useState(null);var pos=s_o[0],setPos=s_o[1];
+  var s_fest=useState(false);var fest=s_fest[0],setFest=s_fest[1];
+  var ref=useRef(null);
+  function zeigen(){var b=ref.current;if(!b)return;var r=b.getBoundingClientRect();setPos({x:r.left+r.width/2,y:r.bottom,o:r.top});}
+  function weg(){if(!fest)setPos(null);}
+  useEffect(function(){
+    if(!fest)return;
+    function z(e){if(ref.current&&!ref.current.contains(e.target)){setFest(false);setPos(null);}}
+    function k(e){if(e.key==="Escape"){setFest(false);setPos(null);}}
+    document.addEventListener("pointerdown",z,true);document.addEventListener("keydown",k);window.addEventListener("scroll",z,true);
+    return function(){document.removeEventListener("pointerdown",z,true);document.removeEventListener("keydown",k);window.removeEventListener("scroll",z,true);};
+  },[fest]);
+  if(!t)return null;
+  var B=Math.min(320,window.innerWidth-24);
+  var pop=pos&&ReactDOM.createPortal(React.createElement("div",{className:"info-pop",role:"tooltip",
+      style:{width:B,left:Math.max(12,Math.min(window.innerWidth-B-12,pos.x-B/2)),
+        top:pos.y+8+200>window.innerHeight?undefined:pos.y+8,bottom:pos.y+8+200>window.innerHeight?window.innerHeight-pos.o+8:undefined}},
+      p.titel?React.createElement("b",null,p.titel):null,t),document.body);
+  return React.createElement("span",{className:"info-wrap"+(p.cls?" "+p.cls:""),onClick:function(e){e.stopPropagation();}},
+    React.createElement("button",{type:"button",ref:ref,className:"info-i"+(fest?" an":""),"aria-label":"Berechnung"+(p.titel?": "+p.titel:""),
+      "data-info":p.k||"",
+      onMouseEnter:zeigen,onMouseLeave:weg,onFocus:zeigen,onBlur:weg,
+      onPointerDown:function(e){e.stopPropagation();},
+      onClick:function(e){e.stopPropagation();e.preventDefault();if(fest){setFest(false);setPos(null);}else{setFest(true);zeigen();}}},"i"),
+    pop);
+}
+// v3.46.0: FC-Name in Grundname und Version zerlegen ("FC : DPF_Regen / 3.4.0")
+function fcTeile(n){
+  var t=String(n||"").replace(/^\s*FC\s*:\s*/i,"");var i=t.lastIndexOf("/");
+  return i<0?{basis:t.trim().toLowerCase(),name:t.trim(),ver:""}:{basis:t.slice(0,i).trim().toLowerCase(),name:t.slice(0,i).trim(),ver:t.slice(i+1).trim()};
+}
+function verVgl(a,b){
+  var x=String(a||"").split(/[.\-_]/),y=String(b||"").split(/[.\-_]/);
+  for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||"0",10),q=parseInt(y[i]||"0",10);
+    if(isNaN(p)||isNaN(q)){var c=String(x[i]||"").localeCompare(String(y[i]||""));if(c)return c;continue;}if(p!==q)return p<q?-1:1;}
+  return 0;
+}
+// Vorgaenger je BC: der offene BC mit der naechstniedrigeren Version einer
+// gemeinsamen FC. Bei mehreren gewinnt der mit dem spaetesten Plandatum.
+// ordnen=true haengt Nachfolger direkt unter ihren Vorgaenger (Baum).
+function fcFolgeOrdnen(radar,alleBcs,ordnen){
+  var offen=(alleBcs||[]).filter(function(b){return b.lcs!=="closed"&&b.lcs!=="canceled";});
+  var proBasis={};
+  offen.forEach(function(b){(b.fcList||[]).forEach(function(f){var t=fcTeile(f.name);if(!t.ver)return;(proBasis[t.basis]=proBasis[t.basis]||[]).push({bc:b,t:t});});});
+  var mitVorg=radar.map(function(x){
+    var best=null;
+    (x.bc.fcList||[]).forEach(function(f){
+      var t=fcTeile(f.name);if(!t.ver)return;
+      (proBasis[t.basis]||[]).forEach(function(o){
+        if(o.bc.id===x.bc.id||verVgl(o.t.ver,t.ver)>=0)return;
+        var kand={bc:o.bc,fcName:t.name,alt:o.t.ver,neu:t.ver};
+        if(!best||verVgl(o.t.ver,best.alt)>0||(verVgl(o.t.ver,best.alt)===0&&(o.bc.dueDate||"")>(best.bc.dueDate||"")))best=kand;
+      });
+    });
+    var konflikt=!!(best&&best.bc.dueDate&&x.bc.predStart&&x.bc.predStart<=best.bc.dueDate);
+    return Object.assign({},x,{vorg:best,vorgKonflikt:konflikt,tiefe:0});
+  });
+  if(!ordnen)return mitVorg;
+  var byId={},kinder={},wurzeln=[];
+  mitVorg.forEach(function(x){byId[x.bc.id]=x;});
+  mitVorg.forEach(function(x){var v=x.vorg&&byId[x.vorg.bc.id];if(v){(kinder[v.bc.id]=kinder[v.bc.id]||[]).push(x);}else wurzeln.push(x);});
+  var out=[],gesehen={};
+  function lauf(x,t){if(gesehen[x.bc.id])return;gesehen[x.bc.id]=1;out.push(Object.assign(x,{tiefe:t}));(kinder[x.bc.id]||[]).forEach(function(k){lauf(k,t+1);});}
+  wurzeln.forEach(function(x){lauf(x,0);});
+  mitVorg.forEach(function(x){if(!gesehen[x.bc.id])lauf(x,0);});
+  return out;
+}
 function CopyID(props){
   var id=props.id; var label=props.label||id; var style=props.style||{};
   return React.createElement("span",{
@@ -3683,7 +3862,7 @@ function EditPkgModal(p){
         React.createElement("div",{className:"epm-spalte"},
           // Assignee
           React.createElement("div",{className:"epm-block",style:{position:"relative"}},
-            React.createElement("span",{style:lbl},"Assignee"),
+            React.createElement("span",{style:lbl},"Assignee",React.createElement(Info,{k:"wi.assignee",titel:"Freie Kapazität"})),
             React.createElement("button",{type:"button","data-epm-assignee":"1","aria-haspopup":"listbox","aria-expanded":empOffen?"true":"false",
                 onClick:function(){setEmpOffen(function(v){return !v;});},className:"epm-wahl"},
               React.createElement("span",{className:"epm-wahl-name"},editEmp?editEmp.name:"– nicht zugeordnet –"),
@@ -3702,30 +3881,30 @@ function EditPkgModal(p){
               !canSeeAll&&React.createElement("div",{className:"epm-liste-hinweis"},"Andere Mitarbeiter erst in der erweiterten Ansicht."))),
           // Restaufwand
           React.createElement("div",{className:"epm-block"},
-            React.createElement("label",{style:lbl,htmlFor:"epmRest"},"Remaining Effort (Stunden)"),
+            React.createElement("span",{style:lbl},React.createElement("label",{htmlFor:"epmRest"},"Remaining Effort (Stunden)"),React.createElement(Info,{k:"wi.rest"})),
             React.createElement("input",{id:"epmRest",type:"number",min:0,value:remHVal,onChange:function(e){setRemHVal(e.target.value);},style:feld}),
             React.createElement("div",{style:{marginTop:5,fontSize:"var(--fs-xs)",color:A.textLight}},
               "= ",(remH2/hoursPerDay%1===0?(remH2/hoursPerDay).toFixed(0):(remH2/hoursPerDay).toFixed(1))," Arbeitstage · ",hoursPerDay," h/Tag")),
           // Termine
           React.createElement("div",{className:"epm-block",style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}},
-            React.createElement("div",null,React.createElement("span",{style:lbl},"Start"),
+            React.createElement("div",null,React.createElement("span",{style:lbl},"Start",React.createElement(Info,{k:"wi.termine"})),
               React.createElement(DatumFeld,{value:editStart,onChange:function(e){setEditStart(e.target.value);},style:feld})),
             React.createElement("div",null,React.createElement("span",{style:lbl},"Ende"),
               React.createElement(DatumFeld,{value:editEnd,onChange:function(e){setEditEnd(e.target.value);},style:feld}))),
           previewEnd!==editEnd&&React.createElement("div",{style:{marginBottom:10,fontSize:"var(--fs-xs)",color:A.textLight}},
-            "Berechnetes Ende aus Restaufwand: ",
+            "Berechnetes Ende aus Restaufwand",React.createElement(Info,{k:"wi.berechnet"}),": ",
             React.createElement("strong",{style:{color:previewEnd>editEnd?A.amber:A.mint}},previewEnd),
             React.createElement("button",{type:"button",onClick:function(){setEditEnd(previewEnd);},style:{marginLeft:8,padding:"1px 8px",borderRadius:"var(--r-sm)",border:"1px solid "+A.border,background:A.bg,color:A.textMid,fontSize:"var(--fs-xs)",cursor:"pointer"}},"übernehmen")),
           sugStart&&React.createElement("div",{style:{marginBottom:12,padding:"10px 12px",background:A.mintLight,borderRadius:"var(--r-lg)",border:"1px solid "+alpha(A.mint,"66"),display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}},
             React.createElement("div",{style:{flex:1}},
-              React.createElement("div",{style:{fontSize:"var(--fs-xs)",fontWeight:700,color:A.mint,marginBottom:2}},"Umplanungs-Vorschlag"),
+              React.createElement("div",{style:{fontSize:"var(--fs-xs)",fontWeight:700,color:A.mint,marginBottom:2}},"Umplanungs-Vorschlag",React.createElement(Info,{k:"wi.vorschlag"})),
               React.createElement("div",{style:{fontSize:"var(--fs-sm)",color:A.text}},sugStart," → ",sugEnd)),
             React.createElement("button",{type:"button",onClick:function(){setEditStart(sugStart);setEditEnd(sugEnd);},
               style:{padding:"5px 12px",borderRadius:"var(--r-md)",border:"none",background:A.mint,color:A.onMint,fontSize:"var(--fs-sm)",fontWeight:700,cursor:"pointer",whiteSpace:"nowrap"}},"Vorschlag übernehmen")),
           // Fortschritt
           React.createElement("div",{className:"epm-block"},
             React.createElement("div",{style:{display:"flex",justifyContent:"space-between",marginBottom:4}},
-              React.createElement("span",{style:{fontSize:"var(--fs-sm)",color:A.textMid}},"Fortschritt"),
+              React.createElement("span",{style:{fontSize:"var(--fs-sm)",color:A.textMid}},"Fortschritt",React.createElement(Info,{k:"wi.fortschritt"})),
               React.createElement("span",{style:{fontSize:"var(--fs-sm)",fontWeight:700}},saved,"%")),
             React.createElement("div",{style:{height:8,background:A.border,borderRadius:"var(--r-sm)",overflow:"hidden"}},
               React.createElement("div",{style:{width:saved+"%",height:"100%",background:saved===100?A.green:A.mint}})),
@@ -3736,7 +3915,7 @@ function EditPkgModal(p){
         // ── rechte Spalte: Vorgaenger ──
         React.createElement("div",{className:"epm-spalte epm-vorg"},
           React.createElement("div",{style:{display:"flex",alignItems:"baseline",gap:8,marginBottom:6}},
-            React.createElement("span",{style:Object.assign({},lbl,{marginBottom:0})},"Vorgänger (Finish-to-Start)"),
+            React.createElement("span",{style:Object.assign({},lbl,{marginBottom:0})},"Vorgänger (Finish-to-Start)",React.createElement(Info,{k:"wi.vorg"})),
             React.createElement("span",{style:{fontSize:"var(--fs-2xs)",color:A.textLight}},alleV?"alle Workitems":"gleiche Function Component oder gleiches Issue")),
           React.createElement("div",{className:"epm-vliste"},
             liste.length===0
@@ -4068,8 +4247,9 @@ var VL_SCHRITTE=[
   {k:"SWE.6",n:"Qualifikation",    w:"TestcaseManager"},
   {k:"ABS",  n:"Abschluss",        w:"KapazitätenPlaner"}
 ];
-// Lage im kleinen V: links in %, oben in px (Kasten 12,5 % breit, 62 px hoch)
-var VL_LAGE={"EIN":[0,0],"SWE.1":[13.5,0],"SWE.2":[21.75,88],"SWE.3":[30,176],"SWE.4":[57.5,176],"SWE.5":[65.75,88],"SWE.6":[74,0],"ABS":[87.5,0]};
+// v3.46.0 (Maik): im Flow als Ablauf in einer Reihe von links nach rechts (wie
+// der Reiter Produktiv im Kontor) statt als V. Je Schritt 12,5 % Breite.
+var VL_REIHE={};VL_SCHRITTE.forEach(function(s,i){VL_REIHE[s.k]=[i*12.5,0];});
 // v3.5.0: Anteil der Review-Workitems am Schrittaufwand (Rest: Entwicklung)
 var VL_REVIEW_ANTEIL=20;
 // v3.36.0: Stand des Auftrags. Schritte in V-Reihenfolge; der erste, dessen Arbeit
@@ -5177,6 +5357,23 @@ function BootScreenOverlay(p){
 // Bericht tut das im gesperrten Zustand -- sein key enthaelt deshalb den
 // Freischaltzustand.
 function ViewHost(p){return p.render();}
+// v3.46.0: misst Zeitkopf und Teamzeile der Auslastung und legt die Hoehen als
+// --gk / --tk an #main-scroll ab -- die klebenden Zeilen stellen sich darunter.
+function KlebeMesser(){
+  useEffect(function(){
+    var sc=document.getElementById("main-scroll");if(!sc)return;
+    function mess(){
+      var k=sc.querySelector("[data-gantt-kopf]"),t=sc.querySelector("[data-team-kopf]");
+      sc.style.setProperty("--gk",(k?k.offsetHeight:0)+"px");
+      sc.style.setProperty("--tk",(t?t.offsetHeight:0)+"px");
+    }
+    mess();
+    var ro=null;try{ro=new ResizeObserver(mess);var k=sc.querySelector("[data-gantt-kopf]"),t=sc.querySelector("[data-team-kopf]");if(k)ro.observe(k);if(t)ro.observe(t);}catch(e){}
+    window.addEventListener("resize",mess);
+    return function(){window.removeEventListener("resize",mess);if(ro)ro.disconnect();};
+  });
+  return null;
+}
 // v2.96.3: fester Wirt fuer Zeilen mit eigenem Zustand (GanttRow).
 function RowHost(p){return p.render(p);}
 
@@ -9530,7 +9727,7 @@ function Planungstool(){
               React.createElement("thead",null,React.createElement("tr",null,
                 ["Mitarbeiter","Abteilung","AT","Feiertage","Abwesend","Soll","Geplant","Quote","\u00dcberlast-Wo."]  /* v3.32.0: Plan statt erfasster Zeit */
                 .map(function(h,i){return React.createElement("th",{key:i,
-                  style:Object.assign({},th,{textAlign:i>=2?"right":"left"})},h);})
+                  style:Object.assign({},th,{textAlign:i>=2?"right":"left"})},h,React.createElement(Info,{k:"rep."+h,titel:h}));})
               )),
               React.createElement("tbody",null,
                 perEmp.map(function(r){
@@ -9582,7 +9779,7 @@ function Planungstool(){
               React.createElement("thead",null,React.createElement("tr",null,
                 ["BC","Zieltermin","Prognose","Offene WI","Verzug"].map(function(h,i){
                   return React.createElement("th",{key:i,
-                    style:Object.assign({},th,{textAlign:i>=3?"right":"left"})},h);})
+                    style:Object.assign({},th,{textAlign:i>=3?"right":"left"})},h,React.createElement(Info,{k:"rep."+h,titel:h}));})
               )),
               React.createElement("tbody",null,
                 delays.map(function(d){
@@ -9606,7 +9803,7 @@ function Planungstool(){
         !fortRep.length?React.createElement("div",{style:{fontSize:"var(--fs-md)",color:A.textLight}},"Keine BCs importiert."):
         React.createElement("table",{style:{width:"100%",borderCollapse:"collapse"}},
           React.createElement("thead",null,React.createElement("tr",null,["BC / FC","Liefertermin","WI erledigt","Plan h","Rest h","Fortschritt"].map(function(h,i){
-            return React.createElement("th",{key:i,style:Object.assign({},th,{textAlign:i>=2?"right":"left"})},h);}))),
+            return React.createElement("th",{key:i,style:Object.assign({},th,{textAlign:i>=2?"right":"left"})},h,React.createElement(Info,{k:"rep."+h,titel:h}));}))),
           React.createElement("tbody",null,fortRep.map(function(b){
             function zeile(x,fc){var pr=Math.round(x.q*100);
               return React.createElement("tr",{key:(fc?"fc:":"bc:")+x.name,"data-rep-fort":x.name,style:fc?null:{background:A.bg}},
@@ -9625,7 +9822,7 @@ function Planungstool(){
         !sprBil.length?React.createElement("div",{style:{fontSize:"var(--fs-md)",color:A.textLight}},"Noch keine Sprints geplant."):
         React.createElement("table",{style:{width:"100%",borderCollapse:"collapse"}},
           React.createElement("thead",null,React.createElement("tr",null,["Takt","Sprint","Zeitraum","WI","Eingeplant h","Erledigt h","\u00dcbertragen h","Liegen geblieben h","Quote"].map(function(h,i){
-            return React.createElement("th",{key:i,style:Object.assign({},th,{textAlign:i>=3?"right":"left"})},h);}))),
+            return React.createElement("th",{key:i,style:Object.assign({},th,{textAlign:i>=3?"right":"left"})},h,React.createElement(Info,{k:"rep.s."+h,titel:h}));}))),
           React.createElement("tbody",null,sprBil.map(function(x){var q=x.ein>0?Math.round(x.erl/x.ein*100):0;
             return React.createElement("tr",{key:x.takt+x.nr,"data-rep-sprint":x.takt+"|"+x.nr},
               React.createElement("td",{style:td},x.takt),
@@ -10005,9 +10202,9 @@ function Planungstool(){
 
   // ── GanttHeader ────────────────────────────────────────
   function GanttHeader(){
-    if(zoom==="week"){return React.createElement("div",{style:{display:"flex",background:A.surface,borderBottom:"1px solid "+A.border,position:"sticky",top:0,zIndex:10}},
+    if(zoom==="week"){return React.createElement("div",{"data-gantt-kopf":"1",style:{display:"flex",background:A.surface,borderBottom:"1px solid "+A.border,position:"sticky",top:0,zIndex:16}},
       React.createElement("div",{style:{position:"sticky",left:0,zIndex:12,width:LW,minWidth:LW,background:A.surface,padding:"6px 8px 6px 16px",fontSize:"var(--fs-sm)",color:A.textLight,fontWeight:600,borderRight:"none",flexShrink:0,textTransform:"uppercase",display:"flex",alignItems:"center",gap:0,overflow:"hidden"}},
-        React.createElement("span",{style:{flexShrink:0}},"Bezeichnung"),
+        React.createElement("span",{style:{flexShrink:0}},"Bezeichnung",React.createElement(Info,{k:"ausl.last",titel:"Last je Workitem"})),
         React.createElement("div",{style:{display:"flex",gap:3,marginLeft:6,flexShrink:0}},(function(){
           var maOpen=employees.some(function(e){return exEmp[e.id]===true;});
           var bcOpen=activeReleases.some(function(r){return exR[r.id]===true;});
@@ -10043,9 +10240,9 @@ function Planungstool(){
         React.createElement("div",{style:{fontSize:"var(--fs-xs)",marginTop:1}},isoD(w)));})));}
 
     // Monatsmodus
-    if(zoom==="month"){return React.createElement("div",{style:{display:"flex",background:A.surface,borderBottom:"1px solid "+A.border,position:"sticky",top:0,zIndex:10}},
+    if(zoom==="month"){return React.createElement("div",{"data-gantt-kopf":"1",style:{display:"flex",background:A.surface,borderBottom:"1px solid "+A.border,position:"sticky",top:0,zIndex:16}},
       React.createElement("div",{style:{position:"sticky",left:0,zIndex:12,width:LW,minWidth:LW,background:A.surface,padding:"6px 8px 6px 16px",fontSize:"var(--fs-sm)",color:A.textLight,fontWeight:600,flexShrink:0,textTransform:"uppercase",display:"flex",alignItems:"center",overflow:"hidden"}},
-        React.createElement("span",{style:{flexShrink:0}},"Bezeichnung"),
+        React.createElement("span",{style:{flexShrink:0}},"Bezeichnung",React.createElement(Info,{k:"ausl.last",titel:"Last je Workitem"})),
         React.createElement("div",{onPointerDown:startResizeLW,onDoubleClick:autoFitLW,title:"Ziehen = Breite \u00e4ndern \u00b7 Doppelklick = Auto-Fit",className:"col-resize-handle",style:{position:"absolute",right:0,top:0,width:14,height:"100%",cursor:"col-resize",background:"transparent",zIndex:13,display:"flex",alignItems:"center",justifyContent:"center"}},
           React.createElement("div",{style:{width:2,height:"60%",background:A.borderMid,borderRadius:"var(--r-xs)"}})
         )
@@ -10058,7 +10255,7 @@ function Planungstool(){
     var months=[],cm=null,cc=0;
     units.forEach(function(d){var m=d.toLocaleDateString("de-DE",{month:"long",year:"numeric"});if(m!==cm){if(cm)months.push({label:cm,count:cc});cm=m;cc=1;}else cc++;});
     if(cm)months.push({label:cm,count:cc});
-    return React.createElement("div",{style:{background:A.surface,borderBottom:"1px solid "+A.border,position:"sticky",top:0,zIndex:10}},
+    return React.createElement("div",{"data-gantt-kopf":"1",style:{background:A.surface,borderBottom:"1px solid "+A.border,position:"sticky",top:0,zIndex:16}},
       React.createElement("div",{style:{display:"flex"}},
         React.createElement("div",{style:{position:"sticky",left:0,zIndex:12,width:LW,minWidth:LW,background:A.surface,borderRight:"none",flexShrink:0,height:26,display:"flex",alignItems:"center",justifyContent:"flex-end"}},
           React.createElement("div",{onPointerDown:startResizeLW,onDoubleClick:autoFitLW,title:"Ziehen = Breite \u00e4ndern \u00b7 Doppelklick = Auto-Fit",className:"col-resize-handle",style:{width:14,height:"100%",cursor:"col-resize",display:"flex",alignItems:"center",justifyContent:"center"}},
@@ -10379,14 +10576,16 @@ function Planungstool(){
     // Team-Auslastungszeile für eine Mitarbeiter-Liste (eine Abteilung)
     function teamRowFor(members,deptName){
       var teamWeeklyH=members.reduce(function(s,e){return s+(e.weeklyHours||35);},0);
-      return React.createElement("div",{key:"team-"+deptName,style:{
-        display:"flex",borderBottom:"2px solid "+A.border,background:A.surface,marginBottom:2
+      // v3.46.0 (Maik): klebt unter dem Zeitkopf, bis das Team zu Ende ist
+      return React.createElement("div",{key:"team-"+deptName,"data-team-kopf":deptName,style:{
+        display:"flex",borderBottom:"2px solid "+A.border,background:A.surface,marginBottom:2,
+        position:"sticky",top:"var(--gk,0px)",zIndex:14
       }},
         React.createElement("div",{style:{
           width:LW,minWidth:LW,flexShrink:0,padding:"10px 16px",
           borderRight:"1px solid "+A.border,position:"sticky",left:0,background:A.surface,zIndex:5
         }},
-          React.createElement("div",{style:{fontSize:"var(--fs-md)",fontWeight:800,color:A.text}},"👥 "+deptName),
+          React.createElement("div",{style:{fontSize:"var(--fs-md)",fontWeight:800,color:A.text}},"👥 "+deptName,React.createElement(Info,{k:"ausl.team",titel:"Teamauslastung"})),
           React.createElement("div",{style:{fontSize:"var(--fs-2xs)",color:A.textLight,marginTop:2}},
             members.length+" MA · "+Math.round(teamWeeklyH)+"h/Wo Kapazität")
         ),
@@ -10442,9 +10641,11 @@ function Planungstool(){
     var deptNames=Object.keys(deptGroups).sort();
 
     return React.createElement("div",null,
+      React.createElement(KlebeMesser,{key:"km"}),
       deptNames.map(function(dept){
         var members=deptGroups[dept];
-        return React.createElement(React.Fragment,{key:dept},
+        // v3.46.0: eigener Block je Team -- darin klebt die Teamzeile
+        return React.createElement("div",{key:dept,"data-team-block":dept},
           teamRowFor(members,dept),
           members.map(function(emp){
             var ei=employees.findIndex(function(e){return e.id===emp.id;});
@@ -10467,7 +10668,9 @@ function Planungstool(){
       var avgPct=allWorkDays.length?Math.round((totalLoad/allWorkDays.length/cap)*100):0;
       var avgColor=avgPct>100?A.coral:avgPct>80?A.amber:A.green;
       return React.createElement("div",{key:emp.id,style:{borderBottom:"2px solid "+A.border}},
-        React.createElement("div",{style:{display:"flex",background:A.bg,borderBottom:"1px solid "+A.border}},
+        // v3.46.0 (Maik): Personenzeile klebt unter Zeitkopf und Teamzeile, bis ihre Auftraege zu Ende sind
+        React.createElement("div",{"data-emp-kopf":emp.id,style:{display:"flex",background:A.bg,borderBottom:"1px solid "+A.border,
+          position:"sticky",top:"calc(var(--gk,0px) + var(--tk,0px))",zIndex:13}},
           React.createElement("div",{"data-emp-row":emp.id,style:{position:"sticky",left:0,zIndex:8,width:LW,minWidth:LW,background:A.surface,padding:"10px 16px",borderRight:"1px solid "+A.border,flexShrink:0,display:"flex",alignItems:"center",gap:10,cursor:"pointer"},onClick:function(){setExEmp(function(prev){var n=Object.assign({},prev);if(isEmpExp){delete n[emp.id];}else{n[emp.id]=true;}return n;});}},
             React.createElement("div",{style:{fontSize:"var(--fs-sm)",color:A.textMid,fontWeight:700,width:12,textAlign:"center",flexShrink:0}},isEmpExp?"▾":"▸"),
             React.createElement("div",{style:{width:32,height:32,borderRadius:"50%",background:empColor,display:"flex",alignItems:"center",justifyContent:"center",fontSize:"var(--fs-sm)",color:"var(--c-on-accent)",fontWeight:800,flexShrink:0}},getInitials(emp.name)),
@@ -10477,7 +10680,7 @@ function Planungstool(){
                 // v2.45.0: Rolle erst ab genug Breite -- sonst verdraengt sie die Badges
                 LW>=230&&React.createElement("div",{className:"lwtitle",title:emp.role,style:{fontSize:"var(--fs-xs)",color:A.textLight,flex:"0 1 auto",minWidth:0,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}},emp.role),
                 React.createElement("div",{style:{padding:"1px 6px",borderRadius:"var(--r-lg)",background:alpha(empColor,"22"),fontSize:"var(--fs-2xs)",color:empColor,fontWeight:700}},emp.weeklyHours||35,"h/Wo"),
-                React.createElement("div",{style:{padding:"1px 8px",borderRadius:"var(--r-lg)",background:alpha(avgColor,"22"),fontSize:"var(--fs-2xs)",color:avgColor,fontWeight:800,border:"1px solid "+alpha(avgColor,"44")}},avgPct,"%")
+                React.createElement("div",{style:{padding:"1px 8px",borderRadius:"var(--r-lg)",background:alpha(avgColor,"22"),fontSize:"var(--fs-2xs)",color:avgColor,fontWeight:800,border:"1px solid "+alpha(avgColor,"44")}},avgPct,"%"),React.createElement(Info,{k:"ausl.person",titel:"Auslastung "+emp.name})
               )
             ),
             React.createElement("button",{title:"Abwesenheit",onClick:function(){setNAbs({employee:emp.id,start:"",end:"",type:"urlaub",note:""});setModal("abs");},style:{width:22,height:22,borderRadius:"50%",border:"1.5px solid "+A.border,background:A.surface,cursor:"pointer",fontSize:"var(--fs-sm)",color:A.textMid,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,fontWeight:700}},"+")
@@ -11347,10 +11550,40 @@ function Planungstool(){
   // v3.39.1 (Maik): Kacheln vollständig statt eingepasst -- seit der Bühne (v3.39.0) blieb für das
   // Raster zu wenig Höhe, Kacheln wurden abgeschnitten und rollten. Jetzt bekommt jede Kachel ihre
   // volle Höhe, die Seite rollt.
-  function dashFit(el){}
+  // v3.46.0 (Maik): dynamische Groessen -- jede Kachel so hoch wie ihr Inhalt,
+  // ohne Luecken durch gleich hohe Zeilen (Mauerwerk: feine Rasterzeilen, die
+  // Kachel ueberspannt so viele, wie sie braucht).
+  function dashFit(el){
+    if(!el||el._mauer)return;el._mauer=true;
+    var ZEILE=8,LUECKE=12;
+    function setzen(){
+      if(!el.isConnected)return;
+      Array.prototype.forEach.call(el.children,function(k){
+        var h=k.getBoundingClientRect().height;
+        k.style.gridRowEnd="span "+Math.max(1,Math.ceil((h+LUECKE)/(ZEILE+LUECKE)));
+      });
+    }
+    var ro=null;
+    try{ro=new ResizeObserver(function(){requestAnimationFrame(setzen);});
+      ro.observe(el);Array.prototype.forEach.call(el.children,function(k){ro.observe(k);});}catch(e){}
+    var mo=new MutationObserver(function(){requestAnimationFrame(setzen);if(ro)Array.prototype.forEach.call(el.children,function(k){ro.observe(k);});});
+    mo.observe(el,{childList:true,subtree:true,characterData:true});
+    requestAnimationFrame(setzen);
+  }
   function DashboardView(){
     var todayStr=dateStr(new Date());
     var s_cfg=useState(false); var showCardCfg=s_cfg[0],setShowCardCfg=s_cfg[1]; // v2.53.0
+    // v3.46.0 (Maik): Kacheln zeigen alles. Listen beginnen mit den ersten n
+    // Eintraegen, "+ n weitere" klappt den Rest in der Kachel auf.
+    var s_alle=useState({}); var alle=s_alle[0],setAlle=s_alle[1];
+    function mitMehr(arr,n,key,fn){
+      arr=arr||[];var offen=!!alle[key];
+      var out=(offen?arr:arr.slice(0,n)).map(fn);
+      if(arr.length>n)out.push(React.createElement("button",{key:"mehr-"+key,type:"button","data-dash-mehr":key,className:"dash-mehr",
+        onClick:function(){setAlle(function(p){var x=Object.assign({},p);x[key]=!offen;return x;});}},
+        offen?"weniger zeigen":"+ "+(arr.length-n)+" weitere"));
+      return out;
+    }
     // v3.39.0: Ring der Bühne zeigt die Woche (geplant gegen Kapazität) oder heute gebucht -- wählbar
     var s_ring=useState(function(){try{return localStorage.getItem("ptool_dash_ring")==="heute"?"heute":"woche";}catch(e){return "woche";}});
     var me=useMemo(function(){return matchEmployeeByName(dashUser,employees);},[dashUser,employees]);
@@ -11443,7 +11676,7 @@ function Planungstool(){
         React.createElement("div",{style:{display:"flex",alignItems:"center",gap:11,marginBottom:12}},
           React.createElement("span",{className:"kp-ic","aria-hidden":"true"},React.createElement("svg",{viewBox:"0 0 24 24",fill:"none",
             stroke:"currentColor",strokeWidth:1.9,strokeLinecap:"round",strokeLinejoin:"round",dangerouslySetInnerHTML:{__html:KP_KACHEL(p.tag).svg}})),
-          React.createElement("div",{className:"kp-nm"},React.createElement("small",null,p.tag),React.createElement("b",null,p.title)),
+          React.createElement("div",{className:"kp-nm"},React.createElement("small",null,p.tag),React.createElement("b",null,p.title,React.createElement(Info,{k:p.tag,titel:p.title}))),
           p.badge||null
         ),
         // v3.24.0: Inhalt rollt in der Kachel, wenn das Raster die Hoehe vorgibt
@@ -11478,7 +11711,7 @@ function Planungstool(){
       return isoD(dstr); // v3.45.0
     }
 
-    var GRID={display:"grid",gap:12,gridTemplateColumns:"repeat(auto-fit,minmax(290px,1fr))"};
+    var GRID={display:"grid",columnGap:12,rowGap:12,gridAutoRows:"8px",alignItems:"start",gridTemplateColumns:"repeat(auto-fit,minmax(290px,1fr))"}; // v3.46.0
     // v2.54.0: className traegt die Mobile-Regeln (einspaltig), das style-Objekt
     // bleibt der Desktop-Standard.
 
@@ -11577,7 +11810,7 @@ function Planungstool(){
             React.createElement(ImportBriefList,{v:impView,onWi:impGo,canWi:impCanWi,limit:5}))),
 
         Card({tag:"M1",title:"Woran ich gerade arbeite"},
-          laufend.length?laufend.slice(0,5).map(function(p,i){
+          laufend.length?mitMehr(laufend,5,"M1",function(p,i){
             return React.createElement(Row,{key:p.id,first:i===0,left:p.cqId||"",
               text:p.title,right:Math.round(remOf(p))+" h",color:A.mint});
           }):Empty("Heute l\u00e4uft nichts \u2014 kein WI umfasst das aktuelle Datum.")),
@@ -11599,7 +11832,7 @@ function Planungstool(){
 
         Card({tag:"M3",title:"Rutscht durch Kapazit\u00e4t nach hinten"},
           rutscht.length?React.createElement("div",null,
-            rutscht.slice(0,4).map(function(x,i){
+            mitMehr(rutscht,4,"M3",function(x,i){
               return React.createElement(Row,{key:x.p.id,first:i===0,left:x.p.cqId||"",
                 text:x.p.title,right:"+"+x.shift+" AT",color:x.shift>5?A.coral:A.amber});
             }),
@@ -11608,7 +11841,7 @@ function Planungstool(){
 
         Card({tag:"M4",title:"F\u00e4llig in den n\u00e4chsten 14 Tagen"},
           faellig.length?React.createElement("div",null,
-            faellig.slice(0,5).map(function(p,i){
+            mitMehr(faellig,5,"faellig",function(p,i){
               return React.createElement(Row,{key:p.id,first:i===0,left:short(p.end),
                 text:p.title,right:Math.round(remOf(p))+" h",
                 color:p.end<=in7?A.coral:A.text});
@@ -11621,7 +11854,7 @@ function Planungstool(){
         // Bearbeiter (immer mit Namen, Ausnahme von ACC-08) und voraussichtlichem Ende.
         Card({tag:"M5",title:"Ich warte auf"},
           blockiert.length?React.createElement("div",{"data-warte":"1"},
-            blockiert.slice().sort(function(a,b){return (a.p.start||"")<(b.p.start||"")?-1:1;}).slice(0,6).map(function(x,i){
+            mitMehr(blockiert.slice().sort(function(a,b){return (a.p.start||"")<(b.p.start||"")?-1:1;}),6,"M5",function(x,i){
               return React.createElement("div",{key:x.p.id,"data-warte-wi":x.p.id,style:{padding:"7px 0",
                 borderTop:i===0?"none":"1px solid "+A.border}},
                 React.createElement("div",{style:{display:"flex",gap:8,alignItems:"baseline",minWidth:0}},
@@ -11641,11 +11874,11 @@ function Planungstool(){
                     React.createElement("span",{style:{marginLeft:"auto",color:spaet?A.coralInk:A.textLight,fontWeight:spaet?700:400}},"fertig "+short(fertig)));
                 }));
             }),
-            blockiert.length>6?Sub("+"+(blockiert.length-6)+" weitere"):null
+            null
           ):Empty("Kein WI wartet auf einen offenen Vorg\u00e4nger.")),
 
         Card({tag:"M6",title:"Meine Business Cases"},
-          meineBcs.length?meineBcs.slice(0,5).map(function(b,i){
+          meineBcs.length?mitMehr(meineBcs,5,"M6",function(b,i){
             return React.createElement(Row,{key:b.id,first:i===0,left:AMP[b.ampel],
               text:b.name,right:dLabel(b.delta),color:dColor(b.delta)});
           }):Empty("Keinem BC zugeordnet.")),
@@ -11654,7 +11887,7 @@ function Planungstool(){
           kritisch.length?React.createElement("div",null,
             Sub("Bei "+kritisch.length+(kritisch.length===1?" BC":" BCs")+
                 " h\u00e4ngt der prognostizierte Liefertermin an deinem Workitem:"),
-            kritisch.slice(0,4).map(function(b,i){
+            mitMehr(kritisch,4,"kritisch",function(b,i){
               return React.createElement(Row,{key:b.id,first:i===0,left:b.crit.cqId||"",
                 text:b.name,right:short(b.pred),color:dColor(b.delta)});
             })
@@ -11869,7 +12102,7 @@ function Planungstool(){
 
         Card({tag:"P2",title:"Gr\u00f6\u00dfte Verz\u00fcge"},
           verzug.length?React.createElement("div",null,
-            verzug.slice(0,5).map(function(b,i){
+            mitMehr(verzug,5,"verzug",function(b,i){
               return React.createElement(Row,{key:b.id,first:i===0,left:AMP[b.ampel],
                 text:b.name,right:dLabel(b.delta),color:dColor(b.delta)});
             }),
@@ -11878,7 +12111,7 @@ function Planungstool(){
 
         Card({tag:"P3",title:"Wer ist \u00fcberlastet"},
           ueber.length?React.createElement("div",null,
-            ueber.slice(0,5).map(function(x,i){
+            mitMehr(ueber,5,"ueber",function(x,i){
               return React.createElement(Row,{key:x.e.id,first:i===0,text:x.e.name,
                 right:x.d.length+" Tage",color:x.d.length>5?A.coral:A.amber});
             }),
@@ -11894,7 +12127,7 @@ function Planungstool(){
 
         Card({tag:"P5",title:"Kapazit\u00e4tsl\u00fccken bis Zieltermin"},
           luecken.length?React.createElement("div",null,
-            luecken.slice(0,5).map(function(x,i){
+            mitMehr(luecken,5,"luecken",function(x,i){
               return React.createElement(Row,{key:x.bc.id,first:i===0,text:x.bc.name,
                 right:(x.saldo>0?"+":"")+x.saldo+" h",color:x.saldo<0?A.coral:A.green});
             }),
@@ -12047,9 +12280,7 @@ function Planungstool(){
                 border:"1px solid "+A.border,background:A.bg,color:A.textMid,fontSize:"var(--fs-sm)",cursor:"pointer"}},
               "\u21ba Alle einblenden")
           )
-        ),
-        React.createElement("button",{onClick:function(){try{localStorage.removeItem("ptool_login_tag");}catch(e){}setDashUser(null);},
-          title:"Namen wechseln",className:"kp-sp"},"Name wechseln"))),
+        ))),
         React.createElement("div",{className:"kp-orb-wrap"},
           React.createElement("div",{className:"kp-orb "+kpR.ton,"data-dash-ring":kpMode,style:{"--p":kpR.p.toFixed(3)}},
             React.createElement("div",{className:"kp-ring"}),React.createElement("div",{className:"kp-skala"}),
@@ -12398,6 +12629,13 @@ function Planungstool(){
       });
     }
 
+    // ── v3.46.0 (Entwurf, Maik): FC-Versionsfolge ────────────────────
+    // Enthaelt ein BC eine FC in hoeherer Version als ein anderer offener BC
+    // (gleicher FC-Name, z. B. DPF_Regen 3.4.0 -> 3.5.0), baut die neue Version
+    // auf der alten auf: der BC kann erst nach dem Plandatum des Vorgaenger-BC
+    // liefern. Der Nachfolger rueckt unter seinen Vorgaenger ein.
+    radar=fcFolgeOrdnen(radar,bcList,!bcSort.key);
+
     var cntRed=radar.filter(function(x){return x.bc.ampel==="red";}).length;
     var cntAmber=radar.filter(function(x){return x.bc.ampel==="amber";}).length;
     var cntGreen=radar.filter(function(x){return x.bc.ampel==="green";}).length;
@@ -12530,6 +12768,7 @@ function Planungstool(){
       },
         React.createElement("span",{className:"lwtitle",style:{display:"inline-block",maxWidth:"calc(100% - 14px)",verticalAlign:"bottom"}},
           col.label+(isSrt?(bcSort.dir>0?" \u2191":" \u2193"):"")),
+        React.createElement(Info,{k:"bc."+col.key,titel:col.label,cls:"info-kopf"}),
         React.createElement("div",{className:"col-resize-handle",
           onPointerDown:function(ev){bcColResize(ev,col.key,col.w);},
           onClick:function(ev){ev.stopPropagation();},
@@ -12554,8 +12793,15 @@ function Planungstool(){
         case "ampel":
           return td({fontSize:"var(--fs-lg)"},AMPEL[bc.ampel]);
         case "name":
-          return td(null,[
+          return td(x.tiefe?{paddingLeft:10+x.tiefe*22,position:"relative"}:null,[
+            // v3.46.0 (Entwurf): Nachfolger einer FC-Version eingerueckt mit Haken
+            x.tiefe?React.createElement("span",{key:"h",className:"fcf-haken","aria-hidden":"true",style:{left:x.tiefe*22-12}}):null,
             React.createElement("div",{key:"n",className:"lwtitle",title:bc.name,style:{fontWeight:700,color:A.text}},bc.name),
+            x.vorg?React.createElement("div",{key:"v","data-fc-folge":x.vorg.bc.id,className:"fcf-chip"+(x.vorgKonflikt?" konflikt":""),
+                title:"FC "+x.vorg.fcName+" "+x.vorg.neu+" baut auf "+x.vorg.alt+" in "+x.vorg.bc.name+" auf."+(x.vorg.bc.dueDate?"\nDieser BC kann erst nach dem Plandatum "+x.vorg.bc.dueDate+" liefern.":"")+(x.vorgKonflikt?"\nPrognose-Start "+bc.predStart+" liegt davor.":"")},
+              React.createElement("span",null,"folgt auf "+(parseBcLabel(x.vorg.bc.name).version||x.vorg.bc.name)),
+              React.createElement("span",null,x.vorg.fcName+" "+x.vorg.alt+" \u2192 "+x.vorg.neu),
+              x.vorg.bc.dueDate?React.createElement("b",null,"ab "+x.vorg.bc.dueDate):null):null,
             React.createElement("div",{key:"m",style:{display:"flex",gap:6,alignItems:"center",marginTop:2,flexWrap:"wrap"}},
               bc.cqId&&React.createElement(CopyID,{key:"c",id:bc.cqId,label:bc.cqId,style:{fontSize:"var(--fs-2xs)",color:A.textLight,background:A.bg,border:"1px solid "+A.border,borderRadius:"var(--r-sm)",padding:"0 4px"}}),
               React.createElement("span",{key:"s",style:{fontSize:"var(--fs-2xs)",color:A.textLight}},bc.devCount+" MA \u00b7 "+bc.fcList.length+" FC"),
@@ -13212,19 +13458,21 @@ function Planungstool(){
         onClick:function(e){e.stopPropagation();setVlWahl(wahl&&wahl.cq===wid?null:{iid:iid,cq:wid,von:von||""});},
         onKeyDown:function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();setVlWahl(wahl&&wahl.cq===wid?null:{iid:iid,cq:wid,von:von||""});}}};
     }
-    // ── kleines V ──
-    var mitte=function(k){var l=VL_LAGE[k];return [l[0]+6.25,l[1]+42];};
-    var linie=VL_SCHRITTE.map(function(s){var m=mitte(s.k);return m[0]+","+m[1];}).join(" ");
-    var vFeld=React.createElement("div",{"data-vl-v":iid,style:{position:"relative",height:262,minWidth:760}},
-      React.createElement("svg",{viewBox:"0 0 100 262",preserveAspectRatio:"none",style:{position:"absolute",inset:0,width:"100%",height:"100%",pointerEvents:"none"}},
-        React.createElement("polyline",{points:linie,fill:"none",stroke:A.borderMid,strokeWidth:1.5,vectorEffect:"non-scaling-stroke",strokeDasharray:"4 3"})),
+    // ── Ablauf (bis v3.45: kleines V) ──
+    // v3.46.0: Ablauf in einer Reihe; Pfeile zwischen den Schritten zeigen die Richtung.
+    var vFeld=React.createElement("div",{"data-vl-v":iid,"data-vl-reihe":"1",style:{position:"relative",height:96,minWidth:760}},
+      React.createElement("svg",{viewBox:"0 0 100 96",preserveAspectRatio:"none",style:{position:"absolute",inset:0,width:"100%",height:"100%",pointerEvents:"none"}},
+        React.createElement("line",{x1:6,y1:42,x2:94,y2:42,stroke:A.borderMid,strokeWidth:1.5,vectorEffect:"non-scaling-stroke",strokeDasharray:"4 3"})),
+      VL_SCHRITTE.slice(1).map(function(s,i){
+        return React.createElement("span",{key:"pf"+i,"aria-hidden":"true",style:{position:"absolute",left:"calc("+((i+1)*12.5)+"% - 7px)",top:33,width:14,textAlign:"center",
+          fontSize:12,lineHeight:"18px",color:A.textMid,pointerEvents:"none",zIndex:1}},"\u25b8");}),
       VL_SCHRITTE.map(function(s){
-        var l=VL_LAGE[s.k],ws=wis.filter(function(w){return w.k===s.k;}),cs=cqZu.filter(function(w){return w.k===s.k;}),st=vlSchrittStatus(ws.concat(cs));
+        var l=VL_REIHE[s.k],ws=wis.filter(function(w){return w.k===s.k;}),cs=cqZu.filter(function(w){return w.k===s.k;}),st=vlSchrittStatus(ws.concat(cs));
         var wegS=vlZuschnitt(iid)[s.k]; // v3.38.0
         var ziel=!!wahl&&darf&&!wegS;
         return React.createElement("div",Object.assign({key:s.k,"data-vl-step":s.k,
           title:s.k+" · "+s.n+" ("+s.w+")"+(wegS?"\nEntf\u00e4llt laut Impact-Analyse: "+wegS:"")+(st?"\nStatus: "+statusText[st]:"")+(darf&&!wegS?"\nMitarbeiter hierher ziehen":""),
-          style:{position:"absolute",left:l[0]+"%",top:l[1],width:"12.5%",height:84,boxSizing:"border-box",
+          style:{position:"absolute",left:"calc("+l[0]+"% + 6px)",top:l[1],width:"calc(12.5% - 12px)",height:84,boxSizing:"border-box",
             background:A.surface,border:(ziel?"1.5px dashed "+A.mint:"1px solid "+A.border),borderTop:"3px solid "+statusFarbe[st],
             borderRadius:"var(--r-md)",padding:"3px 5px",display:"flex",flexDirection:"column",gap:2,cursor:ziel?"copy":"default",overflow:"hidden",
             opacity:wegS?.45:1,borderStyle:wegS?"dashed":undefined}},aufStep(s.k)),
@@ -13359,7 +13607,7 @@ function Planungstool(){
     // ── v3.4.0: vorhandene ClearQuest-Workitems des Issues ──
     var cqTabelle=cqAlle.length?React.createElement("div",{"data-vl-cq":iid,style:{marginTop:10}},
       React.createElement("div",{style:{display:"flex",gap:10,alignItems:"center",marginBottom:4,flexWrap:"wrap"}},
-        React.createElement("div",{style:Object.assign({},klein,{fontWeight:700})},"Workitems aus ClearQuest \u00b7 ersetzen die Planer-Workitems ihres Schritts \u00b7 Schritt aus dem Titel, sonst im V oben zuordnen"),
+        React.createElement("div",{style:Object.assign({},klein,{fontWeight:700})},"Workitems aus ClearQuest \u00b7 ersetzen die Planer-Workitems ihres Schritts \u00b7 Schritt aus dem Titel, sonst im Ablauf oben zuordnen"),
         (function(){var vor=cqAlle.filter(function(p){return !(a&&a.cq&&a.cq[p.id])&&vlSchrittAusTitel(p.title);});
           return vor.length&&darf?React.createElement("button",{type:"button","data-vl-test-erkennen":iid,style:knopf,
             title:vor.map(function(p){return p.id+" \u2192 "+vlSchrittAusTitel(p.title);}).join("\n"),
@@ -13430,6 +13678,10 @@ function Planungstool(){
     var s_q=useState("");             var q=s_q[0],setQ=s_q[1];
     var s_af=useState("all");         var ampelF=s_af[0],setAmpelF=s_af[1];
     var s_coll=useState({});          var coll=s_coll[0],setColl=s_coll[1];
+    // v3.46.0: eingeklappte Spaltengruppen (gemerkt)
+    var s_fgz=useState(function(){try{var v=JSON.parse(localStorage.getItem("ptool_flow_grp_zu")||"{}");return v&&typeof v==="object"?v:{};}catch(e){return {};}});
+    var flowGrpZu=s_fgz[0],setFlowGrpZu=s_fgz[1];
+    function flowGrpSchalten(k){setFlowGrpZu(function(p){var n=Object.assign({},p);if(n[k])delete n[k];else n[k]=1;try{localStorage.setItem("ptool_flow_grp_zu",JSON.stringify(n));}catch(e){}return n;});}
     var s_exp=useState({});           var exp=s_exp[0],setExp=s_exp[1];
     // v2.96.5: Sortierung wird gemerkt (ptool_flow_sort = {key,dir}).
     var s_fs=useState(function(){
@@ -13770,7 +14022,14 @@ function Planungstool(){
       var d=FLOW_COL_BY_KEY[k];
       return d?{key:k,label:d.label,w:flowCols.w[k]||d.w}:null;
     }).filter(Boolean);
-    var visCols=COLS.filter(function(c){return !flowCols.hidden[c.key];});
+    // v3.46.0: nach Gruppe geordnet (innerhalb der Gruppe die eigene Reihenfolge),
+    // eingeklappte Gruppen blenden ihre Spalten aus.
+    var grpIdx={};FLOW_GRUPPEN.forEach(function(g,i){grpIdx[g.k]=i;});
+    var visCols=COLS.filter(function(c){return !flowCols.hidden[c.key]&&!flowGrpZu[FLOW_GRUPPE[c.key]||"stand"];})
+      .map(function(c,i){return {c:c,i:i};})
+      .sort(function(a,b){var ga=grpIdx[FLOW_GRUPPE[a.c.key]||"stand"],gb=grpIdx[FLOW_GRUPPE[b.c.key]||"stand"];return ga!==gb?ga-gb:a.i-b.i;})
+      .map(function(x){return x.c;});
+    var grpZeile=[];visCols.forEach(function(c){var g=FLOW_GRUPPE[c.key]||"stand",l=grpZeile[grpZeile.length-1];if(l&&l.k===g)l.n++;else grpZeile.push({k:g,n:1});});
     var LBLW=flowCols.labelW||FLOW_LABEL_W_DEF; // v2.84.0
 
     // ── Swimlane-Config ───────────────────────────────────────────────
@@ -14223,10 +14482,32 @@ function Planungstool(){
         iss.bcId&&React.createElement("span",{style:{fontFamily:"var(--font-mono)",fontSize:"var(--fs-2xs)",color:A.textLight,marginLeft:4}},"["+iss.bcId+"]")
       );
     }
+    // v3.46.0 (Entwurf): FC-Versionsfolge -- welche offene BC traegt die
+    // Vorgaengerversion einer FC dieses Issues? Dann liefert der Issue erst
+    // nach deren Plandatum.
+    function fcVorgaenger(iss){
+      var best=null;
+      (iss.fcList||[]).forEach(function(fc){
+        var t=fcTeile(fc.name);if(!t.ver)return;
+        (activeReleases||[]).forEach(function(r){
+          var l=String(r.lcs||"").toLowerCase();if(l==="closed"||l==="canceled"||r.name===iss.bcName)return;
+          (r.components||[]).forEach(function(c){var o=fcTeile(c.name);
+            if(o.basis!==t.basis||!o.ver||verVgl(o.ver,t.ver)>=0)return;
+            if(!best||verVgl(o.ver,best.alt)>0)best={bc:r.name,due:r.dueDate||"",fcName:t.name,alt:o.ver,neu:t.ver};});
+        });
+      });
+      return best;
+    }
     function CellFC(iss){
       if(!iss.fcList.length)return React.createElement("span",{style:{color:A.textLight}},"–");
       var isExpFC=exp["fc_"+iss.id];
+      var vg=fcVorgaenger(iss);
       return React.createElement("div",{style:{fontSize:"var(--fs-sm)"}},
+        vg&&React.createElement("div",{"data-flow-fc-folge":iss.id,className:"fcf-chip"+(vg.due&&iss.predStart&&iss.predStart<=vg.due?" konflikt":""),
+            title:"FC "+vg.fcName+" "+vg.neu+" baut auf "+vg.alt+" in "+vg.bc+" auf."+(vg.due?"\nLieferung erst nach dem Plandatum "+vg.due+".":"")},
+          React.createElement("span",null,"\u21b3 folgt auf "+vg.alt),
+          React.createElement("span",null,parseBcLabel(vg.bc).version||vg.bc),
+          vg.due?React.createElement("b",null,"ab "+vg.due):null),
         React.createElement("button",{
           onClick:function(e){e.stopPropagation();setExp(function(p){var n=Object.assign({},p);n["fc_"+iss.id]=!n["fc_"+iss.id];return n;});},
           style:{background:"none",border:"none",cursor:"pointer",padding:0,
@@ -14683,9 +14964,27 @@ function Planungstool(){
         : React.createElement("div",{style:{flex:1,overflow:"auto"}},
         React.createElement("table",{style:{borderCollapse:"collapse",fontSize:"var(--fs-md)",tableLayout:"fixed",width:"auto",minWidth:"100%"}},
           // Sticky Header
+          // v3.46.0: Spaltenbreiten fest ueber colgroup -- die Gruppenzeile mit colSpan
+          // steht jetzt als erste Zeile und wuerde sonst im festen Layout die Breiten bestimmen.
+          React.createElement("colgroup",null,React.createElement("col",{style:{width:LBLW}}),
+            visCols.map(function(c){return React.createElement("col",{key:c.key,style:{width:c.w}});})),
           React.createElement("thead",null,
+            // v3.46.0: Gruppenkoepfe ueber den Spalten
+            React.createElement("tr",{"data-flow-gruppen":"1",style:{background:A.surface,position:"sticky",top:0,zIndex:10,height:30}},
+              React.createElement("th",{style:{position:"sticky",left:0,background:A.surface,zIndex:11,padding:"4px 12px",textAlign:"left",
+                  borderRight:"2px solid "+A.border,width:LBLW,minWidth:LBLW,maxWidth:LBLW,fontWeight:600,fontSize:"var(--fs-2xs)"}},
+                FLOW_GRUPPEN.filter(function(g){return flowGrpZu[g.k];}).map(function(g){
+                  return React.createElement("button",{key:g.k,type:"button","data-flow-grp-auf":g.k,className:"flow-grp-chip",
+                    title:"Gruppe \u201e"+g.n+"\u201c wieder aufklappen",onClick:function(){flowGrpSchalten(g.k);}},"\u25b8 "+g.n);})),
+              grpZeile.map(function(g,i){
+                var gd=FLOW_GRUPPEN.find(function(x){return x.k===g.k;})||{n:g.k};
+                return React.createElement("th",{key:g.k+i,colSpan:g.n,"data-flow-grp":g.k,className:"flow-grp flow-grp-"+g.k,
+                    style:{padding:"4px 10px",textAlign:"left",borderRight:"2px solid "+A.border,borderBottom:"1px solid "+A.border}},
+                  React.createElement("button",{type:"button","data-flow-grp-zu":g.k,className:"flow-grp-knopf",
+                      title:"Gruppe \u201e"+gd.n+"\u201c einklappen",onClick:function(){flowGrpSchalten(g.k);}},"\u25be "+gd.n));
+              })),
             React.createElement("tr",{style:{
-              background:A.surface,position:"sticky",top:0,zIndex:10,
+              background:A.surface,position:"sticky",top:30,zIndex:10,
               boxShadow:"0 1px 0 "+A.border
             }},
               // Fix-Spalte Header
@@ -14729,6 +15028,7 @@ function Planungstool(){
                   React.createElement("span",{className:"lwtitle",title:col.label,
                     style:{display:"inline-block",maxWidth:"calc(100% - 16px)",verticalAlign:"bottom"}},
                     col.label+(isSrt?(sortD>0?" \u2191":" \u2193"):"")),
+                  React.createElement(Info,{k:"flow."+col.key,titel:col.label,cls:"info-kopf"}),
                   React.createElement("div",{className:"col-resize-handle",
                     onPointerDown:function(ev){flowColResize(ev,col.key,col.w);},
                     onClick:function(ev){ev.stopPropagation();},
@@ -15861,6 +16161,16 @@ function Planungstool(){
                 borderRadius:"var(--r-sm)",padding:"2px 8px",cursor:"pointer",fontWeight:700,flexShrink:0}},"\u2715 Beenden")
           ),
           React.createElement("div",{style:{flex:1,minWidth:8}}),
+          // v3.46.0 (Maik): Name wechseln sitzt neben "Nur meine" (vorher in der Dashboard-Buehne)
+          React.createElement("button",{"data-name-wechseln":"1",
+            onClick:function(){try{localStorage.removeItem("ptool_login_tag");}catch(e){}setDashUser(null);},
+            title:"Namen wechseln"+(dashUser?" (angemeldet: "+dashUser+")":""),
+            style:{padding:"5px 12px",borderRadius:"var(--r-pill)",cursor:"pointer",fontSize:"var(--fs-sm)",fontWeight:700,
+              display:"flex",alignItems:"center",gap:6,flexShrink:0,border:"1.5px solid "+A.border,background:"transparent",color:A.textMid,maxWidth:220}},
+            React.createElement("svg",{viewBox:"0 0 16 16",width:13,height:13,"aria-hidden":"true"},
+              React.createElement("circle",{cx:8,cy:5.5,r:2.8,fill:"none",stroke:"currentColor",strokeWidth:1.5}),
+              React.createElement("path",{d:"M2.5 14c.8-2.8 3-4.2 5.5-4.2s4.7 1.4 5.5 4.2",fill:"none",stroke:"currentColor",strokeWidth:1.5,strokeLinecap:"round"})),
+            React.createElement("span",{style:{overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}},dashUser?dashUser:"Name w\u00e4hlen")),
           // v2.75.0: Zustand der Ansicht, jederzeit umschaltbar
           React.createElement("button",{"data-ext-toggle":extView?"on":"off",
             onClick:function(){if(extView)setExtView(false);else setExtAsk(true);},
