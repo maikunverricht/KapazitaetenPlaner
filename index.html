@@ -1964,7 +1964,7 @@ var FLOW_COL_DEFS=[
   {key:"progress", label:"Fortschritt",   w:120}
 ];
 // v3.46.0 (Maik): Spaltengruppen im Flow -- Fortschritt & Status vorn, dann BC, dann FC.
-var FLOW_GRUPPEN=[{k:"stand",n:"Fortschritt & Status"},{k:"bc",n:"Business Case"},{k:"fc",n:"Function Component"}];
+var FLOW_GRUPPEN=[{k:"stand",n:"Fortschritt & Status"},{k:"bc",n:"Base Component"},{k:"fc",n:"Function Component"}];
 var FLOW_GRUPPE={ampel:"stand",fehlt:"stand",progress:"stand",rest:"stand",gesamt:"stand",entw:"stand",predStart:"stand",predDel:"stand",
   bc:"bc",bcWunsch:"bc",bcPlan:"bc",committed:"bc",fc:"fc"};
 var FLOW_COL_BY_KEY={};
@@ -2087,7 +2087,7 @@ function diffPlanSnapshot(snap,releases,employees){
 //   num  = numerisch, str = alphabetisch, date = ISO-Datum, null = nicht sortierbar
 var BC_COL_DEFS=[
   {key:"ampel",   label:"Status",        w:78,  align:"center",sort:"num"},
-  {key:"name",    label:"Business Case", w:250, align:"left",  sort:"str"},
+  {key:"name",    label:"Base Component", w:250, align:"left",  sort:"str"},
   {key:"ziel",    label:"Ziel",          w:104, align:"right", sort:"date"},
   {key:"prognose",label:"Prognose",      w:104, align:"right", sort:"date"},
   {key:"delta",   label:"\u0394 AT",       w:92,  align:"right", sort:"num"},
@@ -2107,7 +2107,7 @@ var DASH_CARD_DEFS=[
   {key:"M1", v:"me", label:"Woran ich gerade arbeite"},
   {key:"M3", v:"me", label:"Rutscht durch Kapazit\u00e4t nach hinten"},
   {key:"M5", v:"me", label:"Ich warte auf"}, // v3.22.0
-  {key:"M6", v:"me", label:"Meine Business Cases"},
+  {key:"M6", v:"me", label:"Meine Base Components"},
   {key:"M7", v:"me", label:"Ich bestimme die Prognose"},
   {key:"M8", v:"me", label:"Restaufwand gegen Kapazit\u00e4t"},
   {key:"M9", v:"me", label:"Wo ich stehe \u00b7 SWE-Phasen"},
@@ -3555,7 +3555,7 @@ var INFO={
   M1:"Deine Workitems, deren geplanter Zeitraum heute einschließt (Start ≤ heute ≤ Ende), sortiert nach Ende. Rechts der Restaufwand (Remaining Effort, sonst Gesamtaufwand).",
   M3:"Workitems, deren Prognose-Ende (capEnd) nach dem geplanten Ende liegt. capEnd: deine freien Stunden je Tag werden nacheinander belegt – früheste BC-Ziele zuerst, dann Planstart; Abwesenheiten und Wochenenden zählen nicht. Rechts die Verschiebung in Arbeitstagen.",
   M5:"Deine Workitems mit einem Vorgänger, der noch nicht closed ist und dessen Ende (capEnd, sonst geplantes Ende) am oder nach deinem Start liegt.",
-  M6:"Business Cases, in denen mindestens ein offenes Workitem von dir liegt. Ampel und Δ AT wie in der BC-Planung: Arbeitstage zwischen Ziel und Prognose (spätestes capEnd aller offenen WIs). Rot = nach dem Ziel, Gelb = höchstens "+DEADLINE_BUFFER+" AT Puffer, Grün = mehr Puffer.",
+  M6:"Base Components, in denen mindestens ein offenes Workitem von dir liegt. Ampel und Δ AT wie in der BC-Planung: Arbeitstage zwischen Ziel und Prognose (spätestes capEnd aller offenen WIs). Rot = nach dem Ziel, Gelb = höchstens "+DEADLINE_BUFFER+" AT Puffer, Grün = mehr Puffer.",
   M7:"BCs, deren Prognose von einem deiner Workitems bestimmt wird – es hat das späteste capEnd im BC.",
   M8:"Restaufwand deiner Workitems (nur Issues mit Status evaluated oder committed) gegen deine Netto-Stunden bis zum nächsten BC-Ziel: Arbeitstage ab heute × Wochenstunden/5, ohne Abwesenheiten.",
   M9:"Restaufwand deiner Workitems je SWE-Phase. Die Phase wird aus dem Workitem-Titel gelesen (SWE.1 … SWE.6).",
@@ -3574,7 +3574,7 @@ var INFO={
   P8:"Offene Workitems ohne Ende oder ohne Start, BCs ohne Zieltermin und offene Workitems mit Restaufwand 0 – solche Sätze verfälschen die Prognose still.",
   // BC-Planung
   "bc.ampel":"Rot = Prognose nach dem Ziel, Gelb = höchstens "+DEADLINE_BUFFER+" Arbeitstage Puffer, Grün = mehr Puffer, Grau = Ziel oder Prognose fehlt.",
-  "bc.name":"Business Case aus ClearQuest (hasMappedRelease). MA = beteiligte Mitarbeiter, FC = Function Components.",
+  "bc.name":"Base Component aus ClearQuest (hasMappedRelease). MA = beteiligte Mitarbeiter, FC = Function Components.",
   "bc.ziel":"Plandatum des BC aus ClearQuest (PlannedDate).",
   "bc.prognose":"Spätestes capEnd aller offenen Workitems des BC. capEnd: Workitems belegen nacheinander die freien Stunden ihres Mitarbeiters (früheste BC-Ziele zuerst, dann Planstart; ohne Wochenenden und Abwesenheiten).",
   "bc.delta":"Arbeitstage zwischen Ziel und Prognose. Positiv = Verzug, negativ = Puffer.",
@@ -5539,7 +5539,7 @@ function buildBriefing(o){
       gr:gruppen(faellig,function(p){var l=late(p);return [l?brWdDay(p.end)+" · Prognose "+brDay(l):brWdDay(p.end),!!l];})}
   ];
 
-  // Business Cases, an denen ich beteiligt bin -- Ampel wie Radar und M6
+  // Base Components, an denen ich beteiligt bin -- Ampel wie Radar und M6
   var bcs=[];
   (o.releases||[]).forEach(function(r){
     var wis=all.filter(function(p){return p.releaseId===r.id&&p.lcs!=="closed";});
@@ -6237,7 +6237,7 @@ function Planungstool(){
   });
   var employees=s_employees[0],setEmployees=s_employees[1];
   var s_releases=useState(function(){
-    var v=safeList("ptool_releases","Business Cases",lsLoad("ptool_releases",null),
+    var v=safeList("ptool_releases","Base Components",lsLoad("ptool_releases",null),
       isPlainObj,healRelease);
     return v!=null?v:DEMO_RELEASES;
   });
@@ -11877,7 +11877,7 @@ function Planungstool(){
             null
           ):Empty("Kein WI wartet auf einen offenen Vorg\u00e4nger.")),
 
-        Card({tag:"M6",title:"Meine Business Cases"},
+        Card({tag:"M6",title:"Meine Base Components"},
           meineBcs.length?mitMehr(meineBcs,5,"M6",function(b,i){
             return React.createElement(Row,{key:b.id,first:i===0,left:AMP[b.ampel],
               text:b.name,right:dLabel(b.delta),color:dColor(b.delta)});
@@ -12107,7 +12107,7 @@ function Planungstool(){
                 text:b.name,right:dLabel(b.delta),color:dColor(b.delta)});
             }),
             Sub(cntR+" rot \u00b7 "+cntA+" gelb \u00b7 "+cntG+" gr\u00fcn von "+bcs.length+" BCs")
-          ):Empty("Keine Business Cases geladen.")),
+          ):Empty("Keine Base Components geladen.")),
 
         Card({tag:"P3",title:"Wer ist \u00fcberlastet"},
           ueber.length?React.createElement("div",null,
