@@ -2,6 +2,16 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.46.0
+
+- Info (i) mit der Berechnungsgrundlage an Dashboard-Kacheln, Spaltenköpfen (BC-Planung, Flow, Bericht), Auslastung (Person, Team, Last je Workitem) und im Workitem-Fenster. Fenster als Portal, Maus/Fokus/Tippen; in Spaltenköpfen erscheint das (i) beim Überfahren (Maik).
+- „Name wechseln“ sitzt in der Kopfleiste neben „Nur meine“ und zeigt den angemeldeten Namen (Maik).
+- Dashboard: Kacheln so hoch wie ihr Inhalt (Mauerwerk-Raster), Titel brechen um, Listen mit „+ n weitere“ statt stillem Abschneiden (Maik).
+- Flow: V-Durchlauf als Ablauf in einer Reihe von links nach rechts (wie Reiter Produktiv im Kontor). Spalten in Gruppen „Fortschritt & Status“ · „Base Component“ · „Function Component“, je Gruppe einklappbar (`ptool_flow_grp_zu`) (Maik).
+- Auslastung: Teamzeile klebt unter dem Zeitkopf bis zum Ende des Teams, Personenzeile darunter bis zum Ende ihrer Aufträge (Maik).
+- „Business Case“ heißt überall **Base Component** (BC) (Maik).
+- Entwurf FC-Versionsfolge: BC mit höherer Version einer FC rückt in der BC-Planung unter den Vorgänger-BC ein („folgt auf 1.120.0 · DPF_Regen 3.4.0 → 3.5.0 · ab <Plandatum>“, rot wenn der Prognose-Start davor liegt); im Flow derselbe Hinweis in der FC-Spalte (Maik).
+
 ## v3.45.0
 
 - Datum überall als JJJJ-MM-TT: eigenes Datumsfeld `DatumFeld` (Text in JJJJ-MM-TT, Kalenderknopf öffnet den Browser-Kalender, TT.MM.JJJJ wird beim Tippen umgewandelt) statt `<input type="date">`, das in englischem Edge MM/TT/JJJJ zeigte. Wochenköpfe, Sprints, Abwesenheiten, Stände, Dashboard-Datum, BC-Kette und Flow zeigen JJJJ-MM-TT (Maik).
