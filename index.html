@@ -2575,7 +2575,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.48.0";
+var APP_VERSION="3.49.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -4569,7 +4569,7 @@ function vlLesekopie(vl,idx,rels,emps,angemeldet,rollen){
           rest:ws.reduce(function(m,w){return m+(w.lcs==="closed"?0:(Number(w.rest)||0));},0),
           workitems:ws.map(function(w){return w.id;}),
           // v3.35.0: je Workitem Bearbeiter, Rest und Termine (Kontor: "Meine Workitems")
-          wis:ws.map(function(w){return {id:w.id,ma:w.ma||"",rest:w.lcs==="closed"?0:(Number(w.rest)||0),start:w.start||"",ende:w.end||"",lcs:w.lcs||""};}),
+          wis:ws.map(function(w){return {id:w.id,ma:w.ma||"",rest:w.lcs==="closed"?0:(Number(w.rest)||0),start:w.start||"",ende:w.end||"",lcs:w.lcs||"",rolle:vlIstReview(w)?"review":"",teil:w.teil||""};}),
           // v3.5.0: im Kontor aussen der Entwickler, innen der Reviewer (je der mit dem meisten Aufwand)
           entwickler:vlHaupt(ws.filter(function(w){return !vlIstReview(w);})),reviewer:vlHaupt(ws.filter(vlIstReview)),
           // v3.36.0: Arbeit und Review getrennt -- das Review ist ein eigener Schritt mit eigenem Status
@@ -13303,7 +13303,9 @@ function Planungstool(){
     });
   }
   // v3.5.0: rolle "review" = zweite Ablage im Schritt; vonRolle = woher der Avatar gezogen wurde
-  function vlZuordnen(iid,k,ma,von,rolle,vonRolle){
+  // v3.49.0 (Maik): teil = Ablaufpunkt aus dem Produktiv-Dashboard ({p:"mod",n:"Modellieren"}).
+  // Je Teilschritt und je Review ein eigenes Workitem; ohne teil wie bisher eines je Schritt und Rolle.
+  function vlZuordnen(iid,k,ma,von,rolle,vonRolle,teil){
     if(!ma)return;
     // v3.38.0: Schritt entfaellt laut Impact-Analyse -> nicht zuordnen
     var wegZ=k?vlZuschnitt(iid)[k]:null;
@@ -13315,11 +13317,13 @@ function Planungstool(){
         vlWisVon(a,von).forEach(function(w){if(w.ma===ma&&w.lcs!=="closed"&&vlIstReview(w)===vrev)delete a.wis[w.id];});
         vlVerteilen(n,a,von);
       }
-      var gleich=function(w){return w.ma===ma&&vlIstReview(w)===rev;};
-      if(k&&!vlWisVon(a,k).some(gleich)&&!vlCqVon(a,k).some(gleich)){
-        var s=VL_SCHRITTE.find(function(x){return x.k===k;}),id=vlWid(n,iid,k+(rev?"R":""),ma);
-        a.wis[id]={id:id,iid:iid,k:k,ma:ma,titel:(rev?"Review ":"")+k+" "+s.n+" · "+titel,h:0,rest:0,start:"",end:"",deps:[],lcs:"new"};
+      var tp=teil&&teil.p?String(teil.p):"";
+      var gleich=function(w){return w.ma===ma&&vlIstReview(w)===rev&&(!tp||(w.teil||"")===tp);};
+      if(k&&!vlWisVon(a,k).some(gleich)&&(tp||!vlCqVon(a,k).some(gleich))){
+        var s=VL_SCHRITTE.find(function(x){return x.k===k;}),id=vlWid(n,iid,k+(tp?"-"+tp:"")+(rev?"R":""),ma);
+        a.wis[id]={id:id,iid:iid,k:k,ma:ma,titel:(rev?"Review ":"")+k+" "+(tp?(teil.n||tp):s.n)+" · "+titel,h:0,rest:0,start:"",end:"",deps:[],lcs:"new"};
         if(rev)a.wis[id].rolle="review";
+        if(tp)a.wis[id].teil=tp;
       }
       if(k)vlVerteilen(n,a,k);
       vlPlanenIn(n,iid,false);
@@ -13365,7 +13369,7 @@ function Planungstool(){
   },[releasesRaw,rawData]);
   // v3.48.0 (Maik): Vormerkungen aus dem Produktiv-Dashboard im Arbeitsplatz uebernehmen.
   // Dort zieht man Mitarbeiter-Avatare auf Schritte; der Arbeitsplatz merkt das in
-  // "wb-produktiv-zuordnung" vor ({Issue:[{k,ma,am}]}). Hier wird daraus ein Planer-Workitem
+  // "wb-produktiv-zuordnung" vor ({Issue:[{k,ma,am,p?,pn?,r?}]}; p/pn/r seit v3.49.0). Hier wird daraus ein Planer-Workitem
   // wie beim Ziehen im V-Durchlauf (vlZuordnen: Aufwand verteilen, grob planen).
   // Uebernommenes, Doppeltes und Ungueltiges faellt aus der Vormerkung; was noch nicht
   // passt (Issue oder Mitarbeiter unbekannt) bleibt stehen.
@@ -13386,9 +13390,12 @@ function Planungstool(){
         if(!bekannt||!e){bleibt.push(x);return;}
         if(vlZuschnitt(iid)[x.k])return;
         var a=vlRef.current.vl&&vlRef.current.vl.auftraege&&vlRef.current.vl.auftraege[iid];
-        var da=a&&(vlWisVon(a,x.k).some(function(w){return w.ma===e.name&&!vlIstReview(w);})||vlCqVon(a,x.k).some(function(w){return w.ma===e.name&&!vlIstReview(w);}));
+        // v3.49.0: x.p = Ablaufpunkt (Teilschritt), x.pn = sein Name, x.r = "review"
+        var rv=x.r==="review",tp=x.p?String(x.p):"";
+        var g=function(w){return w.ma===e.name&&vlIstReview(w)===rv&&(!tp||(w.teil||"")===tp);};
+        var da=a&&(vlWisVon(a,x.k).some(g)||(!tp&&vlCqVon(a,x.k).some(g)));
         if(da)return;
-        vlZuordnen(iid,x.k,e.name);neu++;txt.push(e.name+" \u2192 "+iid+" "+x.k);
+        vlZuordnen(iid,x.k,e.name,null,rv?"review":"",null,tp?{p:tp,n:x.pn||tp}:null);neu++;txt.push(e.name+" \u2192 "+iid+" "+x.k+(tp?" "+(x.pn||tp):"")+(rv?" Review":""));
       });
       if(bleibt.length)rest[iid]=bleibt;
     });

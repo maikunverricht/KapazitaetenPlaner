@@ -2,6 +2,10 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.49.0
+
+- Vormerkungen aus dem Produktiv-Dashboard können jetzt einen Ablaufpunkt (Teilschritt) und die Rolle tragen (`{k,ma,am,p,pn,r}`): Der Planer legt dann je Teilschritt und je Review ein eigenes Workitem an, z. B. „SWE.3 Modellieren“ und „Review SWE.3 Modellieren“. Das Workitem merkt sich den Teil (`teil`), die Lesekopie `wb-kapazitaetenplaner-auftraege` gibt `teil` und `rolle` je Workitem mit aus, damit das Dashboard die Bearbeiter am richtigen Punkt zeigt (Maik).
+
 ## v3.48.0
 
 - Vormerkungen aus dem Produktiv-Dashboard im Arbeitsplatz werden übernommen: Dort zieht man Mitarbeiter-Avatare auf Schritte des V-Durchlaufs, der Arbeitsplatz merkt das in `wb-produktiv-zuordnung` vor (`{Issue:[{k,ma,am}]}`). Beim Start, bei Fokus und sobald sich die Vormerkung ändert, legt der Planer daraus Workitems an wie beim Ziehen im V-Durchlauf (Aufwand verteilen, grob planen) und nimmt sie aus der Vormerkung. Unbekannte Issues oder Mitarbeiter bleiben vorgemerkt; Doppeltes und laut Impact-Analyse entfallene Schritte fallen weg. Ohne Lizenz und im Beispielbetrieb passiert nichts (Maik).
