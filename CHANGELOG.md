@@ -2,6 +2,11 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.50.0
+
+- Neue Lesekopie `wb-kapa-woche` für die Karte „Auslastung diese Woche“ im Produktiv-Dashboard des Arbeitsplatzes: aktuelle Woche Mo–Fr (`kw`, `tage`), je Person Team (Sprint-Team, eigene Zuordnung vor Abteilung), Rolle, Kapazität und geplante Stunden je Tag (wie die Auslastung, vergangene Tage mitgerechnet), Abwesenheit je Tag und die Workitems mit ihren Stunden in dieser Woche. Ausgeblendete Mitarbeiter fehlen (Maik).
+- Lesekopie `wb-kapa-bc` erweitert für die Kachel „BC Planung“: je BC `fcListe` (Name, Ziel, offene und erledigte Workitems, Reststunden), `wocheEnde` (offene Workitems mit Ende in dieser Woche) und `lcs` (Maik).
+
 ## v3.48.0
 
 - Vormerkungen aus dem Produktiv-Dashboard im Arbeitsplatz werden übernommen: Dort zieht man Mitarbeiter-Avatare auf Schritte des V-Durchlaufs, der Arbeitsplatz merkt das in `wb-produktiv-zuordnung` vor (`{Issue:[{k,ma,am}]}`). Beim Start, bei Fokus und sobald sich die Vormerkung ändert, legt der Planer daraus Workitems an wie beim Ziehen im V-Durchlauf (Aufwand verteilen, grob planen) und nimmt sie aus der Vormerkung. Unbekannte Issues oder Mitarbeiter bleiben vorgemerkt; Doppeltes und laut Impact-Analyse entfallene Schritte fallen weg. Ohne Lizenz und im Beispielbetrieb passiert nichts (Maik).

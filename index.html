@@ -2575,7 +2575,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.48.0";
+var APP_VERSION="3.50.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -4365,7 +4365,12 @@ function sprListe(cfg,bis){
   var s=cfg.start,len=(Number(cfg.wochen)||2)*7;
   for(var i=1;i<=520;i++){var e=(cfg.ende&&cfg.ende[i])||sprTag(s,len-1);if(e<s)e=s;out.push({nr:i,start:s,ende:e});if(s>bis)break;s=sprTag(e,1);}
   return out;}
-function sprKap(emp,absMap,von,bis){var am=(absMap&&absMap[emp.id])||{},h=0,d=new Date(von+"T00:00:00"),e=bis;
+/* v3.50.0: aktuelle Woche Mo-Fr (ISO-KW) fuer die Lesekopien wb-kapa-woche und wb-kapa-bc */
+  function kwWoche(jetzt){var d=new Date(jetzt.getFullYear(),jetzt.getMonth(),jetzt.getDate()),wt=(d.getDay()+6)%7;
+    var mo=new Date(d);mo.setDate(d.getDate()-wt);var tage=[];for(var i=0;i<5;i++){var t=new Date(mo);t.setDate(mo.getDate()+i);tage.push(dateStr(t));}
+    var th=new Date(mo);th.setDate(mo.getDate()+3);var j1=new Date(th.getFullYear(),0,4),kw=1+Math.round(((th-j1)/864e5-3+((j1.getDay()+6)%7))/7);
+    return {heute:dateStr(d),mo:tage[0],fr:tage[4],tage:tage,kw:kw};}
+  function sprKap(emp,absMap,von,bis){var am=(absMap&&absMap[emp.id])||{},h=0,d=new Date(von+"T00:00:00"),e=bis;
   while(dateStr(d)<=e){var iso=dateStr(d);if(!isWE(d)&&!am[iso])h+=dailyCapacity(emp);d.setDate(d.getDate()+1);}return h;}
 // v3.33.0 (Maik): "Workitems in Arbeit sollten schon 50 % Aufwand angenommen bekommen",
 // solange kein Rem_Eff gepflegt ist (_remEffH leer; aeltere Daten: Rest = Gesamtaufwand).
@@ -7573,19 +7578,53 @@ function Planungstool(){
   // v3.15.1: Lesekopie der BC-Lieferungen
   useEffect(function(){
     try{
+      var wo=kwWoche(new Date());
       var cap={};(analysis||[]).forEach(function(a){if(a&&a.pkg)cap[a.pkg.id]=a.capEnd||a.pkg.end;});
       var zu={};(closedWis||[]).forEach(function(c){zu[c.bc]=(zu[c.bc]||0)+1;});
       var bcs=(releases||[]).filter(function(r){return r&&r.name&&r.name!=="Sonstige";}).map(function(r){
         var wis=(r.directPackages||[]).slice();(r.components||[]).forEach(function(c){wis=wis.concat(c.packages||[]);});
         var offen=wis.filter(function(p){return p&&p.lcs!=="closed";}),prog="";
         offen.forEach(function(p){var e=cap[p.id]||p.end||"";if(e>prog)prog=e;});
+        // v3.50.0: je FC Fortschritt und Rest, offene WIs mit Ende in dieser Woche (Kachel "BC Planung" im Arbeitsplatz)
+        var fcListe=(r.components||[]).map(function(c){
+          var o=(c.packages||[]).filter(function(p){return p&&p.lcs!=="closed";});
+          var z=(closedWis||[]).filter(function(x){return x.bc===r.name&&x.fc===c.name;}).length;
+          return {name:c.name,ziel:c.dueDate||"",offen:o.length,zu:z,rest:Math.round(o.reduce(function(s,p){return s+sprRest(p);},0))};
+        });
+        var wEnde=offen.filter(function(p){return p.end&&p.end>=wo.mo&&p.end<=wo.fr;}).length;
         return {name:r.name,ziel:r.dueDate||"",prognose:prog,ampel:r.dueDate&&prog?bcAmpel(r.dueDate,prog):"",offen:offen.length,geschlossen:zu[r.name]||0,
-          fcs:(r.components||[]).length};
+          fcs:(r.components||[]).length,lcs:r.lcs||"",fcListe:fcListe,wocheEnde:wEnde};
       });
       if(!bcs.length){localStorage.removeItem("wb-kapa-bc");return;}
       localStorage.setItem("wb-kapa-bc",JSON.stringify({quelle:"kapazitaetenplaner",version:APP_VERSION,updated:new Date().toISOString(),bcs:bcs}));
     }catch(e){}
   },[releases,analysis,closedWis]);
+  // v3.50.0: Lesekopie der Wochenauslastung je Person (Karte "Auslastung diese Woche" im Arbeitsplatz).
+  // Plan je Tag wie die Auslastung (buildLoadMap, vergangene Tage mitgerechnet), Kapazitaet je Tag
+  // ohne Abwesenheit und Feiertag. Team = Sprint-Team (eigene Zuordnung vor Abteilung).
+  useEffect(function(){
+    try{
+      var wo=kwWoche(new Date()),r1=function(v){return Math.round(v*10)/10;};
+      var alle=employees.filter(function(e){return !hiddenEmp[e.name];});
+      if(!alle.length){localStorage.removeItem("wb-kapa-woche");return;}
+      var lm=buildLoadMap(allPkgs,alle,wo.heute,{chargePast:true});
+      var drin=allPkgs.filter(function(p){return p&&p.employee&&p.start&&p.end&&p.start<=wo.fr;}); // ueberfaellige WIs belasten ab heute, daher kein Ende-Filter
+      var leute=alle.map(function(e){
+        var am=(absenceMap&&absenceMap[e.id])||{},m=lm[e.id]||{},hpd=dailyCapacity(e);
+        var wis=drin.filter(function(p){return p.employee===e.id;}).map(function(p){
+          var one=buildLoadMap([p],[e],wo.heute,{chargePast:true})[e.id]||{};
+          var h=wo.tage.reduce(function(s,d){return s+(one[d]||0);},0);
+          return {id:p.id,titel:p.title||"",h:r1(h),bc:p.rn||"",fc:p.cn||"",start:p.start,ende:p.end,lcs:p.lcs||""};
+        }).filter(function(w){return w.h>0;}).sort(function(a,b){return b.h-a.h;});
+        return {id:e.id,name:e.name,rolle:e.role||"",team:sprTeamVon(sprCfg,e),wochenStd:e.weeklyHours||35,
+          kap:wo.tage.map(function(d){return am[d]?0:r1(hpd);}),
+          plan:wo.tage.map(function(d){return r1(m[d]||0);}),
+          abw:wo.tage.map(function(d){return am[d]?String(am[d]):"";}),wis:wis};
+      });
+      localStorage.setItem("wb-kapa-woche",JSON.stringify({quelle:"kapazitaetenplaner",version:APP_VERSION,updated:new Date().toISOString(),
+        heute:wo.heute,kw:wo.kw,tage:wo.tage,teams:sprTeams(sprCfg,alle),leute:leute}));
+    }catch(e){}
+  },[allPkgs,employees,hiddenEmp,absenceMap,sprCfg]);
   // v3.6.0: Lesekopie fuer das Sprint-Widget im Kontor
   useEffect(function(){
     try{
