@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
 <!-- Sicherheitsregel (seit 11.10.2026): Code, Schrift und Daten nur aus dieser Datei bzw.
      derselben Herkunft. Siehe lizenz.md, „Sicherheit der Herkunft“. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; frame-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://login.microsoftonline.com https://graph.microsoft.com; frame-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <style id="wb-schriften">
 /* Eingebettet seit 11.10.2026 statt Google Fonts – kein Aufruf nach draußen.
    Archivo (variabel: Stärke 100–900, Breite 62–125 %) und JetBrains Mono
@@ -22,6 +22,12 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
 </style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script>try{var _t=localStorage.getItem("ptool_theme");document.documentElement.setAttribute("data-theme",_t==="dark"?"dark":"light");}catch(e){}</script>
+  <script>/* Outlook-Anmeldung (v3.47.0): kommt diese Seite im Anmelde-Popup mit ?code=…&state=… zurück, die Antwort
+     an das Hauptfenster weitergeben (gleiche Herkunft, localStorage) und schließen. Die Zeiterfassung startet dann nicht. */
+  (function(){try{var q=new URLSearchParams(location.search),st=q.get('state');if(!st||!(q.get('code')||q.get('error')))return;
+  var p=JSON.parse(localStorage.getItem('ptool_outlook_pkce')||'null');if(!p||p.state!==st)return;window.__olRueck=true;
+  localStorage.setItem('ptool_outlook_antwort',JSON.stringify({state:st,code:q.get('code')||'',error:q.get('error')||'',beschr:q.get('error_description')||'',t:Date.now()}));
+  try{history.replaceState(null,'',location.pathname);}catch(e){}setTimeout(function(){window.close();},80);}catch(e){}})();</script>
   <title>Zeiterfassung · Kontor</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232FA894' stroke-width='2.4' stroke-linecap='round'><circle cx='12' cy='13' r='8'/><path d='M12 9v4l2.5 2.5M9.5 2.5h5'/></svg>">
 <style>
@@ -298,6 +304,29 @@ dialog.zt-dlg[open]{display:flex;flex-direction:column;animation:ztAuf .28s var(
 .zt-treffer i{width:7px;height:7px;border-radius:50%}
 .zt-treffer b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .zt-treffer small{display:block;font-size:12px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Outlook-Termine (v3.47.0) */
+dialog.zt-dlg.ol-dlg{width:min(940px,96vw)}
+.ol-leiste{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.ol-leiste .zt-filter input{width:128px}
+.ol-quelle{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ol-einst[hidden]{display:none}
+.ol-dlg .zt-fehler:empty{display:none}
+.ol-einst{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--film)}
+.ol-reihe{grid-template-columns:2fr 1fr}
+.ol-link{background:none;border:0;padding:0;color:var(--teal-text,var(--teal));text-decoration:underline;font:inherit;min-height:0;cursor:pointer}
+.ol-liste{display:flex;flex-direction:column;gap:4px}
+.ol-z{display:grid;grid-template-columns:28px 118px minmax(0,1fr) minmax(0,300px);gap:10px;align-items:center;padding:8px 10px;border-radius:14px;border:1px solid transparent}
+.ol-z.an{border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:color-mix(in srgb,var(--teal) 8%,transparent)}
+.ol-z.alt{opacity:.6}
+.ol-ck input{width:18px;height:18px;accent-color:var(--teal)}
+.ol-zeit{font-family:var(--mono);font-size:12.5px;color:var(--text-2);font-variant-numeric:tabular-nums}
+.ol-zeit small{display:block;color:var(--text-3)}
+.ol-t{min-width:0}
+.ol-t b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ol-t small{display:block;font-size:12px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ol-sel select{width:100%;height:36px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--glass);font-size:13px}
+.ol-fuss{align-items:center}.ol-fuss small{flex:1;color:var(--text-3);font-size:12.5px}
+@media (max-width:760px){.ol-z{grid-template-columns:28px minmax(0,1fr)}.ol-zeit{grid-column:2}.ol-t,.ol-sel{grid-column:1/-1}}
 .zt-treffer em{font-style:normal;font-family:var(--mono);font-size:11.5px;color:var(--text-2);white-space:nowrap}
 .zt-treffer .heute{color:var(--teal-text,var(--teal));font-weight:700}
 .zt-qs{padding:16px 16px 6px}
@@ -404,6 +433,7 @@ dialog.zt-dlg[open]{display:flex;flex-direction:column;animation:ztAuf .28s var(
   <span class="zt-uhrzeit" id="ztUhrzeit"></span>
   <button type="button" class="zt-knopf" id="ztNach" title="Zeit nachbuchen (Alt+N)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="lang">Nachbuchen</span></button>
   <button type="button" class="zt-knopf" id="ztSuche" title="Workitem suchen und starten (Strg+K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="lang">Suchen</span></button>
+  <button type="button" class="zt-knopf" id="ztOutlook" title="Termine aus Outlook lesen und Issues oder eigenen Aufträgen zuordnen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8.5 14.5l2 2 4-4"/></svg><span class="lang">Outlook</span></button>
   <div class="zt-menue">
     <button type="button" class="zt-knopf" id="ztMehr" aria-haspopup="true" aria-expanded="false"><span class="lang">Export</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 20h14"/></svg></button>
     <div class="zt-auf" id="ztMehrAuf" hidden>
@@ -1818,6 +1848,7 @@ function inhalt(){
 function rundKnoepfe(){ $('#ztRund').innerHTML = ROUND.map(function(r){ return '<button type="button" data-round="' + r.key + '" aria-pressed="' + (S.cfg.round === r.key) + '">' + r.label + '</button>'; }).join(''); }
 function einstMenue(){
   $('#ztEinstAuf').innerHTML = '<button type="button" data-ein="konten"><b>Eigene Aufträge</b><small>Abrechnungsnummern für Meetings, Support … (' + S.accounts.length + ')</small></button>'
+    + '<button type="button" data-ein="outlook"><b>Outlook-Verbindung</b><small>' + (olCfg().clientId ? 'App-Registrierung eingetragen' : 'Client-ID für das Laden der Termine') + '</small></button>'
     + '<button type="button" data-ein="idle"><b>Pause bei Inaktivität: ' + (S.cfg.idleOn ? S.cfg.idleMin + ' min' : 'aus') + '</b><small>Timer hält an, wenn länger keine Eingabe kommt</small></button>'
     + '<hr><button type="button" data-ein="name"><b>Angemeldet: ' + esc(user() || '—') + '</b><small>' + (S.lk && S.lk.angemeldet ? 'aus dem KapazitätenPlaner' : 'Namen für heute eintragen') + '</small></button>'
     + '<button type="button" data-ein="alle"><b>' + (S.ext ? 'Nur meine Zeiten' : 'Alle Mitarbeiter sehen …') + '</b><small>' + (S.ext ? 'Erweiterte Ansicht beenden' : 'Erweiterte Ansicht mit Freischaltcode') + '</small></button>';
@@ -2002,6 +2033,7 @@ function binden(){
   $$('.zt-reiter [data-tab]').forEach(function(b){ b.onclick = function(){ tab(b.dataset.tab); }; });
   $('#ztNach').onclick = function(){ bearbeiten(); };
   $('#ztSuche').onclick = suche;
+  $('#ztOutlook').onclick = function(){ olFenster(); };
   function menue(knopf, auf){ $(knopf).onclick = function(e){ e.stopPropagation(); var x = $(auf), an = x.hidden; $$('.zt-auf').forEach(function(m){ m.hidden = true; });
     $$('.zt-menue > .zt-knopf').forEach(function(k){ k.setAttribute('aria-expanded', 'false'); }); x.hidden = !an; $(knopf).setAttribute('aria-expanded', String(an)); }; }
   menue('#ztMehr', '#ztMehrAuf'); menue('#ztEinst', '#ztEinstAuf');
@@ -2010,7 +2042,7 @@ function binden(){
     var x = e.target.closest('[data-ex]'); if (x){ $('#ztMehrAuf').hidden = true; x.dataset.ex === 'csv' ? csv() : xlsx(); return; }
     var r = e.target.closest('[data-round]'); if (r){ setCfg(Object.assign({}, S.cfg, { round:r.dataset.round })); rundKnoepfe(); } });
   $('#ztEinstAuf').addEventListener('click', function(e){ var b = e.target.closest('[data-ein]'); if (!b) return; $('#ztEinstAuf').hidden = true;
-    ({ konten:konten, idle:idleFenster, name:nameFenster, alle:extFenster })[b.dataset.ein](); });
+    ({ konten:konten, idle:idleFenster, name:nameFenster, alle:extFenster, outlook:function(){ olFenster({ einst:true }); } })[b.dataset.ein](); });
   $('#ztInhalt').addEventListener('click', function(e){
     var t;
     if ((t = e.target.closest('[data-start]'))){ var w = WIB[t.dataset.start]; if (w){ starten(w); toast('Läuft auf ' + (wiLabel(w.title, w.bc, w.fc) || w.id)); } return; }
@@ -2048,6 +2080,341 @@ function binden(){
 }
 function tab(t){ S.tab = t; try { localStorage.setItem(K.TAB, t); } catch (e) {} inhalt(); }
 
+/* ── Outlook-Termine zuordnen (v3.47.0) ─────────────────────
+   Liest die Termine eines Tages oder einer Woche aus Outlook und schlägt je Termin
+   ein Buchungsziel vor: eigenes Issue, Workitem oder eigener Auftrag. Gebucht wird
+   erst nach Bestätigung, als Nachbuchung mit Von/Bis des Termins.
+   Quellen:
+     Microsoft Graph  Anmeldung im Popup (OAuth 2.0 Code-Flow mit PKCE, ohne Server),
+                      Recht Calendars.Read. Braucht eine App-Registrierung in Entra ID
+                      (Plattform „Single-page application“, Redirect-URI = diese Seite).
+                      Token nur in sessionStorage, Termine nur im Speicher.
+     ICS-Datei        Outlook → Kalender speichern (.ics). Einfache Serien (RRULE) werden
+                      im gewählten Zeitraum aufgelöst, Zeiten mit TZID gelten als Ortszeit.
+   Speicher:
+     ptool_outlook_cfg    {clientId, tenant}
+     ptool_outlook_lern   {<Betreff normalisiert>: wiId}  – bestätigte Zuordnungen
+     ptool_outlook_pkce   laufende Anmeldung (state, verifier) – nur bis zur Antwort
+     ptool_outlook_antwort  Antwort des Popups (code/error) – nur bis zur Übernahme
+   Buchungen tragen `outlook:<Schlüssel>`, damit ein Termin nicht doppelt gebucht wird. */
+var OL = { CFG:'ptool_outlook_cfg', LERN:'ptool_outlook_lern', PKCE:'ptool_outlook_pkce', ANTW:'ptool_outlook_antwort', TOK:'ptool_outlook_token',
+  SCOPE:'https://graph.microsoft.com/Calendars.Read offline_access', GRAPH:'https://graph.microsoft.com/v1.0' };
+function olCfg(){ var c = lies(OL.CFG, null) || {}; return { clientId:String(c.clientId || '').trim(), tenant:String(c.tenant || '').trim() || 'organizations' }; }
+function olRedirect(){ return location.origin + location.pathname; }
+function olB64(buf){ var s = '', b = new Uint8Array(buf); for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function olZufall(n){ var a = new Uint8Array(n); crypto.getRandomValues(a); return olB64(a); }
+function olTokLesen(){ try { var t = JSON.parse(sessionStorage.getItem(OL.TOK) || 'null'); return t && t.at ? t : null; } catch (e) { return null; } }
+function olTokSchreiben(t){ try { if (t) sessionStorage.setItem(OL.TOK, JSON.stringify(t)); else sessionStorage.removeItem(OL.TOK); } catch (e) {} }
+function olTokenAntwort(j){
+  if (!j || !j.access_token) throw new Error((j && (j.error_description || j.error)) || 'Keine Antwort vom Anmeldedienst');
+  var t = { at:j.access_token, rt:j.refresh_token || '', exp:Date.now() + ((+j.expires_in || 3600) - 120) * 1000 };
+  olTokSchreiben(t); return t;
+}
+function olTokenHolen(body){
+  var c = olCfg();
+  return fetch('https://login.microsoftonline.com/' + encodeURIComponent(c.tenant) + '/oauth2/v2.0/token', { method:'POST',
+    headers:{ 'Content-Type':'application/x-www-form-urlencoded' }, body:new URLSearchParams(Object.assign({ client_id:c.clientId, scope:OL.SCOPE }, body)).toString() })
+    .then(function(r){ return r.json(); }).then(olTokenAntwort);
+}
+/* Anmeldung im Popup. Die Seite im Popup legt code/state in ptool_outlook_antwort ab (Kopf-Skript) und schließt sich. */
+function olAnmelden(){
+  var c = olCfg(); if (!c.clientId) return Promise.reject(new Error('Erst die Client-ID der App-Registrierung eintragen.'));
+  if (!window.crypto || !crypto.subtle) return Promise.reject(new Error('Der Browser kann hier keine sichere Anmeldung (crypto.subtle fehlt).'));
+  var state = olZufall(16), ver = olZufall(48);
+  /* Popup sofort öffnen (im Klick), die Adresse folgt nach dem Hash – sonst blockt der Browser. */
+  var pop = window.open('', 'ztOutlookLogin', 'width=520,height=680');
+  if (!pop) return Promise.reject(new Error('Das Anmeldefenster wurde blockiert – Popups für diese Seite erlauben.'));
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(ver)).then(function(h){
+    schreib(OL.PKCE, { state:state, ver:ver, t:Date.now() }); try { localStorage.removeItem(OL.ANTW); } catch (e) {}
+    pop.location.href = 'https://login.microsoftonline.com/' + encodeURIComponent(c.tenant) + '/oauth2/v2.0/authorize?' + new URLSearchParams({
+      client_id:c.clientId, response_type:'code', redirect_uri:olRedirect(), response_mode:'query', scope:OL.SCOPE,
+      state:state, code_challenge:olB64(h), code_challenge_method:'S256' }).toString();
+    return new Promise(function(ok, fail){
+      var t0 = Date.now(), iv = setInterval(pruefen, 400);
+      function ende(){ clearInterval(iv); window.removeEventListener('storage', pruefen); try { localStorage.removeItem(OL.PKCE); localStorage.removeItem(OL.ANTW); } catch (e) {} }
+      function pruefen(){
+        var a = lies(OL.ANTW, null);
+        if (a && a.state === state){ ende(); try { pop.close(); } catch (e) {}
+          if (a.error) { fail(new Error(a.beschr || a.error)); return; }
+          olTokenHolen({ grant_type:'authorization_code', code:a.code, redirect_uri:olRedirect(), code_verifier:ver }).then(ok, fail); return; }
+        if (Date.now() - t0 > 300000){ ende(); fail(new Error('Anmeldung abgebrochen (Zeit abgelaufen).')); }
+      }
+      window.addEventListener('storage', pruefen);
+    });
+  });
+}
+function olToken(neu){
+  var t = olTokLesen();
+  if (!neu && t && t.exp > Date.now()) return Promise.resolve(t);
+  if (t && t.rt) return olTokenHolen({ grant_type:'refresh_token', refresh_token:t.rt }).catch(function(){ olTokSchreiben(null); return olAnmelden(); });
+  return olAnmelden();
+}
+function olGraph(url, nochmal){
+  return olToken(false).then(function(t){
+    return fetch(url, { headers:{ Authorization:'Bearer ' + t.at, Prefer:'outlook.timezone="UTC"' } }).then(function(r){
+      if (r.status === 401 && !nochmal){ var x = olTokLesen(); if (x) { x.exp = 0; olTokSchreiben(x); } return olGraph(url, true); }
+      if (r.status === 403) throw new Error('Kein Zugriff auf den Kalender (403) – die App braucht das Recht Calendars.Read, ggf. mit Zustimmung der IT.');
+      if (!r.ok) throw new Error('Outlook antwortet mit ' + r.status);
+      return r.json(); });
+  });
+}
+function olGraphZeit(z){ if (!z || !z.dateTime) return NaN; var s = String(z.dateTime).replace(/(\.\d{3})\d+$/, '$1');
+  return /UTC/i.test(z.timeZone || 'UTC') ? Date.parse(s + 'Z') : new Date(s).getTime(); }
+function olGraphLaden(von, bis){
+  var url = OL.GRAPH + '/me/calendarView?' + new URLSearchParams({ startDateTime:new Date(von).toISOString(), endDateTime:new Date(bis).toISOString(),
+    '$select':'id,subject,start,end,isAllDay,showAs,isCancelled,categories,bodyPreview,location,isOrganizer,responseStatus', '$orderby':'start/dateTime', '$top':'200' }).toString();
+  var alle = [], n = 0;
+  function seite(u){ return olGraph(u).then(function(j){ alle = alle.concat(j.value || []); if (j['@odata.nextLink'] && ++n < 10) return seite(j['@odata.nextLink']); return alle; }); }
+  return seite(url).then(function(l){ return l.map(function(e){
+    var rs = e.responseStatus && e.responseStatus.response;
+    return { key:'g:' + e.id, titel:e.subject || '(ohne Betreff)', von:olGraphZeit(e.start), bis:olGraphZeit(e.end), ganztags:!!e.isAllDay,
+      frei:e.showAs === 'free' || rs === 'declined', abgesagt:!!e.isCancelled || rs === 'declined', ort:(e.location && e.location.displayName) || '',
+      kat:Array.isArray(e.categories) ? e.categories : [], text:e.bodyPreview || '' }; }); });
+}
+
+/* ICS: entfalten, Eigenschaften lesen, einfache Serien auflösen */
+function icsText(s){ return String(s || '').replace(/\\n/gi, '\n').replace(/\\([,;\\])/g, '$1'); }
+function icsZeit(p){
+  if (!p) return null; var v = String(p.wert || '').trim(), m;
+  if ((m = /^(\d{4})(\d{2})(\d{2})$/.exec(v))) return { ms:new Date(+m[1], +m[2] - 1, +m[3]).getTime(), tag:true };
+  if ((m = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})?(Z)?$/.exec(v))){
+    var a = [+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)];
+    return { ms:m[7] ? Date.UTC.apply(null, a) : new Date(a[0], a[1], a[2], a[3], a[4], a[5]).getTime(), tag:false }; }
+  return null;
+}
+function icsDauer(s){ var m = /^([+-])?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(String(s || '').trim()); if (!m) return 0;
+  return (m[1] === '-' ? -1 : 1) * (((+m[2] || 0) * 7 + (+m[3] || 0)) * 864e5 + (+m[4] || 0) * 36e5 + (+m[5] || 0) * 6e4 + (+m[6] || 0) * 1e3); }
+function icsLesen(txt){
+  var zeilen = String(txt || '').replace(/\r\n?/g, '\n').replace(/\n[ \t]/g, '').split('\n'), evs = [], cur = null, tiefe = 0;
+  zeilen.forEach(function(z){
+    if (/^BEGIN:VEVENT/i.test(z)){ cur = { p:{}, ex:[] }; tiefe = 0; return; }
+    if (!cur) return;
+    if (/^BEGIN:/i.test(z)){ tiefe++; return; } if (/^END:VEVENT/i.test(z)){ evs.push(cur); cur = null; return; } if (/^END:/i.test(z)){ tiefe--; return; }
+    if (tiefe > 0) return; /* VALARM o. Ä. */
+    var i = z.indexOf(':'); if (i < 0) return;
+    var kopf = z.slice(0, i).split(';'), name = kopf[0].toUpperCase(), par = {};
+    kopf.slice(1).forEach(function(x){ var j = x.indexOf('='); if (j > 0) par[x.slice(0, j).toUpperCase()] = x.slice(j + 1); });
+    var e = { wert:z.slice(i + 1), par:par };
+    if (name === 'EXDATE') e.wert.split(',').forEach(function(w){ var t = icsZeit({ wert:w }); if (t) cur.ex.push(t.ms); });
+    else cur.p[name] = e;
+  });
+  return evs;
+}
+var ICS_TAG = { MO:1, TU:2, WE:3, TH:4, FR:5, SA:6, SU:0 };
+function icsSerie(rr, start, bis){
+  var r = {}; String(rr || '').split(';').forEach(function(x){ var j = x.indexOf('='); if (j > 0) r[x.slice(0, j).toUpperCase()] = x.slice(j + 1).toUpperCase(); });
+  var f = r.FREQ, iv = Math.max(1, +r.INTERVAL || 1), cnt = +r.COUNT || 0, bisR = r.UNTIL ? (icsZeit({ wert:r.UNTIL }) || {}).ms : null;
+  var s0 = new Date(start), tag0 = new Date(s0.getFullYear(), s0.getMonth(), s0.getDate()), ende = bisR != null ? Math.min(bis, bisR + 864e5) : bis;
+  var byday = r.BYDAY ? r.BYDAY.split(',').map(function(x){ var m = /^([+-]?\d+)?(MO|TU|WE|TH|FR|SA|SU)$/.exec(x); return m ? { n:m[1] ? +m[1] : 0, d:ICS_TAG[m[2]] } : null; }).filter(Boolean) : [];
+  var bymd = r.BYMONTHDAY ? r.BYMONTHDAY.split(',').map(Number) : [];
+  var mo0 = function(d){ var x = new Date(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+  var w0 = mo0(tag0).getTime(), out = [], n = 0, d = new Date(tag0), g = 0;
+  if (['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY'].indexOf(f) < 0) return [start];
+  while (d.getTime() < ende && g++ < 20000){
+    var ok = false, tage = Math.round((d - tag0) / 864e5);
+    if (f === 'DAILY') ok = tage % iv === 0 && (!byday.length || byday.some(function(b){ return b.d === d.getDay(); }));
+    else if (f === 'WEEKLY'){ var wo = Math.round((mo0(d).getTime() - w0) / (7 * 864e5));
+      ok = wo % iv === 0 && (byday.length ? byday.some(function(b){ return b.d === d.getDay(); }) : d.getDay() === tag0.getDay()); }
+    else if (f === 'MONTHLY'){ var mo = (d.getFullYear() - tag0.getFullYear()) * 12 + d.getMonth() - tag0.getMonth();
+      if (mo % iv === 0){
+        if (bymd.length) ok = bymd.indexOf(d.getDate()) >= 0;
+        else if (byday.length){ var letzt = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(), nr = Math.ceil(d.getDate() / 7), nrH = -Math.ceil((letzt - d.getDate() + 1) / 7);
+          ok = byday.some(function(b){ return b.d === d.getDay() && (!b.n || b.n === nr || b.n === nrH); }); }
+        else ok = d.getDate() === tag0.getDate(); } }
+    else if (f === 'YEARLY') ok = (d.getFullYear() - tag0.getFullYear()) % iv === 0 && d.getMonth() === tag0.getMonth() && d.getDate() === tag0.getDate();
+    if (ok){ var t = new Date(d.getFullYear(), d.getMonth(), d.getDate(), s0.getHours(), s0.getMinutes(), s0.getSeconds()).getTime();
+      if (t >= start){ n++; if (cnt && n > cnt) break; out.push(t); } }
+    d.setDate(d.getDate() + 1);
+  }
+  return out;
+}
+function icsTermine(txt, von, bis){
+  var roh = icsLesen(txt), ersetzt = {}, out = [];
+  roh.forEach(function(e){ var rid = icsZeit(e.p['RECURRENCE-ID']); if (rid && e.p.UID) ersetzt[e.p.UID.wert + '@' + rid.ms] = 1; });
+  roh.forEach(function(e){
+    var a = icsZeit(e.p.DTSTART); if (!a) return;
+    var b = icsZeit(e.p.DTEND), dauer = b ? b.ms - a.ms : (e.p.DURATION ? icsDauer(e.p.DURATION.wert) : (a.tag ? 864e5 : 0));
+    var uid = e.p.UID ? e.p.UID.wert : uid0(e), status = e.p.STATUS ? e.p.STATUS.wert.toUpperCase() : '', busy = e.p['X-MICROSOFT-CDO-BUSYSTATUS'] ? e.p['X-MICROSOFT-CDO-BUSYSTATUS'].wert.toUpperCase() : '';
+    var starts = e.p.RRULE && !e.p['RECURRENCE-ID'] ? icsSerie(e.p.RRULE.wert, a.ms, bis) : [a.ms];
+    starts.forEach(function(s){
+      if (s + dauer <= von || s >= bis) return;
+      if (e.p.RRULE && (ersetzt[uid + '@' + s] || e.ex.indexOf(s) >= 0)) return;
+      out.push({ key:'i:' + uid + '@' + s, titel:icsText(e.p.SUMMARY && e.p.SUMMARY.wert) || '(ohne Betreff)', von:s, bis:s + dauer, ganztags:a.tag,
+        frei:busy === 'FREE' || (e.p.TRANSP && /TRANSPARENT/i.test(e.p.TRANSP.wert) && !busy), abgesagt:status === 'CANCELLED',
+        ort:icsText(e.p.LOCATION && e.p.LOCATION.wert), kat:e.p.CATEGORIES ? icsText(e.p.CATEGORIES.wert).split(',').map(function(x){ return x.trim(); }).filter(Boolean) : [],
+        text:icsText(e.p.DESCRIPTION && e.p.DESCRIPTION.wert).slice(0, 2000) });
+    });
+  });
+  return out.sort(function(x, y){ return x.von - y.von; });
+  function uid0(e){ return (e.p.SUMMARY ? e.p.SUMMARY.wert : '') + '|' + (e.p.DTSTART ? e.p.DTSTART.wert : ''); }
+}
+
+/* Zuordnung: gelernte Betreffe, IDs im Termin, Kategorie, gemeinsame Wörter */
+var OL_STOP = ' und oder der die das den dem des ein eine einer mit fuer von vom zum zur bei auf aus nach ueber unter the and for with from meeting termin besprechung call teams online abstimmung kurz '
+  + 'woche heute morgen re aw wg fw fwd abgesagt canceled cancelled ';
+function olNorm(s){ return String(s || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, ' ').trim(); }
+function olWoerter(s){ var m = {}; olNorm(s).split(' ').forEach(function(w){ if (w.length >= 3 && OL_STOP.indexOf(' ' + w + ' ') < 0) m[w] = 1; }); return Object.keys(m); }
+function olBetreff(s){ return olNorm(String(s || '').replace(/^\s*((re|aw|wg|fw|fwd|abgesagt|canceled|cancelled|absage)\s*:\s*)+/i, '')); }
+function olZiele(){
+  var out = [], da = {};
+  function dazu(z){ if (!z.wiId || da[z.wiId]) return; da[z.wiId] = 1; out.push(z); }
+  meineIssues().forEach(function(x){ var a = (S.lk && S.lk.auftraege || []).filter(function(y){ return y.id === x.id; })[0] || {};
+    dazu({ art:'iss', wiId:x.wiId, wiTitle:x.wiTitle, bc:x.bc, fc:x.fc, titel:x.titel, sub:x.sub, ids:[x.id, x.wiId !== x.id ? x.wiId : ''], wort:x.titel + ' ' + (a.bc || '') + ' ' + (x.bc || '') + ' ' + (x.fc || '') }); });
+  eigeneAuftraege().forEach(function(x){ var ac = acctOf(x.wiId) || {};
+    dazu({ art:'acc', wiId:x.wiId, wiTitle:x.wiTitle, bc:x.bc, fc:x.fc, titel:x.titel, sub:x.sub, ids:[ac.number || ''], kat:[ac.label, ac.group, ac.number], wort:(ac.label || '') + ' ' + (ac.group || '') }); });
+  offeneWis().forEach(function(w){ if (w.isAcct) return;
+    dazu({ art:'wi', wiId:w.id, wiTitle:w.title, bc:w.bc, fc:w.fc, titel:wiLabel(w.title, w.bc, w.fc) || w.title || w.id, sub:w.id + ' · ' + w.bc + (w.fc ? ' / ' + w.fc : ''), ids:[w.id], wort:w.title + ' ' + w.bc + ' ' + w.fc }); });
+  out.forEach(function(z){ z.ids = z.ids.filter(function(i){ return String(i || '').length >= 3; }).map(function(i){ return String(i).toLowerCase(); }); z.w = olWoerter(z.wort); });
+  return out;
+}
+function olVorschlaege(ev, ziele, lern){
+  var roh = (ev.titel + ' ' + ev.ort + ' ' + ev.kat.join(' ') + ' ' + ev.text).toLowerCase(), wt = olWoerter(ev.titel + ' ' + ev.kat.join(' ')), wb = olWoerter(ev.ort + ' ' + ev.text);
+  var gel = lern[olBetreff(ev.titel)], katN = ev.kat.map(olNorm);
+  var res = ziele.map(function(z){
+    if (gel && gel === z.wiId) return { z:z, s:100, warum:'schon so gebucht' };
+    for (var i = 0; i < z.ids.length; i++){ var e = z.ids[i].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      if (new RegExp('(^|[^a-z0-9])' + e + '($|[^a-z0-9])').test(roh)) return { z:z, s:90, warum:'ID ' + z.ids[i].toUpperCase() + ' im Termin' }; }
+    if (z.kat && katN.length && z.kat.some(function(k){ return k && katN.indexOf(olNorm(k)) >= 0; })) return { z:z, s:80, warum:'Kategorie' };
+    var hitT = wt.filter(function(w){ return z.w.indexOf(w) >= 0; }), hitB = wb.filter(function(w){ return z.w.indexOf(w) >= 0 && hitT.indexOf(w) < 0; });
+    if (!hitT.length && hitB.length < 2) return null;
+    var s = Math.round(70 * Math.min(1, (2 * hitT.length + hitB.length) / (2 * Math.max(1, Math.min(wt.length, z.w.length)))));
+    return s >= 20 ? { z:z, s:s, warum:'Wörter: ' + hitT.concat(hitB).slice(0, 3).join(', ') } : null;
+  }).filter(Boolean);
+  return res.sort(function(a, b){ return b.s - a.s; }).slice(0, 5);
+}
+
+/* Fenster */
+function olFenster(o){
+  o = o || {};
+  var ziele = olZiele(), zielB = {}, lern = lies(OL.LERN, {}) || {}, evs = [], quelle = '', laedt = false, zr = { art:'heute', tag:heute() };
+  ziele.forEach(function(z){ zielB[z.wiId] = z; });
+  var d = dlg('ztOlDlg', '<div class="zt-dk"><h2>Termine aus Outlook</h2><button type="button" class="zt-knopf" data-ol-einst aria-expanded="false">⚙ Verbindung</button><button type="button" class="zt-knopf rund" data-zu aria-label="Schließen">✕</button></div>'
+    + '<div class="zt-di"><div class="ol-einst" data-ol-cfg hidden></div>'
+    + '<div class="ol-leiste"><div class="zt-filter" role="group" aria-label="Zeitraum"><button type="button" class="zt-knopf" data-ol-zr="heute">Heute</button><button type="button" class="zt-knopf" data-ol-zr="gestern">Gestern</button><button type="button" class="zt-knopf" data-ol-zr="woche">Diese Woche</button>'
+    + '<input type="text" inputmode="numeric" maxlength="10" placeholder="JJJJ-MM-TT" aria-label="Tag" data-ol-tag spellcheck="false" autocomplete="off"></div>'
+    + '<div class="ol-quelle"><button type="button" class="zt-knopf tuerkis" data-ol-laden>Aus Outlook laden</button><button type="button" class="zt-knopf" data-ol-ics>ICS-Datei …</button><input type="file" accept=".ics,text/calendar" data-ol-datei hidden></div></div>'
+    + '<p class="zt-fehler" data-fehler></p><div data-ol-liste></div></div>'
+    + '<div class="zt-df ol-fuss"><small data-ol-summe></small><button type="button" class="zt-knopf" data-zu>Schließen</button><button type="button" class="zt-knopf voll" data-ol-buchen disabled>Buchen</button></div>');
+  d.classList.add('ol-dlg');
+  var fe = $('[data-fehler]', d), ics = '';
+  function fehler(t){ fe.textContent = t || ''; }
+  function bereich(){
+    var h = lokal(heute()), a, b;
+    if (zr.art === 'gestern'){ a = new Date(h); a.setDate(a.getDate() - 1); b = new Date(h); }
+    else if (zr.art === 'woche'){ a = new Date(h); a.setDate(a.getDate() - ((a.getDay() + 6) % 7)); b = new Date(a); b.setDate(b.getDate() + 7); }
+    else if (zr.art === 'tag'){ a = lokal(zr.tag); b = new Date(a); b.setDate(b.getDate() + 1); }
+    else { a = new Date(h); b = new Date(h); b.setDate(b.getDate() + 1); }
+    return { von:a.getTime(), bis:b.getTime() };
+  }
+  function zrZeigen(){ $$('[data-ol-zr]', d).forEach(function(b){ b.classList.toggle('an', b.dataset.olZr === zr.art); }); $('[data-ol-tag]', d).value = zr.art === 'tag' ? zr.tag : ''; }
+  function cfgZeigen(){
+    var c = olCfg(), t = olTokLesen(), box = $('[data-ol-cfg]', d);
+    box.innerHTML = '<p class="fa-unter" style="margin:0">Einmalig: in Entra ID (Azure) eine App registrieren – Plattform <b>Single-page application</b>, Redirect-URI unten, '
+      + 'API-Berechtigung <b>Microsoft Graph · Delegiert · Calendars.Read</b>. Die Client-ID hier eintragen. Ohne Registrierung geht der Weg über die ICS-Datei.</p>'
+      + '<div class="zt-reihe ol-reihe"><label class="zt-feld"><span>Client-ID (Anwendungs-ID)</span><input data-ol-cid value="' + esc(c.clientId) + '" placeholder="00000000-0000-0000-0000-000000000000" spellcheck="false" autocomplete="off"></label>'
+      + '<label class="zt-feld"><span>Mandant</span><input data-ol-ten value="' + esc(c.tenant) + '" placeholder="organizations" spellcheck="false" autocomplete="off"></label></div>'
+      + '<label class="zt-feld"><span>Redirect-URI (so in der App-Registrierung eintragen)</span><input readonly value="' + esc(olRedirect()) + '" data-ol-uri></label>'
+      + '<div class="ol-quelle"><button type="button" class="zt-knopf voll" data-ol-sichern>Speichern</button>' + (t ? '<button type="button" class="zt-knopf" data-ol-ab>Abmelden</button>' : '')
+      + '<small class="fa-unter">' + (t ? 'Angemeldet für diese Sitzung.' : 'Nicht angemeldet.') + ' Gelernte Zuordnungen: ' + Object.keys(lern).length
+      + (Object.keys(lern).length ? ' · <button type="button" class="ol-link" data-ol-vergessen>vergessen</button>' : '') + '</small></div>';
+  }
+  function cfgAuf(an){ var box = $('[data-ol-cfg]', d); box.hidden = !an; $('[data-ol-einst]', d).setAttribute('aria-expanded', String(an)); if (an) cfgZeigen(); }
+  function gebucht(){ var m = {}; S.entries.forEach(function(e){ if (e.outlook) m[e.outlook] = (m[e.outlook] || '') || (WIB[e.wiId] ? wiLabel(WIB[e.wiId].title, WIB[e.wiId].bc, WIB[e.wiId].fc) : e.wiTitle || e.wiId); }); return m; }
+  function vorbereiten(liste){
+    var gb = gebucht();
+    evs = liste.filter(function(e){ return !isNaN(e.von) && !isNaN(e.bis); }).map(function(e){
+      var v = olVorschlaege(e, ziele, lern), best = v[0] && v[0].s >= 40 ? v[0] : null;
+      e.v = v; e.sel = best ? best.z.wiId : ''; e.warum = best ? best.warum : ''; e.gebucht = gb[e.key] || '';
+      e.kommt = !e.ganztags && e.bis > Date.now();
+      e.an = !!best && !e.gebucht && !e.ganztags && !e.frei && !e.abgesagt && !e.kommt && e.bis > e.von; return e; });
+  }
+  function opt(z, sel, zus){ return '<option value="' + esc(z.wiId) + '"' + (z.wiId === sel ? ' selected' : '') + '>' + esc((zus ? zus + ' ' : '') + z.titel + ' – ' + z.sub) + '</option>'; }
+  function auswahl(e, i){
+    var vor = e.v.map(function(x){ return x.z.wiId; }), gr = { iss:'Meine Issues', acc:'Eigene Aufträge', wi:'Meine Workitems' };
+    var h = '<select data-ol-sel="' + i + '" aria-label="Buchen auf"><option value="">— nicht buchen —</option>';
+    if (e.v.length) h += '<optgroup label="Vorschläge">' + e.v.map(function(x){ return opt(x.z, e.sel, x.s + ' %'); }).join('') + '</optgroup>';
+    ['acc', 'iss', 'wi'].forEach(function(a){ var l = ziele.filter(function(z){ return z.art === a && vor.indexOf(z.wiId) < 0; });
+      if (l.length) h += '<optgroup label="' + gr[a] + '">' + l.map(function(z){ return opt(z, e.sel); }).join('') + '</optgroup>'; });
+    return h + '</select>';
+  }
+  function zeit(e){ var a = new Date(e.von), b = new Date(e.bis), r = bereich(), mehr = r.bis - r.von > 864e5;
+    if (e.ganztags) return (mehr ? a.toLocaleDateString('de-DE', { weekday:'short', day:'2-digit', month:'2-digit' }) + ' · ' : '') + 'ganztags';
+    return (mehr ? a.toLocaleDateString('de-DE', { weekday:'short', day:'2-digit', month:'2-digit' }) + ' · ' : '') + pad(a.getHours()) + ':' + pad(a.getMinutes()) + '–' + pad(b.getHours()) + ':' + pad(b.getMinutes()); }
+  function liste(){
+    var box = $('[data-ol-liste]', d);
+    if (laedt){ box.innerHTML = '<p class="zt-leer">Termine werden geladen …</p>'; summe(); return; }
+    if (!quelle){ box.innerHTML = '<p class="zt-leer">Zeitraum wählen, dann <b>Aus Outlook laden</b> oder eine <b>ICS-Datei</b> aus Outlook öffnen.<br>Vorschläge kommen aus deinen Issues, Workitems und eigenen Aufträgen – gebucht wird erst, wenn du bestätigst.</p>'; summe(); return; }
+    if (!evs.length){ box.innerHTML = '<p class="zt-leer">Keine Termine in diesem Zeitraum.</p>'; summe(); return; }
+    box.innerHTML = '<div class="ol-liste">' + evs.map(function(e, i){
+      var hin = [e.ort, e.kat.join(', ')].filter(Boolean).join(' · '), tags = [];
+      if (e.gebucht) tags.push('<span class="zt-pill tuerkis" title="Schon gebucht auf ' + esc(e.gebucht) + '">gebucht</span>');
+      if (e.ganztags) tags.push('<span class="zt-pill">ganztags</span>');
+      if (e.abgesagt) tags.push('<span class="zt-pill">abgesagt</span>'); else if (e.frei) tags.push('<span class="zt-pill">frei</span>');
+      if (e.kommt && !e.gebucht) tags.push('<span class="zt-pill" title="Termin ist noch nicht vorbei – bei Bedarf selbst anhaken">kommt noch</span>');
+      if (e.sel && e.warum && !e.gebucht) tags.push('<span class="zt-pill amber" title="Warum dieser Vorschlag">' + esc(e.warum) + '</span>');
+      return '<div class="ol-z' + (e.an ? ' an' : '') + (e.gebucht ? ' alt' : '') + '"><label class="ol-ck"><input type="checkbox" data-ol-an="' + i + '"' + (e.an ? ' checked' : '') + (e.gebucht ? ' disabled' : '') + ' aria-label="Termin buchen"></label>'
+        + '<span class="ol-zeit">' + esc(zeit(e)) + '<small>' + hm((e.bis - e.von) / 1000) + ' h</small></span>'
+        + '<span class="ol-t"><b title="' + esc(e.titel) + '">' + esc(e.titel) + '</b><small>' + esc(hin) + ' ' + tags.join(' ') + '</small></span>'
+        + '<span class="ol-sel">' + auswahl(e, i) + '</span></div>'; }).join('') + '</div>';
+    summe();
+  }
+  function summe(){ var l = evs.filter(function(e){ return e.an && e.sel && !e.gebucht; }), s = l.reduce(function(x, e){ return x + Math.max(0, (e.bis - e.von) / 1000); }, 0);
+    $('[data-ol-summe]', d).textContent = quelle ? (l.length ? l.length + (l.length === 1 ? ' Termin' : ' Termine') + ' · ' + hm(s) + ' h zum Buchen' : 'Nichts ausgewählt') + ' · Quelle: ' + quelle : '';
+    var k = $('[data-ol-buchen]', d); k.disabled = !l.length; k.textContent = l.length ? l.length + ' buchen' : 'Buchen'; }
+  function laden(){
+    var c = olCfg(); fehler('');
+    if (!c.clientId){ cfgAuf(true); fehler('Für das direkte Laden fehlt die Client-ID – oder eine ICS-Datei aus Outlook öffnen.'); return; }
+    var r = bereich(); laedt = true; liste();
+    olGraphLaden(r.von, r.bis).then(function(l){ laedt = false; quelle = 'Outlook'; vorbereiten(l); liste(); if (!$('[data-ol-cfg]', d).hidden) cfgZeigen(); })
+      .catch(function(e){ laedt = false; liste(); fehler(e && e.message ? e.message : String(e)); });
+  }
+  function icsNeu(){ if (!ics) return; var r = bereich(); vorbereiten(icsTermine(ics, r.von, r.bis)); liste(); }
+  function zrNeu(){ zrZeigen(); if (quelle === 'Outlook') laden(); else if (quelle) icsNeu(); }
+  function buchen(){
+    var l = evs.filter(function(e){ return e.an && e.sel && !e.gebucht; }), u = user(), made = [], neuLern = Object.assign({}, lern);
+    l.forEach(function(e){ var z = zielB[e.sel], w = WIB[e.sel] || {};
+      splitMidnight(e.von, e.bis).filter(function(p){ return p.seconds > 0; }).forEach(function(p){
+        made.push({ id:uid(), wiId:e.sel, wiTitle:w.title || (z && z.wiTitle) || '', bc:w.bc || (z && z.bc) || '', fc:w.fc || (z && z.fc) || '', employeeName:u, date:p.date, start:p.start, end:p.end,
+          seconds:p.seconds, comment:'Outlook: ' + e.titel, manual:true, billable:acctBillable(e.sel), outlook:e.key }); });
+      var k = olBetreff(e.titel); if (k) neuLern[k] = e.sel; });
+    if (!made.length) return;
+    var alt = S.entries.slice();
+    if (!setEntries(S.entries.concat(made))){ S.entries = alt; fehler('Ohne Lizenz wird nichts gespeichert.'); return; }
+    var ks = Object.keys(neuLern); if (ks.length > 500) ks.slice(0, ks.length - 500).forEach(function(k){ delete neuLern[k]; });
+    lern = neuLern; schreib(OL.LERN, lern);
+    toast(l.length + (l.length === 1 ? ' Termin' : ' Termine') + ' gebucht'); alles();
+    var gb = gebucht(); evs.forEach(function(e){ e.gebucht = gb[e.key] || ''; if (e.gebucht) e.an = false; }); liste();
+  }
+  d.onclick = function(e){
+    var t = e.target;
+    if (t === d){ d.close(); return; }
+    if (t.closest('[data-zu]')){ d.close(); return; }
+    if (t.closest('[data-ol-einst]')){ cfgAuf($('[data-ol-cfg]', d).hidden); return; }
+    if ((t = e.target.closest('[data-ol-zr]'))){ zr = { art:t.dataset.olZr, tag:heute() }; zrNeu(); return; }
+    if (e.target.closest('[data-ol-laden]')){ laden(); return; }
+    if (e.target.closest('[data-ol-ics]')){ $('[data-ol-datei]', d).click(); return; }
+    if (e.target.closest('[data-ol-buchen]')){ buchen(); return; }
+    if (e.target.closest('[data-ol-uri]')){ e.target.select(); kopiere(olRedirect()); toast('Redirect-URI kopiert'); return; }
+    if (e.target.closest('[data-ol-sichern]')){ var cid = $('[data-ol-cid]', d).value.trim(), ten = $('[data-ol-ten]', d).value.trim() || 'organizations';
+      if (cid && !/^[0-9a-f-]{36}$/i.test(cid)){ fehler('Die Client-ID sieht nicht wie eine GUID aus.'); return; }
+      var a = olCfg(); schreib(OL.CFG, { clientId:cid, tenant:ten }); if (a.clientId !== cid || a.tenant !== ten) olTokSchreiben(null);
+      fehler(''); toast('Outlook-Verbindung gespeichert'); cfgZeigen(); return; }
+    if (e.target.closest('[data-ol-ab]')){ olTokSchreiben(null); toast('Abgemeldet'); cfgZeigen(); return; }
+    if (e.target.closest('[data-ol-vergessen]')){ lern = {}; schreib(OL.LERN, null); toast('Gelernte Zuordnungen vergessen'); cfgZeigen(); if (quelle) { vorbereiten(evs); liste(); } return; }
+  };
+  d.onchange = function(e){
+    var t = e.target;
+    if (t.matches('[data-ol-an]')){ evs[+t.dataset.olAn].an = t.checked; t.closest('.ol-z').classList.toggle('an', t.checked); summe(); return; }
+    if (t.matches('[data-ol-sel]')){ var ev = evs[+t.dataset.olSel]; ev.sel = t.value; ev.an = !!t.value && !ev.gebucht; ev.warum = '';
+      ev.v.forEach(function(x){ if (x.z.wiId === t.value) ev.warum = x.warum; }); liste(); return; }
+    if (t.matches('[data-ol-tag]')){ var v = normDate(t.value); if (v){ zr = { art:'tag', tag:v }; zrNeu(); } else if (t.value.trim()) fehler('Datum als JJJJ-MM-TT oder TT.MM.JJJJ.'); return; }
+    if (t.matches('[data-ol-datei]') && t.files && t.files[0]){ var f = t.files[0]; t.value = '';
+      f.text().then(function(x){ if (!/BEGIN:VCALENDAR/i.test(x)) { fehler('Das ist keine Kalenderdatei (.ics).'); return; } ics = x; quelle = 'ICS · ' + f.name; fehler(''); icsNeu(); }); }
+  };
+  zrZeigen(); liste(); if (o.einst) cfgAuf(true);
+}
+
 /* Takt: Uhr jede Sekunde, Kopf jede Minute */
 function takt(){
   var d = new Date(); $('#ztUhrzeit').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
@@ -2055,6 +2422,7 @@ function takt(){
 }
 
 function start(){
+  if (window.__olRueck) return; /* Anmelde-Popup der Outlook-Verbindung */
   if (HG){
     laden(); indexBauen(); eingang();
     var nach = function(){ laden(); indexBauen(); eingang(); };

@@ -2,6 +2,14 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.47.0
+
+- Zeiterfassung (`zeit.html`): Knopf **Outlook** in der Kopfleiste liest die Termine von heute, gestern, dieser Woche oder einem Tag und schlägt je Termin ein Buchungsziel vor – eigenes Issue, Workitem oder eigener Auftrag. Gebucht wird erst nach Bestätigung, mit Von/Bis des Termins und Kommentar „Outlook: <Betreff>“ (Maik).
+  - Vorschläge in dieser Reihenfolge: schon einmal so gebuchter Betreff (gelernt, `ptool_outlook_lern`), Issue-/Workitem-ID oder Auftragsnummer im Termin, Outlook-Kategorie gleich Bezeichnung/Gruppe eines eigenen Auftrags, gemeinsame Wörter in Betreff und Titel. Ab 40 % vorausgewählt; ganztägige, freie, abgesagte/abgelehnte und noch nicht beendete Termine bleiben abgewählt.
+  - Quelle 1: Microsoft Graph (`/me/calendarView`), Anmeldung im Popup per OAuth-Code-Flow mit PKCE, Recht `Calendars.Read`. Braucht eine App-Registrierung in Entra ID (Single-page application, Redirect-URI = `zeit.html`); Client-ID und Mandant unter ⚙ → „Outlook-Verbindung“ (`ptool_outlook_cfg`). Token nur in sessionStorage. CSP `connect-src` erlaubt dafür `login.microsoftonline.com` und `graph.microsoft.com`.
+  - Quelle 2 ohne Registrierung: ICS-Datei aus Outlook („Kalender speichern“). Serien (RRULE täglich/wöchentlich/monatlich/jährlich, EXDATE, geänderte Einzeltermine) werden im Zeitraum aufgelöst; Zeiten mit TZID gelten als Ortszeit.
+  - Buchungen tragen `outlook` (Termin-Schlüssel); ein Termin wird nicht doppelt gebucht.
+
 ## v3.46.0
 
 - Info (i) mit der Berechnungsgrundlage an Dashboard-Kacheln, Spaltenköpfen (BC-Planung, Flow, Bericht), Auslastung (Person, Team, Last je Workitem) und im Workitem-Fenster. Fenster als Portal, Maus/Fokus/Tippen; in Spaltenköpfen erscheint das (i) beim Überfahren (Maik).
