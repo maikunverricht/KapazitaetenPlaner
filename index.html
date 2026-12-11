@@ -2575,7 +2575,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.49.0";
+var APP_VERSION="3.50.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -4365,7 +4365,7 @@ function sprListe(cfg,bis){
   var s=cfg.start,len=(Number(cfg.wochen)||2)*7;
   for(var i=1;i<=520;i++){var e=(cfg.ende&&cfg.ende[i])||sprTag(s,len-1);if(e<s)e=s;out.push({nr:i,start:s,ende:e});if(s>bis)break;s=sprTag(e,1);}
   return out;}
-/* v3.49.0: aktuelle Woche Mo-Fr (ISO-KW) fuer die Lesekopien wb-kapa-woche und wb-kapa-bc */
+/* v3.50.0: aktuelle Woche Mo-Fr (ISO-KW) fuer die Lesekopien wb-kapa-woche und wb-kapa-bc */
   function kwWoche(jetzt){var d=new Date(jetzt.getFullYear(),jetzt.getMonth(),jetzt.getDate()),wt=(d.getDay()+6)%7;
     var mo=new Date(d);mo.setDate(d.getDate()-wt);var tage=[];for(var i=0;i<5;i++){var t=new Date(mo);t.setDate(mo.getDate()+i);tage.push(dateStr(t));}
     var th=new Date(mo);th.setDate(mo.getDate()+3);var j1=new Date(th.getFullYear(),0,4),kw=1+Math.round(((th-j1)/864e5-3+((j1.getDay()+6)%7))/7);
@@ -7585,7 +7585,7 @@ function Planungstool(){
         var wis=(r.directPackages||[]).slice();(r.components||[]).forEach(function(c){wis=wis.concat(c.packages||[]);});
         var offen=wis.filter(function(p){return p&&p.lcs!=="closed";}),prog="";
         offen.forEach(function(p){var e=cap[p.id]||p.end||"";if(e>prog)prog=e;});
-        // v3.49.0: je FC Fortschritt und Rest, offene WIs mit Ende in dieser Woche (Kachel "BC Planung" im Arbeitsplatz)
+        // v3.50.0: je FC Fortschritt und Rest, offene WIs mit Ende in dieser Woche (Kachel "BC Planung" im Arbeitsplatz)
         var fcListe=(r.components||[]).map(function(c){
           var o=(c.packages||[]).filter(function(p){return p&&p.lcs!=="closed";});
           var z=(closedWis||[]).filter(function(x){return x.bc===r.name&&x.fc===c.name;}).length;
@@ -7599,7 +7599,7 @@ function Planungstool(){
       localStorage.setItem("wb-kapa-bc",JSON.stringify({quelle:"kapazitaetenplaner",version:APP_VERSION,updated:new Date().toISOString(),bcs:bcs}));
     }catch(e){}
   },[releases,analysis,closedWis]);
-  // v3.49.0: Lesekopie der Wochenauslastung je Person (Karte "Auslastung diese Woche" im Arbeitsplatz).
+  // v3.50.0: Lesekopie der Wochenauslastung je Person (Karte "Auslastung diese Woche" im Arbeitsplatz).
   // Plan je Tag wie die Auslastung (buildLoadMap, vergangene Tage mitgerechnet), Kapazitaet je Tag
   // ohne Abwesenheit und Feiertag. Team = Sprint-Team (eigene Zuordnung vor Abteilung).
   useEffect(function(){
