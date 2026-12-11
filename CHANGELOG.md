@@ -2,9 +2,14 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
-## v3.49.0
+## v3.51.0
 
 - Vormerkungen aus dem Produktiv-Dashboard können jetzt einen Ablaufpunkt (Teilschritt) und die Rolle tragen (`{k,ma,am,p,pn,r}`): Der Planer legt dann je Teilschritt und je Review ein eigenes Workitem an, z. B. „SWE.3 Modellieren“ und „Review SWE.3 Modellieren“. Das Workitem merkt sich den Teil (`teil`), die Lesekopie `wb-kapazitaetenplaner-auftraege` gibt `teil` und `rolle` je Workitem mit aus, damit das Dashboard die Bearbeiter am richtigen Punkt zeigt (Maik).
+
+## v3.50.0
+
+- Neue Lesekopie `wb-kapa-woche` für die Karte „Auslastung diese Woche“ im Produktiv-Dashboard des Arbeitsplatzes: aktuelle Woche Mo–Fr (`kw`, `tage`), je Person Team (Sprint-Team, eigene Zuordnung vor Abteilung), Rolle, Kapazität und geplante Stunden je Tag (wie die Auslastung, vergangene Tage mitgerechnet), Abwesenheit je Tag und die Workitems mit ihren Stunden in dieser Woche. Ausgeblendete Mitarbeiter fehlen (Maik).
+- Lesekopie `wb-kapa-bc` erweitert für die Kachel „BC Planung“: je BC `fcListe` (Name, Ziel, offene und erledigte Workitems, Reststunden), `wocheEnde` (offene Workitems mit Ende in dieser Woche) und `lcs` (Maik).
 
 ## v3.48.0
 
