@@ -2,6 +2,10 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.48.0
+
+- Vormerkungen aus dem Produktiv-Dashboard im Arbeitsplatz werden übernommen: Dort zieht man Mitarbeiter-Avatare auf Schritte des V-Durchlaufs, der Arbeitsplatz merkt das in `wb-produktiv-zuordnung` vor (`{Issue:[{k,ma,am}]}`). Beim Start, bei Fokus und sobald sich die Vormerkung ändert, legt der Planer daraus Workitems an wie beim Ziehen im V-Durchlauf (Aufwand verteilen, grob planen) und nimmt sie aus der Vormerkung. Unbekannte Issues oder Mitarbeiter bleiben vorgemerkt; Doppeltes und laut Impact-Analyse entfallene Schritte fallen weg. Ohne Lizenz und im Beispielbetrieb passiert nichts (Maik).
+
 ## v3.47.0
 
 - Zeiterfassung (`zeit.html`): Knopf **Outlook** in der Kopfleiste liest die Termine von heute, gestern, dieser Woche oder einem Tag und schlägt je Termin ein Buchungsziel vor – eigenes Issue, Workitem oder eigener Auftrag. Gebucht wird erst nach Bestätigung, mit Von/Bis des Termins und Kommentar „Outlook: <Betreff>“ (Maik).

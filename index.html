@@ -2575,7 +2575,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.46.0";
+var APP_VERSION="3.48.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -13363,6 +13363,44 @@ function Planungstool(){
     l.forEach(function(x){vlCqZuordnen(x[0],x[1],x[2]);});
     setToast(l.length+" ClearQuest-Workitem"+(l.length>1?"s":"")+" ersetz"+(l.length>1?"en":"t")+" Planer-Workitems");setTimeout(function(){setToast(null);},4000);
   },[releasesRaw,rawData]);
+  // v3.48.0 (Maik): Vormerkungen aus dem Produktiv-Dashboard im Arbeitsplatz uebernehmen.
+  // Dort zieht man Mitarbeiter-Avatare auf Schritte; der Arbeitsplatz merkt das in
+  // "wb-produktiv-zuordnung" vor ({Issue:[{k,ma,am}]}). Hier wird daraus ein Planer-Workitem
+  // wie beim Ziehen im V-Durchlauf (vlZuordnen: Aufwand verteilen, grob planen).
+  // Uebernommenes, Doppeltes und Ungueltiges faellt aus der Vormerkung; was noch nicht
+  // passt (Issue oder Mitarbeiter unbekannt) bleibt stehen.
+  var VL_VORMERK="wb-produktiv-zuordnung";
+  var vlVormerkRef=useRef(null);
+  vlVormerkRef.current=function(){
+    if(!window.WBTor||WBTor.zu()||(WBTor.beispiel&&WBTor.beispiel()))return;
+    var v;try{v=JSON.parse(localStorage.getItem(VL_VORMERK)||"null");}catch(e){v=null;}
+    if(!v||typeof v!=="object"||Array.isArray(v)||!Object.keys(v).length)return;
+    var vl=vlRef.current&&vlRef.current.vl,rest={},neu=0,txt=[];
+    function gleich(a,b){return String(a||"").trim().toLowerCase()===String(b||"").trim().toLowerCase();}
+    Object.keys(v).forEach(function(iid){
+      var l=Array.isArray(v[iid])?v[iid]:[],bleibt=[];
+      var bekannt=!!((issueIdxRaw&&issueIdxRaw[iid])||(vl&&vl.auftraege&&vl.auftraege[iid]));
+      l.forEach(function(x){
+        if(!x||!x.k||!x.ma||!VL_SCHRITTE.some(function(s){return s.k===x.k;}))return;
+        var e=(employees||[]).find(function(m){return m&&gleich(m.name,x.ma);});
+        if(!bekannt||!e){bleibt.push(x);return;}
+        if(vlZuschnitt(iid)[x.k])return;
+        var a=vlRef.current.vl&&vlRef.current.vl.auftraege&&vlRef.current.vl.auftraege[iid];
+        var da=a&&(vlWisVon(a,x.k).some(function(w){return w.ma===e.name&&!vlIstReview(w);})||vlCqVon(a,x.k).some(function(w){return w.ma===e.name&&!vlIstReview(w);}));
+        if(da)return;
+        vlZuordnen(iid,x.k,e.name);neu++;txt.push(e.name+" \u2192 "+iid+" "+x.k);
+      });
+      if(bleibt.length)rest[iid]=bleibt;
+    });
+    try{Object.keys(rest).length?localStorage.setItem(VL_VORMERK,JSON.stringify(rest)):localStorage.removeItem(VL_VORMERK);}catch(e){}
+    if(neu){setToast(neu+" Vormerkung"+(neu>1?"en":"")+" aus dem Arbeitsplatz als Workitem"+(neu>1?"s":"")+" angelegt: "+txt.slice(0,3).join(", ")+(txt.length>3?" \u2026":""));setTimeout(function(){setToast(null);},5000);}
+  };
+  useEffect(function(){
+    var t=setTimeout(function(){try{vlVormerkRef.current();}catch(e){}},800);
+    function neu(e){if(e&&e.type==="storage"&&e.key&&e.key!==VL_VORMERK)return;try{vlVormerkRef.current();}catch(x){}}
+    window.addEventListener("storage",neu);window.addEventListener("focus",neu);
+    return function(){clearTimeout(t);window.removeEventListener("storage",neu);window.removeEventListener("focus",neu);};
+  },[employees,issueIdxRaw]);
   function vlWi(iid,id,fn){
     vlAendern(function(n){var a=n.auftraege[iid],w=a&&a.wis[id];if(!w)return;fn(w,a,n);});
   }
