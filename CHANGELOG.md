@@ -2,6 +2,11 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.53.0
+
+- Lesekopie `wb-kapazitaetenplaner-auftraege`: `cq.frei` listet je Issue die ClearQuest-Workitems, die noch keinem Schritt zugeordnet sind (id, Bearbeiter, Titel, Status, Stunden, Termine, Rolle). Das Produktiv-Dashboard zeigt sie als Ablage „Nicht zugeordnet (CQ)“ über der Schrittkette (Maik).
+- Vormerkungen mit `wi` dürfen jetzt auch ein noch nicht zugeordnetes CQ-Workitem tragen: Der Planer ordnet es dem Schritt zu (wie beim Ziehen im V-Durchlauf, ersetzt offene Planer-Workitems derselben Rolle) und merkt sich den Ablaufpunkt in `cqTeil` (Maik).
+
 ## v3.52.0
 
 - Workitems ohne Ablaufpunkt (angelegt vor v3.51.0 oder ohne Teil) lassen sich im Produktiv-Dashboard des Arbeitsplatzes auf einen Ablaufpunkt bzw. seine Review-Raute ziehen. Die Vormerkung trägt dann die Workitem-ID (`wi`); der Planer legt kein neues Workitem an, sondern setzt `teil` (und bei der Raute die Rolle Review) am bestehenden Workitem. ClearQuest-Workitems merken sich den Teil am Auftrag (`cqTeil`), die Lesekopie gibt ihn als `teil` mit aus (Maik).

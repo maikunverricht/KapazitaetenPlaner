@@ -2575,7 +2575,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.52.0";
+var APP_VERSION="3.53.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -4608,7 +4608,10 @@ function vlLesekopie(vl,idx,rels,emps,angemeldet,rollen){
         stand:vlStand(alleWs,vlZuschnitt(iid)), // v3.36.0, v3.38.0 ohne entfallene Schritte
         cq:cq.length?{workitems:cq.length,status:cqSt,
           start:cq.reduce(function(m,p){return p.start&&(!m||p.start<m)?p.start:m;},""),
-          ende:cq.reduce(function(m,p){return p.end&&p.end>m?p.end:m;},"")}:null};
+          ende:cq.reduce(function(m,p){return p.end&&p.end>m?p.end:m;},""),
+          // v3.53.0 (Maik): CQ-Workitems ohne Schritt -- Ablage "Nicht zugeordnet (CQ)" im Produktiv-Dashboard
+          frei:cq.filter(function(p){return !(a.cq&&a.cq[p.id]);}).slice(0,60).map(function(p){var w=vlCqAlsWi(p,nameById);
+            return {id:w.id,ma:w.ma,titel:w.titel,lcs:w.lcs,h:w.h,rest:w.rest,start:w.start,ende:w.end,rolle:vlIstReview(w)?"review":""};})}:null};
     })};
 }
 
@@ -13431,10 +13434,11 @@ function Planungstool(){
         if(x.wi!=null){
           if(!bekannt){bleibt.push(x);return;}
           var aw=vlRef.current.vl&&vlRef.current.vl.auftraege&&vlRef.current.vl.auftraege[iid],wid=String(x.wi),tw=x.p?String(x.p):"",rw=x.r==="review";
-          if(!aw)return;
-          if(aw.wis&&aw.wis[wid]&&aw.wis[wid].k===x.k){
+          if(aw&&aw.wis&&aw.wis[wid]&&aw.wis[wid].k===x.k){
             vlWi(iid,wid,function(w){if(tw)w.teil=tw;else delete w.teil;if(rw)w.rolle="review";else if(w.rolle==="review")delete w.rolle;});
-          }else if(aw.cq&&aw.cq[wid]===x.k){
+          }else if((aw&&aw.cq&&aw.cq[wid]===x.k)||vlCqPakete(iid).some(function(p){return p.id===wid;})){
+            // v3.53.0: noch keinem (oder einem anderen) Schritt zugeordnetes CQ-Workitem -> erst dem Schritt zuordnen
+            if(!(aw&&aw.cq&&aw.cq[wid]===x.k))vlCqZuordnen(iid,wid,x.k);
             vlAendern(function(n){var b=n.auftraege[iid];if(!b)return;b.cqTeil=b.cqTeil||{};if(tw)b.cqTeil[wid]=tw;else delete b.cqTeil[wid];});
           }else return;
           neu++;txt.push(wid+" \u2192 "+(x.pn||tw||x.k)+(rw?" Review":""));return;
