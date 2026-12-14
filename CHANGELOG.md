@@ -2,6 +2,10 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.52.0
+
+- Workitems ohne Ablaufpunkt (angelegt vor v3.51.0 oder ohne Teil) lassen sich im Produktiv-Dashboard des Arbeitsplatzes auf einen Ablaufpunkt bzw. seine Review-Raute ziehen. Die Vormerkung trägt dann die Workitem-ID (`wi`); der Planer legt kein neues Workitem an, sondern setzt `teil` (und bei der Raute die Rolle Review) am bestehenden Workitem. ClearQuest-Workitems merken sich den Teil am Auftrag (`cqTeil`), die Lesekopie gibt ihn als `teil` mit aus (Maik).
+
 ## v3.51.0
 
 - Vormerkungen aus dem Produktiv-Dashboard können jetzt einen Ablaufpunkt (Teilschritt) und die Rolle tragen (`{k,ma,am,p,pn,r}`): Der Planer legt dann je Teilschritt und je Review ein eigenes Workitem an, z. B. „SWE.3 Modellieren“ und „Review SWE.3 Modellieren“. Das Workitem merkt sich den Teil (`teil`), die Lesekopie `wb-kapazitaetenplaner-auftraege` gibt `teil` und `rolle` je Workitem mit aus, damit das Dashboard die Bearbeiter am richtigen Punkt zeigt (Maik).
