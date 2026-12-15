@@ -2575,7 +2575,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.56.0";
+var APP_VERSION="3.57.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -7862,6 +7862,42 @@ function Planungstool(){
       setDragOver(false);setModal("import");handleFile(f);}
     window.addEventListener("dragover",ueber);window.addEventListener("drop",ab);
     return function(){window.removeEventListener("dragover",ueber);window.removeEventListener("drop",ab);};
+  },[handleFile]);
+
+  // v3.57.0 (Maik): Planungsdatei aus dem Produktiv-Dashboard des Arbeitsplatzes. Gleiche Herkunft
+  // (maikunverricht.github.io) -> IndexedDB "wb-planungsdatei" (kv: datei {name,geaendert,geladen,blob}),
+  // Signal in localStorage "wb-planungsdatei" {name,geladen,...}. Neue Datei = einlesen wie beim Ablegen,
+  // quittiert mit "wb-planungsdatei-ok" = geladen. Lizenz-Tor zu -> liegen lassen bis zur Freischaltung.
+  useEffect(function(){
+    var aus=false;
+    function holen(){
+      var m=null;try{m=JSON.parse(localStorage.getItem("wb-planungsdatei")||"null");}catch(e){}
+      if(!m||!m.geladen)return;
+      try{if(localStorage.getItem("wb-planungsdatei-ok")===m.geladen)return;}catch(e){}
+      try{if(window.WBTor&&WBTor.zu())return;}catch(e){}
+      if(typeof indexedDB==="undefined")return;
+      var r=indexedDB.open("wb-planungsdatei",1);
+      r.onupgradeneeded=function(){r.result.createObjectStore("kv");};
+      r.onerror=function(){};
+      r.onsuccess=function(){
+        try{
+          var q=r.result.transaction("kv").objectStore("kv").get("datei");
+          q.onsuccess=function(){
+            var d=q.result;if(aus||!d||!d.blob||d.geladen!==m.geladen)return;
+            try{if(localStorage.getItem("wb-planungsdatei-ok")===m.geladen)return;localStorage.setItem("wb-planungsdatei-ok",m.geladen);}catch(e){}
+            var f;try{f=new File([d.blob],d.name||"Planungsdatei.xlsx",{lastModified:d.geaendert||Date.now()});}catch(e){f=d.blob;f.name=d.name;}
+            setModal("import");handleFile(f);
+          };
+        }catch(e){}
+      };
+    }
+    holen();
+    function st(e){if(!e.key||e.key==="wb-planungsdatei")holen();}
+    window.addEventListener("storage",st);
+    var bc=null;try{bc=new BroadcastChannel("werkbank");bc.onmessage=function(ev){if(ev.data&&ev.data.thema==="planungsdatei")setTimeout(holen,80);};}catch(e){}
+    function sicht(){if(!document.hidden)holen();}
+    document.addEventListener("visibilitychange",sicht);
+    return function(){aus=true;window.removeEventListener("storage",st);document.removeEventListener("visibilitychange",sicht);try{bc&&bc.close();}catch(e){}};
   },[handleFile]);
 
   // ── UI-Helpers ─────────────────────────────────────────

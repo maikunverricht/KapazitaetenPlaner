@@ -2,6 +2,10 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.57.0
+
+- Planungsdatei aus dem Produktiv-Dashboard des Arbeitsplatzes: Lädt Maik den ClearQuest-Export dort („Planungsdatei laden“ über der Uhr), liest der Planer ihn beim Öffnen bzw. sofort, wenn er schon offen ist, ein – wie beim Ablegen hier, mit Import-Briefing. Übergabe über die gemeinsame Herkunft: IndexedDB `wb-planungsdatei` (Datei als Blob) und localStorage `wb-planungsdatei` als Signal; der Planer quittiert mit `wb-planungsdatei-ok`. Bei geschlossenem Lizenz-Tor bleibt die Datei liegen, bis freigeschaltet ist (Maik).
+
 ## v3.56.0
 
 - Zeiterfassung, Uhr: Issue-Titel stehen kurz ohne vorangestellte RQONE-Nummer bzw. Issue-ID (`RQONE00123456 - …`, `[RQONE…] …`, `RQONE 123: …`); die Nummer bleibt klein in der grauen Zeile darunter. Titel im Bogen brechen auf zwei Zeilen um, der vordere auf drei, statt nach einer Zeile abzuschneiden. In der Uhrmitte steht der Kurztitel bis drei Zeilen, der volle Titel im Tooltip und unter den Minuten-Knöpfen – wie an der Uhr im Arbeitsplatz (Maik).
