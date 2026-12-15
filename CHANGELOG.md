@@ -2,6 +2,10 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.54.0
+
+- Auslastung: Beim Öffnen (Gruppierung Mitarbeiter oder BC) und beim Wechsel des Zooms springt der Zeitstrahl auf heute. Die Heute-Linie steht etwa ein Viertel in den sichtbaren Zeitbereich hinein, links bleiben die letzten Tage sichtbar (Maik).
+
 ## v3.53.0
 
 - Lesekopie `wb-kapazitaetenplaner-auftraege`: `cq.frei` listet je Issue die ClearQuest-Workitems, die noch keinem Schritt zugeordnet sind (id, Bearbeiter, Titel, Status, Stunden, Termine, Rolle). Das Produktiv-Dashboard zeigt sie als Ablage „Nicht zugeordnet (CQ)“ über der Schrittkette (Maik).
