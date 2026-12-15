@@ -2,6 +2,10 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.56.0
+
+- Zeiterfassung, Uhr: Issue-Titel stehen kurz ohne vorangestellte RQONE-Nummer bzw. Issue-ID (`RQONE00123456 - …`, `[RQONE…] …`, `RQONE 123: …`); die Nummer bleibt klein in der grauen Zeile darunter. Titel im Bogen brechen auf zwei Zeilen um, der vordere auf drei, statt nach einer Zeile abzuschneiden. In der Uhrmitte steht der Kurztitel bis drei Zeilen, der volle Titel im Tooltip und unter den Minuten-Knöpfen – wie an der Uhr im Arbeitsplatz (Maik).
+
 ## v3.55.0
 
 - Zeiterfassung (`zeit.html`): Fenster „Eigene Aufträge“ ist breiter (bis 980 px statt 540 px), die Spalten Nummer und Gruppe haben mehr Platz. Über der Liste steht kurz, wofür Nummer, Bezeichnung und Gruppe dienen; das Feld Gruppe schlägt bereits vergebene Gruppen vor (Maik).

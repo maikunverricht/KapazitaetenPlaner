@@ -161,7 +161,7 @@ button.fa-chip:hover{background:color-mix(in srgb,var(--c) 22%,transparent);tran
 @keyframes faBlink{50%{opacity:.25}}
 .fa-zeit{font-family:var(--mono);font-size:clamp(34px,4.4vw,48px);font-weight:500;letter-spacing:-.03em;line-height:1.1;margin:6px 0 2px;font-variant-numeric:tabular-nums}
 .fa-zeit small{font-size:.46em;color:var(--text-2)}
-.fa-seit{font-size:13px;color:var(--text-2);margin:0 auto 14px;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fa-seit{font-size:13px;line-height:1.3;color:var(--text-2);margin:0 auto 14px;max-width:210px;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 .fa-knoepfe{display:flex;gap:8px;justify-content:center}
 .fa-orb-knopf{height:42px;padding:0 18px;border-radius:999px;border:0;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:8px;
   background:var(--amber);color:var(--ink);box-shadow:0 10px 28px -8px color-mix(in srgb,var(--amber) 70%,transparent);transition:transform var(--t-s) var(--kurve)}
@@ -387,9 +387,9 @@ dialog.zt-dlg.acc-dlg{width:min(980px,96vw)}
 .zt-pt i{flex:none;width:12px;height:12px;border-radius:50%;border:2px solid var(--teal);background:var(--void)}
 .zt-bogen.l .zt-pt i{border-color:var(--amber)}
 .zt-pt .tx{min-width:0;line-height:1.25}
-.zt-pt b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zt-pt b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:14px;font-weight:600;line-height:1.22;white-space:normal;overflow:hidden;overflow-wrap:anywhere}
 .zt-pt small{display:block;font-family:var(--mono);font-size:11.5px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.zt-pt.vorn b{font-size:16px;font-weight:800}
+.zt-pt.vorn b{font-size:16px;font-weight:800;-webkit-line-clamp:3}
 .zt-pt.vorn i{background:var(--teal);box-shadow:0 0 0 5px color-mix(in srgb,var(--teal) 25%,transparent),0 0 18px var(--teal)}
 .zt-bogen.l .zt-pt.vorn i{background:var(--amber);box-shadow:0 0 0 5px color-mix(in srgb,var(--amber) 25%,transparent),0 0 18px var(--amber)}
 .zt-bogen:not(.aktiv) .zt-pt.vorn i{background:var(--void);box-shadow:none}
@@ -1433,6 +1433,15 @@ function tagSoll(e){ return e ? (Number(e.std) || (Number(e.wstd) || 35) / 5) : 
 function abwTag(name, ds){ var z = S.lk && S.lk.zeit; if (!z) return ''; if ((z.ft || []).indexOf(ds) >= 0) return 'feiertag'; var m = z.abw && z.abw[name]; return (m && m[ds]) || ''; }
 
 /* ── Uhrwerk: Issues rechts, eigene Aufträge links ─────── */
+/* Seit 15.12.2026 (Maik): Issue-Titel an der Uhr kurz, ohne vorangestellte RQONE-Nummer bzw. Issue-ID.
+   Die Nummer steht klein in der grauen Zeile darunter, der volle Titel im Tooltip. */
+function kurz(t, id){
+  var s = String(t == null ? '' : t).trim(), roh = s, i = String(id || '').trim();
+  if (i && s.toLowerCase().indexOf(i.toLowerCase()) === 0) s = s.slice(i.length);
+  s = s.replace(/^[\s\[\(]*RQ\s*ONE[\s#_\-]*\d+[\]\)]?/i, '').replace(/[\s\[\(]*\bRQ\s*ONE[\s#_\-]*\d+[\]\)]?/ig, ' ')
+    .replace(/^[\s:;,.\-–—|·_\/]+/, '').replace(/\s{2,}/g, ' ').trim();
+  return s || roh || i;
+}
 function meineIssues(){
   var d = S.lk, me = ich(); if (!d || !Array.isArray(d.auftraege)) return [];
   var n = me ? me.name : user(), akt = lies(K.AKT, null), aktId = akt && akt.id;
@@ -1440,7 +1449,7 @@ function meineIssues(){
   l.sort(function(a, b){ return (b.id === aktId) - (a.id === aktId); });
   return l.map(function(a){ var w = wiFuer(a, n);
     var st = a.stand && (a.stand.text || a.stand.k);
-    return { art:'iss', id:a.id, titel:a.titel || a.id, sub:a.id + (st ? ' · ' + st : ''), wiId:w ? w.id : a.id, wiTitle:w ? (w.title || a.titel) : (a.titel || a.id),
+    return { art:'iss', id:a.id, titel:kurz(a.titel, a.id) || a.id, voll:a.titel || a.id, sub:a.id + (st ? ' · ' + st : ''), wiId:w ? w.id : a.id, wiTitle:w ? (w.title || a.titel) : (a.titel || a.id),
       bc:w ? w.bc : (a.bc || ''), fc:w ? w.fc : '' }; });
 }
 function wiFuer(a, n){
@@ -1473,7 +1482,7 @@ function bogenBauen(){
       return;
     }
     box.innerHTML = titel + L.map(function(x, i){
-      return '<button type="button" class="zt-pt" role="option" data-seite="' + s + '" data-i="' + i + '" title="' + esc(x.titel + ' – ' + x.sub) + '"><i></i><span class="tx"><b>' + esc(x.titel) + '</b><small>' + esc(x.sub) + '</small></span></button>';
+      return '<button type="button" class="zt-pt" role="option" data-seite="' + s + '" data-i="' + i + '" title="' + esc((x.voll || x.titel) + ' – ' + x.sub) + '"><i></i><span class="tx"><b>' + esc(x.titel) + '</b><small>' + esc(x.sub) + '</small></span></button>';
     }).join('');
   });
   bogenLage();
@@ -1706,8 +1715,8 @@ function uhrText(){
   orb.classList.toggle('laeuft', !!laeuft); orb.classList.toggle('pause', !!(a && !laeuft));
   $('#ztZustand').textContent = laeuft ? 'läuft' : a ? 'Pause' : 'Uhr steht';
   $('#ztZeit').innerHTML = a ? fmtHMS(activeElapsed(a)) : hm(gesamt) + '<small> h</small>';
-  $('#ztSeit').textContent = a ? (wiLabel(a.wiTitle, a.bc, a.fc) || a.wiId) : z ? '▶ ' + z.titel : 'heute gebucht';
-  $('#ztSeit').title = a ? a.wiId + ' · ' + (a.wiTitle || '') : z ? z.sub : '';
+  $('#ztSeit').textContent = a ? (kurz(wiLabel(a.wiTitle, a.bc, a.fc), a.wiId) || a.wiId) : z ? '▶ ' + z.titel : 'heute gebucht';
+  $('#ztSeit').title = a ? a.wiId + ' · ' + (a.wiTitle || '') : z ? (z.voll || z.titel) + ' – ' + z.sub : '';
   $('#ztSoll').innerHTML = 'Heute <b>' + hm(gesamt) + ' / ' + hm(soll) + ' h</b>';
   var k = $('#ztKnoepfe'), sig = (laeuft ? 'l' : a ? 'p' : 's') + (z ? 1 : 0);
   if (k.dataset.sig !== sig){ k.dataset.sig = sig;
@@ -1715,7 +1724,7 @@ function uhrText(){
       : a ? '<button type="button" class="fa-orb-knopf leise" data-stopp title="Stoppen und buchen (Alt+S)" aria-label="Stoppen">■</button><button type="button" class="fa-orb-knopf" data-los>▶ Weiter</button>'
       : '<button type="button" class="fa-orb-knopf" data-los>' + (z ? '▶ Starten' : '▶ Wählen') + '</button>'; }
   var st = $('#ztSchnellText');
-  st.innerHTML = z ? (S.art ? '<b>' + esc(S.art) + '</b> auf ' : 'Kurz buchen auf ') + '<b>' + esc(z.titel) + '</b> – Minuten wählen.' : 'Erst links oder rechts einen Auftrag wählen.';
+  st.innerHTML = z ? (S.art ? '<b>' + esc(S.art) + '</b> auf ' : 'Kurz buchen auf ') + '<b>' + esc(z.voll || z.titel) + '</b> – Minuten wählen.' : 'Erst links oder rechts einen Auftrag wählen.';
   $$('#ztSchnell [data-art]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.art === S.art)); });
   $$('#ztSchnell [data-min]').forEach(function(b){ b.disabled = !z; b.title = z ? b.dataset.min + ' min ' + (S.art || '') + ' auf ' + z.titel : ''; });
 }
