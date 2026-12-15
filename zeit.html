@@ -333,7 +333,10 @@ dialog.zt-dlg.ol-dlg{width:min(940px,96vw)}
 .zt-qs-fuss{display:flex;gap:14px;padding:8px 18px 14px;font-family:var(--mono);font-size:11px;color:var(--text-3)}
 .zt-leer{padding:16px 10px;text-align:center;font-size:14px;color:var(--text-3)}
 .zt-fehler{color:var(--red-ink);font-size:13px}
-.zt-acc{display:grid;grid-template-columns:110px minmax(0,1fr) 120px auto auto 32px;gap:8px;align-items:center}
+dialog.zt-dlg.acc-dlg{width:min(980px,96vw)}
+.zt-acc{display:grid;grid-template-columns:150px minmax(0,1fr) 190px auto auto 32px;gap:10px;align-items:center}
+.zt-acc-hilfe{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;font-size:12.5px;color:var(--text-2)}
+.zt-acc-hilfe b{display:block;color:var(--text);font-weight:600}
 .zt-acc input{height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--glass);min-width:0}
 .zt-acc label{display:flex;align-items:center;gap:5px;font-size:12.5px;white-space:nowrap}
 .zt-acc-kopf{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3)}
@@ -359,7 +362,7 @@ dialog.zt-dlg.ol-dlg{width:min(940px,96vw)}
   .zt-w{padding:0 14px 140px}
   .zt-bar{padding-left:12px;gap:4px}.zt-bar .zt-knopf{width:34px;height:34px;padding:0;justify-content:center}.zt-marke{font-size:15px}.zt-bar .lang{display:none}.zt-uhrzeit{display:none}.zt-bar .zt-marke{margin-right:auto}
   .zt-reihe{grid-template-columns:1fr 1fr}.zt-reihe .zt-feld:first-child{grid-column:span 2}
-  .zt-acc{grid-template-columns:1fr 1fr}.zt-acc-kopf{display:none}
+  .zt-acc{grid-template-columns:1fr 1fr}.zt-acc-kopf{display:none}.zt-acc-hilfe{grid-template-columns:1fr}
   .zt-si{grid-template-columns:1fr}.zt-si small{text-align:left}
 }
 @media (prefers-reduced-motion:reduce){
@@ -1943,13 +1946,19 @@ function konten(){
   var list = S.accounts.map(function(a){ return Object.assign({}, a); });
   var d = dlg('ztKonten', '<div class="zt-dk"><h2>Eigene Aufträge</h2><button type="button" class="zt-knopf rund" data-zu aria-label="Schließen">✕</button></div>'
     + '<div class="zt-di"><p class="fa-unter" style="margin:0">Buchungsziele ohne ClearQuest-Workitem, z. B. Meetings oder Support. Sie stehen links an der Uhr und gehören niemandem allein.</p>'
-    + '<div class="zt-acc zt-acc-kopf"><span>Nummer</span><span>Bezeichnung</span><span>Gruppe</span><span></span><span></span><span></span></div><div data-liste style="display:flex;flex-direction:column;gap:8px"></div>'
+    + '<div class="zt-acc-hilfe"><p style="margin:0"><b>Nummer</b>Pflicht und eindeutig. Die Abrechnungs- bzw. Kontierungsnummer; sie ist der Schlüssel der Buchungen und steht im Export als WI-ID.</p>'
+    + '<p style="margin:0"><b>Bezeichnung</b>Der Name an der Uhr, in Listen und im Export. Leer bleibt die Nummer stehen.</p>'
+    + '<p style="margin:0"><b>Gruppe</b>Optional. Fasst Aufträge zusammen, z. B. „Meetings“: eigener Ast in der Auswertung, Spalte im Export.</p></div>'
+    + '<div class="zt-acc zt-acc-kopf"><span>Nummer</span><span>Bezeichnung</span><span>Gruppe</span><span></span><span></span><span></span></div><div data-liste style="display:flex;flex-direction:column;gap:8px"></div><datalist id="ztAccGruppen"></datalist>'
     + '<button type="button" class="zt-knopf" data-neu style="align-self:flex-start">+ Auftrag</button><p class="zt-fehler" data-fehler></p></div>'
     + '<div class="zt-df"><button type="button" class="zt-knopf" data-zu>Abbrechen</button><button type="button" class="zt-knopf voll" data-speichern>Speichern</button></div>');
+  d.classList.add('acc-dlg');
   function zeigen(){ $('[data-liste]', d).innerHTML = list.map(function(a, i){
-    return '<div class="zt-acc" data-i="' + i + '"><input data-f="number" value="' + esc(a.number || '') + '" placeholder="Nummer" aria-label="Nummer"><input data-f="label" value="' + esc(a.label || '') + '" placeholder="Bezeichnung" aria-label="Bezeichnung"><input data-f="group" value="' + esc(a.group || '') + '" placeholder="Gruppe" aria-label="Gruppe">'
+    return '<div class="zt-acc" data-i="' + i + '"><input data-f="number" value="' + esc(a.number || '') + '" placeholder="Nummer" aria-label="Nummer"><input data-f="label" value="' + esc(a.label || '') + '" placeholder="Bezeichnung" aria-label="Bezeichnung"><input data-f="group" value="' + esc(a.group || '') + '" placeholder="Gruppe" aria-label="Gruppe" list="ztAccGruppen">'
       + '<label><input type="checkbox" data-f="billable"' + (a.billable !== false ? ' checked' : '') + '> abrechenbar</label><label><input type="checkbox" data-f="active"' + (a.active !== false ? ' checked' : '') + '> aktiv</label><button type="button" class="zt-mini weg" data-weg aria-label="Entfernen">✕</button></div>'; }).join('')
-    || '<p class="zt-leer">Noch keine eigenen Aufträge.</p>'; }
+    || '<p class="zt-leer">Noch keine eigenen Aufträge.</p>';
+    var gr = {}; list.forEach(function(a){ var g = String(a.group || '').trim(); if (g) gr[g] = 1; });
+    $('#ztAccGruppen', d).innerHTML = Object.keys(gr).sort().map(function(g){ return '<option value="' + esc(g) + '">'; }).join(''); }
   $('[data-liste]', d).addEventListener('input', function(e){ var r = e.target.closest('[data-i]'); if (!r) return; var a = list[+r.dataset.i], k = e.target.dataset.f; a[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; $('[data-fehler]', d).textContent = ''; });
   $('[data-liste]', d).addEventListener('click', function(e){ if (!e.target.closest('[data-weg]')) return; list.splice(+e.target.closest('[data-i]').dataset.i, 1); zeigen(); });
   $('[data-neu]', d).onclick = function(){ list.push({ id:uid(), number:'', label:'', group:'', billable:true, active:true }); zeigen(); var x = $$('[data-f="number"]', d).pop(); if (x) x.focus(); };
