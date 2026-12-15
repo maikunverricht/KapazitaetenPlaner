@@ -2575,7 +2575,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.53.0";
+var APP_VERSION="3.54.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -15771,6 +15771,24 @@ function Planungstool(){
   }
 
   // ── Quick-Win: Heute-Sprung ─────────────────────────────────
+  // v3.54.0 (Maik): Beim Oeffnen der Auslastung (Mitarbeiter oder BC) und
+  // beim Zoomwechsel springt der Zeitstrahl auf heute. Heute steht etwa
+  // ein Viertel in den sichtbaren Zeitbereich hinein, damit links noch die
+  // letzten Tage zu sehen sind. Die Titelspalte klebt links und verdeckt
+  // LW Pixel, daher zaehlt nur die Breite rechts davon. Abhaengig vom
+  // ersten Tag des Zeitstrahls, damit der Sprung nach dem Laden der Daten
+  // nachgeholt wird -- spaetere Aenderungen am Plan verschieben nichts.
+  var ersteEinheit=units&&units.length?dateStr(units[0]):"";
+  useEffect(function(){
+    if(view!=="auslastung"||auslMode==="matrix"||!ersteEinheit)return;
+    var raf=requestAnimationFrame(function(){
+      var sc=document.getElementById("main-scroll");
+      if(!sc)return;
+      var sicht=Math.max(0,sc.clientWidth-LW);
+      sc.scrollLeft=Math.max(0,todayX-Math.round(sicht/4));
+    });
+    return function(){cancelAnimationFrame(raf);};
+  },[view,auslMode,zoom,ersteEinheit]);
   // ── v2.84.0: Ausschnitt mit der Maus verschieben ──────────────────
   // Der waagerechte Balken ist auf grossen Zeitraeumen weit unten und auf
   // Zeigergeraeten ohne Zweiachsen-Rad kaum erreichbar. Ein Zug auf freier
