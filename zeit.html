@@ -428,6 +428,74 @@ dialog.zt-dlg.acc-dlg{width:min(980px,96vw)}
 }
 @media (prefers-reduced-motion:reduce){.zt-pt{transition:none}}
 </style>
+<script>
+/* ═══ WBBeispiel-Start: Band „Beispieldaten“ – gleich in allen Werkzeugen ═══
+   Solange kein eigener Bestand geladen ist, zeigt das Werkzeug erfundene
+   Beispieldaten, damit man seine Absicht sofort sieht. Dieses Band macht das
+   unübersehbar: unten links (die Mitte gehört dem Dock), bernsteinfarben, mit „Eigene Daten laden“ und
+   „Ausblenden“. Beispieldaten landen nie im echten Speicher.
+   WBBeispiel.setzen(an, { laden:fn, leeren:fn, text:'…' }) – idempotent,
+   darf bei jedem Zeichnen aufgerufen werden. Im Schaufenster (ohne Lizenz)
+   sagt das Lizenzband dasselbe; dann bleibt dieses Band weg. */
+(function () {
+  'use strict';
+  if (window.WBBeispiel) return;
+  var el = null, o = {};
+  function stil() {
+    if (document.getElementById('wbb-stil')) return;
+    var st = document.createElement('style'); st.id = 'wbb-stil';
+    st.textContent =
+      '.wbb{position:fixed;left:14px;bottom:14px;z-index:2147482000;' +
+      'display:flex;align-items:center;gap:10px;white-space:nowrap;justify-content:center;max-width:calc(50vw - 160px);' +
+      'padding:7px 8px 7px 14px;border-radius:999px;font:600 12.5px/1.25 var(--display,system-ui,sans-serif);' +
+      'color:#1A1204;background:var(--amber,var(--accent,#F2B33D));' +
+      'box-shadow:0 10px 30px -10px rgba(0,0,0,.55),0 0 0 3px color-mix(in srgb,var(--amber,var(--accent,#F2B33D)) 28%,transparent)}' +
+      '.wbb .wbb-p{width:8px;height:8px;border-radius:50%;background:#1A1204;flex:none;animation:wbbP 1.8s ease-in-out infinite}' +
+      '.wbb b{letter-spacing:.08em;text-transform:uppercase;font-size:11.5px}' +
+      '.wbb .wbb-t{font-weight:500;opacity:.85;overflow:hidden;text-overflow:ellipsis;min-width:0}' +
+      '.wbb b,.wbb button,.wbb .wbb-p{flex:none}' +
+      '.wbb button{font:inherit;font-size:12px;cursor:pointer;border-radius:999px;padding:5px 11px;min-height:26px;' +
+      'border:1px solid rgba(26,18,4,.35);background:rgba(255,255,255,.28);color:#1A1204}' +
+      '.wbb button:hover{background:rgba(255,255,255,.5)}' +
+      '.wbb button.wbb-h{background:#1A1204;color:var(--amber,var(--accent,#F2B33D));border-color:transparent}' +
+      '@keyframes wbbP{50%{opacity:.25}}' +
+      '@media (max-width:1100px){.wbb .wbb-t{display:none}}' +
+      '@media (max-width:760px){.wbb{max-width:calc(100vw - 28px);bottom:84px}}' +
+      '@media print{.wbb{display:none}}';
+    (document.head || document.documentElement).appendChild(st);
+  }
+  function schaufenster() {
+    try { return !!(window.WBTor && WBTor.beispiel && WBTor.beispiel()); } catch (e) { return false; }
+  }
+  function bauen() {
+    stil();
+    el = document.createElement('div');
+    el.className = 'wbb'; el.setAttribute('role', 'status');
+    el.innerHTML = '<span class="wbb-p" aria-hidden="true"></span><b>Beispieldaten</b>' +
+      '<span class="wbb-t"></span>' +
+      '<button type="button" class="wbb-h" data-wbb="laden">Eigene Daten laden</button>' +
+      '<button type="button" data-wbb="leeren" title="Beispiel ausblenden und leer beginnen">Ausblenden</button>';
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-wbb]'); if (!b) return;
+      var f = o[b.getAttribute('data-wbb')]; if (typeof f === 'function') f();
+    });
+    document.body.appendChild(el);
+  }
+  function setzen(an, opt) {
+    o = opt || o || {};
+    if (an && schaufenster()) an = false;
+    if (!an) { if (el) { el.remove(); el = null; } return; }
+    if (!document.body) { document.addEventListener('DOMContentLoaded', function () { setzen(an, o); }, { once: true }); return; }
+    if (!el) bauen();
+    var t = o.text || 'erfunden, zeigt, wofür das Werkzeug da ist · wird nicht gespeichert';
+    el.querySelector('.wbb-t').textContent = t; el.title = 'Beispieldaten: ' + t;
+    el.querySelector('[data-wbb="laden"]').hidden = typeof o.laden !== 'function';
+    el.querySelector('[data-wbb="leeren"]').hidden = typeof o.leeren !== 'function';
+  }
+  window.WBBeispiel = { setzen: setzen, an: function () { return !!el; } };
+})();
+/* ═══ WBBeispiel-Ende ═══ */
+</script>
 </head>
 <body>
 <div class="zt-glow" aria-hidden="true"><i></i><i></i></div>
@@ -1392,11 +1460,85 @@ function laden(){
   var acc = lies(K.ACC, []); S.accounts = Array.isArray(acc) ? acc : [];
   S.lk = lies(K.LK, null);
   try { var t = localStorage.getItem(K.TAB); if (t === 'zeiten' || t === 'auswertung') S.tab = t; } catch (x) {}
+  BSP = !HG && !BSP_AUS && bspLeer(); if (BSP) bspFuellen();
 }
-function setEntries(arr){ S.entries = arr; return schreib(K.E, arr); }
-function setActive(v){ S.active = v; return schreib(K.A, v); }
+/* ── v3.58.0 (Maik): Beispielbetrieb, bis eigene Daten kommen ──────────
+   Keine Buchungen, keine eigenen Aufträge, kein laufender Timer und keine
+   Planung aus dem KapazitätenPlaner: dann zeigt die Zeiterfassung ein
+   erfundenes Beispiel (Anna Mueller, zwei Wochen Buchungen), deutlich als
+   „Beispieldaten“ markiert. Es wird nie gespeichert. Die erste eigene Buchung,
+   ein eigener Auftrag oder eine Schnellbuchung beendet das Beispiel; dann bleibt
+   nur das Eigene. „Ausblenden“ beendet es für diese Sitzung. */
+var BSP = false, BSP_AUS = false, BSP_NAME = 'Anna Mueller';
+function bspLeer(){ var l = S.lk;
+  return !S.entries.length && !S.accounts.length && !S.active &&
+    !(l && ((l.zeit && Array.isArray(l.zeit.wis) && l.zeit.wis.length) || (Array.isArray(l.auftraege) && l.auftraege.length))); }
+function bspWi(id){ return /^(WI-BSP-|ACC:9900-)/.test(String(id || '')); }
+function bspFuellen(){
+  var h = new Date(); h.setHours(12, 0, 0, 0);
+  function tag(n){ var d = new Date(h); d.setDate(d.getDate() + n); return dstr(d); }
+  var wis = [
+    { id:'WI-BSP-101', t:'Feinentwurf SCR-Dosierung', bc:'Release 2.0 · AT7', fc:'SCR_Dos', c:'#7FA9F5', h:40, s:tag(-14), e:tag(7), ma:BSP_NAME, lcs:'open' },
+    { id:'WI-BSP-102', t:'Review Funktionsentwurf NOx-Sensor', bc:'Release 2.0 · AT7', fc:'NOxSens', c:'#7FA9F5', h:12, s:tag(-7), e:tag(3), ma:BSP_NAME, lcs:'open' },
+    { id:'WI-BSP-103', t:'Unit-Test Abgastemperatur', bc:'Release 1.5 · EAT2', fc:'ExhTSens', c:'#63D9C4', h:24, s:tag(-10), e:tag(10), ma:BSP_NAME, lcs:'open' },
+    { id:'WI-BSP-104', t:'Integrationstest Dosierventil', bc:'Release 1.5 · EAT2', fc:'DosVlv', c:'#63D9C4', h:16, s:tag(2), e:tag(16), ma:'Klaus Schmidt', lcs:'open' }
+  ];
+  S.lk = { angemeldet:BSP_NAME, beispiel:true,
+    mitarbeiter:[{ name:BSP_NAME, wstd:35 }, { name:'Klaus Schmidt', wstd:40 }, { name:'Sara Weber', wstd:20 }],
+    auftraege:[
+      { id:'RQONE00012345', titel:'SCR-Dosierung bei Kaltstart anpassen', beteiligt:[BSP_NAME], stand:{ k:'SWE.3', text:'Feinentwurf' },
+        schritte:{ 'SWE.3':{ wis:[{ id:'WI-BSP-101', ma:BSP_NAME, lcs:'open' }] } } },
+      { id:'RQONE00012377', titel:'Plausibilisierung Abgastemperatur', beteiligt:[BSP_NAME, 'Klaus Schmidt'], stand:{ k:'SWE.4', text:'Unit-Test' },
+        schritte:{ 'SWE.4':{ wis:[{ id:'WI-BSP-103', ma:BSP_NAME, lcs:'open' }] } } }
+    ],
+    zeit:{ wis:wis, abw:{}, ft:[], land:'' } };
+  S.accounts = [
+    { id:'bsp-a1', number:'9900-10', label:'Teambesprechungen', group:'Intern', billable:false, active:true },
+    { id:'bsp-a2', number:'9900-20', label:'Support Serie', group:'Kunde', billable:true, active:true }
+  ];
+  var plan = [['WI-BSP-101', 3.5, 'Kaltstartlogik umgebaut'], ['ACC:9900-10', 0.5, 'Daily'], ['WI-BSP-103', 2.5, 'Testfälle ergänzt'],
+              ['WI-BSP-102', 1.5, 'Review-Befunde'], ['ACC:9900-20', 1, 'Rückfrage Werk']], e = [], n = 0;
+  for (var d = -13; d <= -1; d++){
+    var x = new Date(h); x.setDate(x.getDate() + d); if (isWE(x)) continue;
+    var sek = 8 * 3600; n++;
+    plan.forEach(function(p, i){ if ((i + n) % 4 === 3) return;
+      var dauer = Math.round((p[1] + ((n + i) % 3 - 1) * 0.25) * 3600), w = wis.filter(function(y){ return y.id === p[0]; })[0];
+      var acc = p[0].indexOf('ACC:') === 0, a = acc ? S.accounts.filter(function(y){ return 'ACC:' + y.number === p[0]; })[0] : null;
+      e.push({ id:'bsp-e' + d + '-' + i, wiId:p[0], wiTitle:w ? w.t : a.label, bc:w ? w.bc : 'Abrechnung · ' + a.group, fc:w ? w.fc : (a.billable ? 'Abrechenbar' : 'Intern'),
+        employeeName:BSP_NAME, date:dstr(x), start:hhmm(sek) + ':00', end:hhmm(sek + dauer) + ':00', seconds:dauer, comment:p[2], manual:false,
+        billable:acc ? a.billable : true });
+      sek += dauer + 900; });
+  }
+  S.entries = e;
+}
+function bspVerlassen(){ if (!BSP) return; BSP_AUS = true; BSP = false; laden(); indexBauen(); bspBand(); }
+function bspBand(){
+  if (window.WBBeispiel) WBBeispiel.setzen(BSP, {
+    text:'erfundene Buchungen von Anna Mueller · wird nicht gespeichert',
+    laden:function(){ konten(); },
+    leeren:function(){ bspVerlassen(); alles(); }
+  });
+}
+/* Im Beispiel: nur am Beispiel geändert → im Arbeitsspeicher; etwas Eigenes dabei →
+   Beispiel beenden und nur das Eigene speichern (Name des echten Nutzers). */
+function bspEigen(arr, istEigen){
+  var own = arr.filter(istEigen); if (!own.length) return null;
+  bspVerlassen(); var u = user();
+  own.forEach(function(x){ if (x && x.employeeName === BSP_NAME && u) x.employeeName = u; });
+  return own;
+}
+function setEntries(arr){
+  if (BSP){ var o = bspEigen(arr, function(x){ return x && !bspWi(x.wiId) && String(x.id || '').indexOf('bsp-') !== 0; });
+    if (!o){ S.entries = arr; return true; } arr = S.entries.concat(o); }
+  S.entries = arr; return schreib(K.E, arr); }
+function setActive(v){
+  if (BSP){ if (!v || bspWi(v.wiId)){ S.active = v; return true; } bspVerlassen(); }
+  S.active = v; return schreib(K.A, v); }
 function setCfg(v){ S.cfg = v; schreib(K.C, v); }
-function setAccounts(v){ S.accounts = v; return schreib(K.ACC, v); }
+function setAccounts(v){
+  if (BSP){ var o = bspEigen(v, function(a){ return a && !/^9900-/.test(String(a.number || '')); });
+    if (!o){ S.accounts = v; return true; } v = S.accounts.concat(o); }
+  S.accounts = v; return schreib(K.ACC, v); }
 
 /* Abgeleitet: Mitarbeiter, Ich, Buchungsziele */
 function emps(){ return (S.lk && Array.isArray(S.lk.mitarbeiter)) ? S.lk.mitarbeiter.filter(function(m){ return m && m.name; }) : []; }
@@ -1602,6 +1744,7 @@ function eingang(){
   var ein = lies(K.IN, []); if (!Array.isArray(ein)) return;
   var neu = ein.filter(function(x){ return x && !x.uebernommen && (x.stop || ((x.wiId || x.auftrag) && (x.min > 0 || x.start))); });
   if (!neu.length) return;
+  if (BSP) bspVerlassen(); // echte Schnellbuchungen nie dem Beispielnutzer zuschreiben
   var u = user(); if (!u) return;
   neu.sort(function(p, q){ return (Date.parse(p.zeit) || 0) - (Date.parse(q.zeit) || 0); });
   var add = [], gest = [], act = S.active ? JSON.parse(JSON.stringify(S.active)) : null, aktNeu = false;
@@ -1865,7 +2008,7 @@ function einstMenue(){
     + '<hr><button type="button" data-ein="name"><b>Angemeldet: ' + esc(user() || '—') + '</b><small>' + (S.lk && S.lk.angemeldet ? 'aus dem KapazitätenPlaner' : 'Namen für heute eintragen') + '</small></button>'
     + '<button type="button" data-ein="alle"><b>' + (S.ext ? 'Nur meine Zeiten' : 'Alle Mitarbeiter sehen …') + '</b><small>' + (S.ext ? 'Erweiterte Ansicht beenden' : 'Erweiterte Ansicht mit Freischaltcode') + '</small></button>';
 }
-function alles(){ indexBauen(); buehne(); bogenBauen(); inhalt(); rundKnoepfe(); einstMenue(); }
+function alles(){ bspBand(); indexBauen(); buehne(); bogenBauen(); inhalt(); rundKnoepfe(); einstMenue(); }
 
 /* ── Fenster ────────────────────────────────────────────── */
 function dlg(id, html){
