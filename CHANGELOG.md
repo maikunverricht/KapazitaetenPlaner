@@ -2,6 +2,10 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.55.0
+
+- Zeiterfassung (`zeit.html`): Fenster „Eigene Aufträge“ ist breiter (bis 980 px statt 540 px), die Spalten Nummer und Gruppe haben mehr Platz. Über der Liste steht kurz, wofür Nummer, Bezeichnung und Gruppe dienen; das Feld Gruppe schlägt bereits vergebene Gruppen vor (Maik).
+
 ## v3.54.0
 
 - Auslastung: Beim Öffnen (Gruppierung Mitarbeiter oder BC) und beim Wechsel des Zooms springt der Zeitstrahl auf heute. Die Heute-Linie steht etwa ein Viertel in den sichtbaren Zeitbereich hinein, links bleiben die letzten Tage sichtbar (Maik).
