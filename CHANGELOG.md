@@ -2,6 +2,11 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.58.0
+
+- Beispieldaten, bis eigene Daten kommen: Ohne Mitarbeiter, Releases, Abwesenheiten und Rohdaten im Speicher startet der Planer mit den Demodaten, unten links deutlich als „Beispieldaten“ markiert („Eigene Daten laden“ öffnet den Import, „Ausblenden“ beginnt leer). Im Beispielbetrieb schreibt der Planer keinen seiner Schlüssel (`ptool_*`) und keine Lesekopie (`wb-kapa*`), damit Beispieldaten nie im echten Speicher, im Kontor oder im Arbeitsplatz-Dashboard landen. Der erste Import (Excel/CSV, Planungsdatei, JSON-Sicherung) verwirft das Beispiel vollständig, auch die Beispiel-Urlaube. Die Demodaten wandern mit und beginnen immer drei Wochen vor heute. Fehlt bei vorhandenem Bestand nur einzelnes (z. B. Abwesenheiten), bleibt es leer statt mit Demodaten aufgefüllt zu werden (Maik).
+- Zeiterfassung (`zeit.html`): Ohne Buchungen, eigene Aufträge und Planung zeigt sie ein erfundenes Beispiel (Anna Mueller, zwei Wochen Buchungen auf Workitems und Abrechnungsnummern), ebenfalls als „Beispieldaten“ markiert und nie gespeichert. Die erste eigene Buchung, ein eigener Auftrag oder eine Schnellbuchung beendet das Beispiel; dann bleibt nur das Eigene (Maik).
+
 ## v3.57.0
 
 - Planungsdatei aus dem Produktiv-Dashboard des Arbeitsplatzes: Lädt Maik den ClearQuest-Export dort („Planungsdatei laden“ über der Uhr), liest der Planer ihn beim Öffnen bzw. sofort, wenn er schon offen ist, ein – wie beim Ablegen hier, mit Import-Briefing. Übergabe über die gemeinsame Herkunft: IndexedDB `wb-planungsdatei` (Datei als Blob) und localStorage `wb-planungsdatei` als Signal; der Planer quittiert mit `wb-planungsdatei-ok`. Bei geschlossenem Lizenz-Tor bleibt die Datei liegen, bis freigeschaltet ist (Maik).

@@ -654,6 +654,74 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
       .bmorph { max-width: calc(100vw - 28px); }
     }
 </style>
+<script>
+/* ═══ WBBeispiel-Start: Band „Beispieldaten“ – gleich in allen Werkzeugen ═══
+   Solange kein eigener Bestand geladen ist, zeigt das Werkzeug erfundene
+   Beispieldaten, damit man seine Absicht sofort sieht. Dieses Band macht das
+   unübersehbar: unten links (die Mitte gehört dem Dock), bernsteinfarben, mit „Eigene Daten laden“ und
+   „Ausblenden“. Beispieldaten landen nie im echten Speicher.
+   WBBeispiel.setzen(an, { laden:fn, leeren:fn, text:'…' }) – idempotent,
+   darf bei jedem Zeichnen aufgerufen werden. Im Schaufenster (ohne Lizenz)
+   sagt das Lizenzband dasselbe; dann bleibt dieses Band weg. */
+(function () {
+  'use strict';
+  if (window.WBBeispiel) return;
+  var el = null, o = {};
+  function stil() {
+    if (document.getElementById('wbb-stil')) return;
+    var st = document.createElement('style'); st.id = 'wbb-stil';
+    st.textContent =
+      '.wbb{position:fixed;left:14px;bottom:14px;z-index:2147482000;' +
+      'display:flex;align-items:center;gap:10px;white-space:nowrap;justify-content:center;max-width:calc(50vw - 160px);' +
+      'padding:7px 8px 7px 14px;border-radius:999px;font:600 12.5px/1.25 var(--display,system-ui,sans-serif);' +
+      'color:#1A1204;background:var(--amber,var(--accent,#F2B33D));' +
+      'box-shadow:0 10px 30px -10px rgba(0,0,0,.55),0 0 0 3px color-mix(in srgb,var(--amber,var(--accent,#F2B33D)) 28%,transparent)}' +
+      '.wbb .wbb-p{width:8px;height:8px;border-radius:50%;background:#1A1204;flex:none;animation:wbbP 1.8s ease-in-out infinite}' +
+      '.wbb b{letter-spacing:.08em;text-transform:uppercase;font-size:11.5px}' +
+      '.wbb .wbb-t{font-weight:500;opacity:.85;overflow:hidden;text-overflow:ellipsis;min-width:0}' +
+      '.wbb b,.wbb button,.wbb .wbb-p{flex:none}' +
+      '.wbb button{font:inherit;font-size:12px;cursor:pointer;border-radius:999px;padding:5px 11px;min-height:26px;' +
+      'border:1px solid rgba(26,18,4,.35);background:rgba(255,255,255,.28);color:#1A1204}' +
+      '.wbb button:hover{background:rgba(255,255,255,.5)}' +
+      '.wbb button.wbb-h{background:#1A1204;color:var(--amber,var(--accent,#F2B33D));border-color:transparent}' +
+      '@keyframes wbbP{50%{opacity:.25}}' +
+      '@media (max-width:1100px){.wbb .wbb-t{display:none}}' +
+      '@media (max-width:760px){.wbb{max-width:calc(100vw - 28px);bottom:84px}}' +
+      '@media print{.wbb{display:none}}';
+    (document.head || document.documentElement).appendChild(st);
+  }
+  function schaufenster() {
+    try { return !!(window.WBTor && WBTor.beispiel && WBTor.beispiel()); } catch (e) { return false; }
+  }
+  function bauen() {
+    stil();
+    el = document.createElement('div');
+    el.className = 'wbb'; el.setAttribute('role', 'status');
+    el.innerHTML = '<span class="wbb-p" aria-hidden="true"></span><b>Beispieldaten</b>' +
+      '<span class="wbb-t"></span>' +
+      '<button type="button" class="wbb-h" data-wbb="laden">Eigene Daten laden</button>' +
+      '<button type="button" data-wbb="leeren" title="Beispiel ausblenden und leer beginnen">Ausblenden</button>';
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-wbb]'); if (!b) return;
+      var f = o[b.getAttribute('data-wbb')]; if (typeof f === 'function') f();
+    });
+    document.body.appendChild(el);
+  }
+  function setzen(an, opt) {
+    o = opt || o || {};
+    if (an && schaufenster()) an = false;
+    if (!an) { if (el) { el.remove(); el = null; } return; }
+    if (!document.body) { document.addEventListener('DOMContentLoaded', function () { setzen(an, o); }, { once: true }); return; }
+    if (!el) bauen();
+    var t = o.text || 'erfunden, zeigt, wofür das Werkzeug da ist · wird nicht gespeichert';
+    el.querySelector('.wbb-t').textContent = t; el.title = 'Beispieldaten: ' + t;
+    el.querySelector('[data-wbb="laden"]').hidden = typeof o.laden !== 'function';
+    el.querySelector('[data-wbb="leeren"]').hidden = typeof o.leeren !== 'function';
+  }
+  window.WBBeispiel = { setzen: setzen, an: function () { return !!el; } };
+})();
+/* ═══ WBBeispiel-Ende ═══ */
+</script>
 </head>
 <body>
 
@@ -1445,6 +1513,46 @@ WBTor({
   "schreiben": "input[type=\"file\"]",
   "ausgabe": "a[download]"
 });
+</script>
+<script>
+/* v3.58.0 (Maik): Beispielbetrieb, bis eigene Daten kommen.
+   Liegen weder Mitarbeiter, Releases, Abwesenheiten noch Rohdaten im Speicher,
+   startet der Planer mit den Demodaten – deutlich als „Beispieldaten“ markiert.
+   Solange schreibt er keinen seiner Schlüssel (ptool_*, Lesekopien wb-kapa* für
+   Kontor und Arbeitsplatz): Beispieldaten landen nie im echten Speicher und nie im Dashboard.
+   Ein Import (Excel/CSV, Planungsdatei, JSON-Sicherung) beendet den Betrieb und
+   ersetzt das Beispiel vollständig; „Ausblenden“ beginnt leer. */
+(function (global) {
+  'use strict';
+  var P = global.Storage && Storage.prototype;
+  function roh(k) { try { return P.getItem.call(localStorage, k); } catch (e) { return null; } }
+  var an = ['ptool_employees', 'ptool_releases', 'ptool_absences', 'ptool_rawdata'].every(function (k) { return roh(k) === null; });
+  /* Anmeldung und Ansicht bleiben erlaubt – das sind keine Beispieldaten */
+  var frei = { ptool_login_tag: 1, ptool_recent_names: 1, ptool_view: 1, ptool_zoom: 1 };
+  function gesperrt(k) { return an && typeof k === 'string' && !frei[k] && (k.indexOf('ptool_') === 0 || k.indexOf('wb-kapa') === 0); }
+  if (P) {
+    var vSet = P.setItem, vDel = P.removeItem;
+    P.setItem = function (k, v) { if (this === localStorage && gesperrt(k)) return; return vSet.call(this, k, v); };
+    P.removeItem = function (k) { if (this === localStorage && gesperrt(k)) return; return vDel.call(this, k); };
+  }
+  function band() {
+    if (global.WBBeispiel) WBBeispiel.setzen(an, {
+      text: 'erfundenes Team und Releases · wird nicht gespeichert',
+      laden: function () { if (KPB.laden) KPB.laden(); },
+      leeren: function () {
+        an = false;
+        ['ptool_employees', 'ptool_releases', 'ptool_absences'].forEach(function (k) { try { localStorage.setItem(k, '[]'); } catch (e) {} });
+        location.reload();
+      }
+    });
+  }
+  var KPB = global.KPB = {
+    an: function () { return an; },
+    aus: function () { an = false; band(); },
+    laden: null
+  };
+  if (an) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', band, { once: true }); else band(); }
+})(window);
 </script>
 <!-- React 18 (eingebettet) -->
 <script>/* Eingebettet seit 11.10.2026: React 18.2.0 (MIT) — vorher von
@@ -2333,6 +2441,21 @@ var DEMO_RELEASES = [
   ]},
 ];
 
+// v3.58.0: Die Demodaten wandern mit – sie beginnen immer drei Wochen vor heute
+// (ganze Wochen verschoben, Wochentage bleiben), damit das Beispiel aktuell wirkt.
+(function(){
+  var basis=new Date("2026-03-02T12:00:00");                  // Montag vor dem ersten Demodatum
+  var ziel=new Date();ziel.setHours(12,0,0,0);ziel.setDate(ziel.getDate()-((ziel.getDay()+6)%7)-21);
+  var tage=Math.round((ziel-basis)/864e5);if(!tage)return;
+  function sh(v){
+    if(typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)){var d=new Date(v+"T12:00:00");d.setDate(d.getDate()+tage);
+      return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+    if(Array.isArray(v)){for(var i=0;i<v.length;i++)v[i]=sh(v[i]);return v;}
+    if(v&&typeof v==="object"){Object.keys(v).forEach(function(k){v[k]=sh(v[k]);});return v;}
+    return v;
+  }
+  sh(DEMO_RELEASES);sh(DEMO_ABSENCES);
+})();
 // ── Hilfsfunktionen ────────────────────────────────────────
 function getWeeks(s,e){
   var w=[],c=localDay(s),en=localDay(e); // v2.88.3
@@ -2575,7 +2698,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.57.0";
+var APP_VERSION="3.58.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -6241,13 +6364,13 @@ function Planungstool(){
   var s_employees=useState(function(){
     var v=safeList("ptool_employees","Mitarbeiter",lsLoad("ptool_employees",null),
       function(x){return isPlainObj(x)&&(x.id!=null||x.name!=null);});
-    return v!=null?v:DEMO_EMPLOYEES;
+    return v!=null?v:(window.KPB&&!KPB.an()?[]:DEMO_EMPLOYEES); // v3.58.0: Demodaten nur im Beispielbetrieb
   });
   var employees=s_employees[0],setEmployees=s_employees[1];
   var s_releases=useState(function(){
     var v=safeList("ptool_releases","Base Components",lsLoad("ptool_releases",null),
       isPlainObj,healRelease);
-    return v!=null?v:DEMO_RELEASES;
+    return v!=null?v:(window.KPB&&!KPB.an()?[]:DEMO_RELEASES); // v3.58.0: Demodaten nur im Beispielbetrieb
   });
   var releasesRaw=s_releases[0],setReleasesRaw=s_releases[1];
   // v3.0.0: V-Durchlauf. releases = Import + eingeblendete V-Workitems.
@@ -6320,7 +6443,7 @@ function Planungstool(){
   var s_absences=useState(function(){
     var v=safeList("ptool_absences","Abwesenheiten",lsLoad("ptool_absences",null),
       function(x){return isPlainObj(x)&&(x.employee!=null||x.employeeName!=null);});
-    return v!=null?v:DEMO_ABSENCES;
+    return v!=null?v:(window.KPB&&!KPB.an()?[]:DEMO_ABSENCES); // v3.58.0: Demodaten nur im Beispielbetrieb
   });
   var absences=s_absences[0],setAbsences=s_absences[1];
 
@@ -6336,6 +6459,7 @@ function Planungstool(){
   var s_rangeEnd=useState(function(){return lsLoad("ptool_range_end","");});
   var rangeEnd=s_rangeEnd[0],setRangeEnd=s_rangeEnd[1];
   var s_modal=useState(null);                var modal=s_modal[0],setModal=s_modal[1];
+  if(window.KPB)KPB.laden=function(){setModal("import");}; // v3.58.0: Knopf „Eigene Daten laden“ im Beispielband
   var s_exEmp=useState({});                  var exEmp=s_exEmp[0],setExEmp=s_exEmp[1];
   var s_exR=useState({});                    var exR=s_exR[0],setExR=s_exR[1];
   // v2.88.0: Sprungziel fuer den Wechsel in die Auslastung nach BC. Der
@@ -7784,6 +7908,14 @@ function Planungstool(){
     });
   }
 
+  // v3.58.0: Erster echter Import im Beispielbetrieb – Demodaten vorher ganz verwerfen,
+  // damit nichts davon (z. B. Beispiel-Urlaube) neben den eigenen Daten stehen bleibt.
+  function beispielVerlassen(){
+    if(!(window.KPB&&KPB.an()))return;
+    KPB.aus();
+    var r=stateRef.current||{};r.employees=[];r.releases=[];r.absences=[];
+    setEmployees([]);setReleases([]);setAbsences([]);
+  }
   var handleFile=useCallback(function(file){
     if(!file)return;
     // v3.38.1: nur Excel/CSV; sonst klare Meldung statt Stillstand
@@ -7797,6 +7929,7 @@ function Planungstool(){
         setImportWarning("");var parsed=parseImportData(wb);var impPend=false;
         var emps=parsed.employees,rels=parsed.releases;
         if(!emps.length&&!rels.length){setImportState("error");setImportMsg("Keine Daten erkannt.");return;}
+        beispielVerlassen();
         if(emps.length){
           // v2.38.0: alte ID→Name-Zuordnung VOR dem Merge sichern, damit
           // Abwesenheiten auf die neuen (per uid() regenerierten) IDs
@@ -15706,6 +15839,7 @@ function Planungstool(){
         if(p._format!=="planungstool-backup"){
           setImportWarning("Keine gültige CAPLAN-Backup-Datei.");return;
         }
+        beispielVerlassen();
         if(p.releases)setReleases(p.releases);
         if(p.employees)setEmployees(p.employees);
         if(p.rawData)setRawData(p.rawData);
