@@ -5,6 +5,8 @@ Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.h
 ## v3.67.0
 
 - Umplanungsanalyse: Menü, Ansichtenliste am Arbeitsplatz-Dock und Druckauswahl heißen jetzt wie der Seitentitel „Umplanungsanalyse“ statt „Handlungsbedarf“ bzw. „Umplanung“. (Maik)
+- Umplanungsanalyse, Priorität: Liste und Karten stehen jetzt nach Rang statt in Ladereihenfolge: Umplanen vor Puffer vor OK, dann frühestes BC-Ziel (ohne BC das FC-Ziel), wie die Prognose einplant, dann die höhere Überlast. Die Liste zeigt zuerst die ersten 10, „Weitere … anzeigen“ klappt den Rest auf. (Maik)
+- Umplanungsanalyse, Ausschluss: Abgebrochene Workitems (canceled) erscheinen nicht mehr. „Umplanen“ nur noch, wenn das Workitem selbst Rest hat und unter einem freigegebenen Issue (evaluated/committed) hängt; Workitems mit 0 h Rest gelten als OK, Workitems unter nicht freigegebenen Issues höchstens als Puffer (Vorwarnung). (Maik)
 
 ## v3.66.0
 
