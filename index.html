@@ -23,7 +23,9 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- v2.90.0: Werkbank-Schriften. Ohne Netz greift die Ersatzkette in --font-body. -->
   <script>try{if(localStorage.getItem("ptool_fx")==="off")document.documentElement.setAttribute("data-fx","off");
-    var _t=localStorage.getItem("ptool_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+    var _t=localStorage.getItem("ptool_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}
+    /* v3.63.0: Im Arbeitsplatz eingebettet (?im=arbeitsplatz) fuehrt dessen Dock die Ansichten -- die eigene Leiste ruht. */
+    try{if(/[?&]im=arbeitsplatz(&|$)/.test(location.search)&&window.parent!==window)document.documentElement.classList.add("kp-im-rahmen");}catch(e){}</script>
   <title>KapazitätenPlaner · Kontor</title>
   <!-- v2.56.0: Signet als Inline-SVG-Favicon, damit die Datei eigenstaendig bleibt -->
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='2' y='3' width='11' height='2.6' rx='1.3' fill='%23111923'/><rect x='2' y='6.7' width='6' height='2.6' rx='1.3' fill='%232FA894'/><rect x='2' y='10.4' width='9.5' height='2.6' rx='1.3' fill='%234A5563'/></svg>">
@@ -506,6 +508,17 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
     .wb-dock-btn .wb-dot{position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--c-coral);}
     html[data-fx="off"] .wb-dock{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--c-surface);}
     @media print{.wb-dock,.wb-scrim{display:none !important;}}
+    /* v3.63.0: Im Arbeitsplatz eingebettet. Die Ansichten waehlt man dort als Blasen am
+       Dock-Symbol; Seitenleiste und eigenes Handy-Dock ruhen. Zoom, Suche, Daten und
+       Mehr bleiben erreichbar: die Blase "Filter & Daten" holt die Leiste als Tafel herein. */
+    html.kp-im-rahmen #sidebar,html.kp-im-rahmen .wb-scrim,html.kp-im-rahmen .wb-dock,html.kp-im-rahmen [data-side-toggle]{display:none !important;}
+    html.kp-im-rahmen #main-scroll{padding-bottom:0;}
+    html.kp-im-rahmen.kp-tafel #sidebar{display:flex !important;position:fixed !important;left:12px;top:12px;bottom:12px;z-index:400;
+      width:min(280px,calc(100vw - 24px)) !important;border-radius:22px;border:1px solid var(--glass-edge);
+      background:var(--glass-strong) !important;box-shadow:0 24px 60px rgb(var(--c-ink-rgb) / .28),0 0 0 200vmax rgb(var(--c-ink-rgb) / .22);
+      transform-origin:0 50%;animation:kpTafel .42s cubic-bezier(.2,.9,.25,1.12) both;}
+    @keyframes kpTafel{from{opacity:0;transform:translateX(-24px) scale(.92);border-radius:60px}to{opacity:1;transform:none}}
+    @media (prefers-reduced-motion:reduce){html.kp-im-rahmen.kp-tafel #sidebar{animation:none}}
     /* v2.89.0: Sichtbarer Fokus fuer Tastaturbedienung. !important, weil
        zehn Eingabefelder outline:none inline tragen. */
     :focus-visible{outline:2px solid var(--c-mint-ink) !important;outline-offset:2px;}
@@ -2756,7 +2769,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.62.0";
+var APP_VERSION="3.63.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -2787,6 +2800,8 @@ var APP_VERSION="3.62.0";
 (function(){try{if(new URLSearchParams(location.search).get("variante")==="zeit")location.replace("zeit.html"+location.hash);}catch(e){}})();
 var MODULES_ON=["kapa","releases","report","vision"];
 var VIEW_LS="ptool_view";
+// v3.63.0: im Arbeitsplatz eingebettet (Klasse setzt das Fruehskript im Kopf)
+var IM_RAHMEN=(function(){try{return document.documentElement.classList.contains("kp-im-rahmen");}catch(e){return false;}})();
 function modOn(k){return MODULES_ON.indexOf(k)>=0;}
 
 // Welche Ansicht gehoert zu welchem Modul? Ansichten ohne Eintrag sind Kern
@@ -6452,7 +6467,7 @@ function PillBtn(p){return React.createElement("button",{onClick:p.onClick,style
 function ModalWrap(p){return React.createElement("div",{style:{position:"fixed",inset:0,background:"rgb(var(--c-ink-rgb) / 0.4)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:100}},React.createElement("div",{className:"glass-modal",style:{background:A.surface,borderRadius:"var(--r-xl)",padding:28,width:520,maxWidth:"92vw",boxShadow:"0 20px 60px rgb(var(--c-ink-rgb) / 0.15)",maxHeight:"90vh",overflowY:"auto"}},React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:24}},React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10}},p.icon&&React.createElement("span",{style:{fontSize:"var(--fs-2xl)"}},p.icon),React.createElement("span",{style:{color:A.text,fontWeight:700,fontSize:"var(--fs-xl)"}},p.title)),React.createElement("button",{onClick:p.onClose,style:{width:32,height:32,borderRadius:"50%",background:A.bg,border:"none",color:A.textMid,cursor:"pointer",fontSize:"var(--fs-xl)"}},"x")),p.children));}
 
 function Planungstool(){
-  var s_sideOpen=useState(function(){try{return window.innerWidth>=768;}catch(_){return true;}}); var sideOpen=s_sideOpen[0],setSideOpen=s_sideOpen[1]; // v2.39.0: mobil default eingeklappt
+  var s_sideOpen=useState(function(){try{return IM_RAHMEN||window.innerWidth>=768;}catch(_){return true;}}); var sideOpen=s_sideOpen[0],setSideOpen=s_sideOpen[1]; // v2.39.0: mobil default eingeklappt
   // ── Persistenz-Hilfsfunktionen (müssen vor useState stehen) ─────────
   function lsSave(key,val){try{localStorage.setItem(key,JSON.stringify(val));}catch(e){}}
   function lsLoad(key,def){try{var v=localStorage.getItem(key);return v!=null?JSON.parse(v):def;}catch(e){return def;}}
@@ -10353,6 +10368,34 @@ function Planungstool(){
   // ausgeklappt als Liste, eingeklappt als Symbolleiste. Eine Quelle.
   // v3.19.0: gebuendelte Ansichten -- Navigationseintrag bleibt markiert
   function navAkt(k){return k===view||(k==="umplanung"&&view==="konflikte")||(k==="auslastung"&&view==="forecast");}
+  // v3.63.0: Im Arbeitsplatz zeigt dessen Dock die Ansichten als Blasen. Er fragt
+  // ueber window.wbUnterpunkte nach (gleiche Herkunft) und bekommt Wechsel per Nachricht.
+  var kpRahmenRef=useRef(null);
+  kpRahmenRef.current={gruppen:navGroupsFor,akt:navAkt,setView:setView};
+  useEffect(function(){
+    if(!IM_RAHMEN)return;
+    var root=document.documentElement;
+    function tafel(an){root.classList.toggle("kp-tafel",!!an);}
+    // Daneben tippen schliesst die Tafel (Leiste plus Abdunklung als Schatten, kein eigenes Element)
+    function daneben(e){var sb=document.getElementById("sidebar");if(root.classList.contains("kp-tafel")&&sb&&!sb.contains(e.target)&&!(e.target.closest&&e.target.closest(".glass-modal")))tafel(false);}
+    function taste(e){if(e.key==="Escape"&&root.classList.contains("kp-tafel"))tafel(false);}
+    document.addEventListener("keydown",taste);document.addEventListener("pointerdown",daneben,true);
+    window.wbUnterpunkte={
+      liste:function(){var r=kpRahmenRef.current;return r.gruppen().map(function(g){return {titel:g.title||"",
+        punkte:g.items.map(function(it){return {key:it.key,name:navName(it.label),zahl:it.badge||0,an:r.akt(it.key)};})};});},
+      zeige:function(k){var r=kpRahmenRef.current;tafel(false);r.setView(k);},
+      tafel:function(an){tafel(an==null?!root.classList.contains("kp-tafel"):an);}
+    };
+    return function(){document.removeEventListener("keydown",taste);document.removeEventListener("pointerdown",daneben,true);try{delete window.wbUnterpunkte;}catch(e){}};
+  },[]);
+  // Schmal schliesst die Ansichtswahl die Leiste -- eingebettet heisst das: Tafel zu, Leiste bleibt voll.
+  useEffect(function(){if(IM_RAHMEN&&!sideOpen){document.documentElement.classList.remove("kp-tafel");setSideOpen(true);}},[sideOpen]);
+  var kpRahmenStand=IM_RAHMEN?navGroupsFor().map(function(g){return g.items.map(function(it){return it.key+":"+(it.badge||0);}).join(",");}).join("|"):"";
+  useEffect(function(){
+    if(!IM_RAHMEN)return;
+    document.documentElement.classList.remove("kp-tafel");
+    try{window.parent.postMessage({typ:"wb-unterpunkte",id:"kapazitaetenplaner",aktiv:view},location.origin);}catch(e){}
+  },[view,kpRahmenStand]);
   function navGroupsFor(){
   return [
                 {title:"",items:[{key:"dashboard",label:"\uD83C\uDFE0 Dashboard"}]},
