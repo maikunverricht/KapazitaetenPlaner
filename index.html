@@ -2769,7 +2769,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.63.0";
+var APP_VERSION="3.64.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -5353,7 +5353,7 @@ function wiPraefix(title,iss){
     var passt=ziele.some(function(z){
       if(rest===z)return true;
       if(rest.length>=12&&z.indexOf(rest)===0)return true;        // ClearQuest kuerzt lange Namen
-      // v3.61.0: kleine Abweichungen (Nummer im Namen, Satzzeichen, gekuerzt)
+      // v3.64.0: kleine Abweichungen (Nummer im Namen, Satzzeichen, gekuerzt)
       if(z.length>=8&&rest.indexOf(z)>=0)return true;
       if(rest.length>=12&&z.indexOf(rest)>=0)return true;
       var wr=rest.split(/[^a-z0-9\u00c0-\u024f]+/).filter(function(w){return w.length>2;}),
@@ -11792,7 +11792,7 @@ function Planungstool(){
         var ix=s0?toX(s0,units,cw,zoom):null,iw=(s0&&e0)?barW(s0,e0,cw,zoom,units):0;
         // wie an der Uhr (v3.56.0): Titel ohne vorangestellte RQONE-Nummer, die steht im Kaestchen darunter
         var titel=String(x.t||iid).replace(/^\s*\[?\s*RQONE[\s_-]*\d+\s*\]?\s*[-\u2013\u2014:]?\s*/i,"")||String(x.t||iid);
-        // v3.61.0: Fehlt der Issue-Titel im Export (dann steht dort nur die Nummer) oder passt er
+        // v3.64.0: Fehlt der Issue-Titel im Export (dann steht dort nur die Nummer) oder passt er
         // zu keinem Workitem-Namen, gilt der gemeinsame Teil hinter "Praefix - " der Workitems.
         var trefferX=ps.filter(function(p){return !!wiPraefix(p.title,titel);}).length;
         if(trefferX*2<ps.length||titel===iid){
