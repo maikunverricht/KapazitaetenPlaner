@@ -2781,7 +2781,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.64.0";
+var APP_VERSION="3.65.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -5357,26 +5357,33 @@ function wiPraefix(title,iss){
   // Issue-Titel auch ohne vorangestellte RQONE-Nummer vergleichen
   var ziele=[n(s),n(s.replace(/^\[?\s*RQONE[\s_-]*\d+\s*\]?\s*[-–—:]?\s*/i,""))].filter(function(z){return z.length>=3;});
   if(!ziele.length)return "";
-  var re=/\s*[-–—]\s*/g,m;
+  // v3.65.0: Alle Trenner pruefen und den mit der besten Uebereinstimmung nehmen; bei
+  // Gleichstand den spaeteren (kuerzerer Rest), damit "FC - SWE.1 - Titel" SWE.1 liefert.
+  var re=/\s*[-\u2013\u2014]\s*/g,m,bestV="",bestS=0;
   while((m=re.exec(t))){
     if(!m[0].length){re.lastIndex++;continue;}
     var vor=t.slice(0,m.index).trim(),rest=n(t.slice(m.index+m[0].length));
+    // v3.65.0 (Maik): Das Praefix kann auch hinter dem FC-Namen stehen
+    // ("FC-Name - SWE.1 - Issue-Titel"): dann zaehlt nur das letzte Stueck davor.
+    var stuecke=vor.split(/\s+[-\u2013\u2014]\s+/);vor=stuecke[stuecke.length-1].trim();
     if(!vor||vor.length>40||!rest)continue;
-    var passt=ziele.some(function(z){
-      if(rest===z)return true;
-      if(rest.length>=12&&z.indexOf(rest)===0)return true;        // ClearQuest kuerzt lange Namen
-      // v3.64.0: kleine Abweichungen (Nummer im Namen, Satzzeichen, gekuerzt)
-      if(z.length>=8&&rest.indexOf(z)>=0)return true;
-      if(rest.length>=12&&z.indexOf(rest)>=0)return true;
-      var wr=rest.split(/[^a-z0-9\u00c0-\u024f]+/).filter(function(w){return w.length>2;}),
-          wz=z.split(/[^a-z0-9\u00c0-\u024f]+/).filter(function(w){return w.length>2;});
-      if(wr.length>=2&&wz.length>=2){var hit=wr.filter(function(w){return wz.indexOf(w)>=0;}).length;
-        if(hit/Math.max(wr.length,wz.length)>=0.7)return true;}
-      return false;
+    var sc=0;
+    ziele.forEach(function(z){
+      var v=0;
+      if(rest===z)v=4;
+      else if(rest.length>=12&&z.indexOf(rest)===0)v=3;             // ClearQuest kuerzt lange Namen
+      else if((z.length>=8&&rest.indexOf(z)>=0)||(rest.length>=12&&z.indexOf(rest)>=0))v=2;
+      else{
+        var wr=rest.split(/[^a-z0-9\u00c0-\u024f]+/).filter(function(w){return w.length>2;}),
+            wz=z.split(/[^a-z0-9\u00c0-\u024f]+/).filter(function(w){return w.length>2;});
+        if(wr.length>=2&&wz.length>=2){var hit=wr.filter(function(w){return wz.indexOf(w)>=0;}).length;
+          if(hit/Math.max(wr.length,wz.length)>=0.7)v=1;}
+      }
+      if(v>sc)sc=v;
     });
-    if(passt)return vor;
+    if(sc&&sc>=bestS){bestS=sc;bestV=vor;}
   }
-  return "";
+  return bestV;
 }
 // v3.64.0: Anzeigetitel eines Issues fuer die Gliederung nach Issue (Auslastung
 // nach BC, BC-Planung). Ohne vorangestellte RQONE-Nummer. Fehlt der Titel im
@@ -5389,8 +5396,11 @@ function issueAnzeigeTitel(iid,x,wis){
   var treffer=ps.filter(function(p){return !!wiPraefix(p.title,titel);}).length;
   if(treffer*2<ps.length||titel===iid){
     var zahl={},best="",bestN=0;
-    ps.forEach(function(p){var m=String(p.title||"").match(/^\s*(\S.{0,39}?)\s+[-–—]\s+(.+)$/);
-      if(!m)return;var k=m[2].trim();zahl[k]=(zahl[k]||0)+1;if(zahl[k]>bestN){bestN=zahl[k];best=k;}});
+    // v3.65.0: jedes Stueck hinter einem " - " ist ein Kandidat (Praefix vorne oder hinter dem
+    // FC-Namen). Gewinnt der Rest, den die meisten Workitems teilen, bei Gleichstand der laengere.
+    ps.forEach(function(p){var t=String(p.title||""),re=/\s+[-\u2013\u2014]\s+/g,m,gesehen={};
+      while((m=re.exec(t))){var k=t.slice(m.index+m[0].length).trim();if(!k||gesehen[k])continue;gesehen[k]=1;
+        zahl[k]=(zahl[k]||0)+1;if(zahl[k]>bestN||(zahl[k]===bestN&&k.length>best.length)){bestN=zahl[k];best=k;}}});
     if(best&&(bestN>=2||ps.length===1||titel===iid))titel=best;
   }
   return titel;
