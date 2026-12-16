@@ -2781,7 +2781,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.66.0";
+var APP_VERSION="3.67.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -3701,10 +3701,24 @@ function runAnalysis(releases,employees,absences,absMapIn){
       grund.push({k:"folge",sev:hardDays.length?3:2,t:"Prognose "+spaet+" AT nach Planende",d:"Planende "+pkg.end+", Prognose "+capEnd,ids:[]});
     }
     var indirectlyAffected=allPkgs.filter(function(other){return (other.dependencies||[]).indexOf(pkg.id)>=0&&capEnd>=other.start;}).map(function(o){return o.id;});
-    resultMap[pkgId]={pkg:pkg,emp:emp,rem:rem,planStart:bk.start,computedEnd:computedEnd,capEnd:capEnd,endShifted:endShifted,endDelayed:endDelayed,daysGained:endShifted?workdaysBetween2(capEnd,pkg.end):0,daysLost:endDelayed?workdaysBetween2(pkg.end,capEnd):0,hardDays:hardDays.length,softDays:softDays.length,maxUtil:Math.round((maxLoad/cap)*100),depConstrainedStart:depConstrainedStart,indirectlyAffected:indirectlyAffected,status:hardDays.length>0?"replan":(softDays.length>0||endDelayed)?"puffer":"ok",
+    resultMap[pkgId]={pkg:pkg,emp:emp,rem:rem,planStart:bk.start,computedEnd:computedEnd,capEnd:capEnd,endShifted:endShifted,endDelayed:endDelayed,daysGained:endShifted?workdaysBetween2(capEnd,pkg.end):0,daysLost:endDelayed?workdaysBetween2(pkg.end,capEnd):0,hardDays:hardDays.length,softDays:softDays.length,maxUtil:Math.round((maxLoad/cap)*100),depConstrainedStart:depConstrainedStart,indirectlyAffected:indirectlyAffected,status:(hardDays.length>0&&rem>0&&countsForEffort(pkg))?"replan":(rem>0&&(hardDays.length>0||softDays.length>0||endDelayed))?"puffer":"ok",
       reserves:countsForEffort(pkg),grund:grund};
   }
-  return allPkgs.filter(function(p){return p.lcs!=="closed";}).map(function(p){return resultMap[p.id];}).filter(Boolean);
+  // v3.67.0 (Maik): abgebrochene Workitems gehoeren nicht in die Umplanungsanalyse.
+  return allPkgs.filter(function(p){return p.lcs!=="closed"&&String(p.lcs||"").toLowerCase()!=="canceled";}).map(function(p){return resultMap[p.id];}).filter(Boolean);
+}
+
+// v3.67.0 (Maik): Rangfolge der Umplanungsanalyse -- Umplanen vor Puffer vor
+// OK, dann fruehestes BC-Ziel (wie die Prognose), dann hoehere Ueberlast.
+function umplPrioCmp(a,b){
+  var rang={replan:0,puffer:1,ok:2};
+  var sa=rang[a.status]!=null?rang[a.status]:3,sb=rang[b.status]!=null?rang[b.status]:3;
+  if(sa!==sb)return sa-sb;
+  var da=a.pkg.bcDueDate||a.pkg.fcDueDate||"9999-99-99",db=b.pkg.bcDueDate||b.pkg.fcDueDate||"9999-99-99";
+  if(da!==db)return da<db?-1:1;
+  if((b.maxUtil||0)!==(a.maxUtil||0))return (b.maxUtil||0)-(a.maxUtil||0);
+  if((b.hardDays||0)!==(a.hardDays||0))return (b.hardDays||0)-(a.hardDays||0);
+  return (a.pkg.end||"")<(b.pkg.end||"")?-1:(a.pkg.end||"")>(b.pkg.end||"")?1:0;
 }
 
 // v2.92.0: Linien-Symbole der Navigation, gezeichnet wie im Werkbank-Dock:
@@ -6815,6 +6829,7 @@ function Planungstool(){
   var s_importStats=useState(null);          var importStats=s_importStats[0],setImportStats=s_importStats[1];
   var s_dragOver=useState(false);            var dragOver=s_dragOver[0],setDragOver=s_dragOver[1];
   var s_uFilter=useState("all");             var uFilter=s_uFilter[0],setUFilter=s_uFilter[1];
+  var s_uAlle=useState(false);               var uAlle=s_uAlle[0],setUAlle=s_uAlle[1]; // v3.67.0: Umplanungsanalyse zuerst nur Top 10
   var s_editPkg=useState(null);              var editPkg=s_editPkg[0],setEditPkg=s_editPkg[1];
   var s_simMode=useState(false);             var simMode=s_simMode[0],setSimMode=s_simMode[1];
   var s_umbMode=useState({});  var umbMode=s_umbMode[0],setUmbMode=s_umbMode[1]; // {bcId: true/false}
@@ -10463,7 +10478,7 @@ function Planungstool(){
                   {key:"auslastung",label:"\uD83D\uDCCA Auslastung"},
                   {key:"bcplanung",label:"\uD83D\uDCC5 BC-Planung"},
                   {key:"szenarien",label:"\uD83D\uDD2D Szenarien",badge:(scenarios||[]).length||null},
-                  {key:"umplanung",label:"\uD83D\uDD04 Handlungsbedarf",badge:(replanCount+conflictChains.length)>0?(replanCount+conflictChains.length):null},
+                  {key:"umplanung",label:"\uD83D\uDD04 Umplanungsanalyse",badge:(replanCount+conflictChains.length)>0?(replanCount+conflictChains.length):null},
                   {key:"flow",label:"\uD83D\uDD00 Flow"},
                   {key:"sprints",label:"\uD83C\uDFC3 Sprints",badge:sprMeld.length||null}
                 ]},
@@ -11010,8 +11025,8 @@ function Planungstool(){
     ];
 
     var today=dateStr(new Date());
-    // Alle Items aus analysis
-    analysis.forEach(function(r){
+    // Alle Items aus analysis, v3.67.0: hoechste Prioritaet zuerst
+    analysis.slice().sort(umplPrioCmp).forEach(function(r){
       if(!r.emp)return;
       var empName=r.emp.name;
       // v2.75.2: Die Kartenansicht der Umplanung hat eine EIGENE Datenquelle --
@@ -16071,6 +16086,11 @@ function Planungstool(){
     }).sort(function(a,b){return a.origEnd<b.origEnd?-1:1;});
 
     var displayed=uFilter==="replan"?replanItems:uFilter==="puffer"?pufferItems:uFilter==="ok"?okItems:uFilter==="indirekt"?indirectItems:uFilter==="ueberfaellig"?[]:filtered;
+    // v3.67.0 (Maik): hoechste Prioritaet zuerst -- Status (Umplanen vor Puffer
+    // vor OK), dann fruehestes BC-Ziel wie in der Prognose, dann hoehere
+    // Ueberlast. Zuerst nur die ersten 10, der Rest per Knopf.
+    displayed=displayed.slice().sort(umplPrioCmp);
+    var uSichtbar=uAlle?displayed:displayed.slice(0,10);
     var showUeberfaellig=uFilter==="ueberfaellig"||uFilter==="all";
 
     function exportXlsx(){
@@ -16154,7 +16174,7 @@ function Planungstool(){
       ),
       React.createElement("div",{style:{display:"flex",gap:6,marginBottom:14,flexWrap:"wrap"}},
         [{key:"all",label:"Alle ("+filtered.length+")"},{key:"ueberfaellig",label:"⚠ Überfällig ("+ueberfaelligItems.length+")"},{key:"replan",label:"Umplanen ("+replanItems.length+")"},{key:"puffer",label:"Puffer ("+pufferItems.length+")"},{key:"ok",label:"OK ("+okItems.length+")"},{key:"indirekt",label:"Abh. ("+indirectItems.length+")"}]
-        .map(function(f){var active=uFilter===f.key;return React.createElement("button",{key:f.key,onClick:function(){setUFilter(f.key);},style:{padding:"6px 14px",borderRadius:"var(--r-pill)",cursor:"pointer",fontSize:"var(--fs-md)",fontWeight:600,border:"1.5px solid "+(active?A.text:A.border),background:active?A.text:"transparent",color:active?A.surface:A.textMid}},f.label);})
+        .map(function(f){var active=uFilter===f.key;return React.createElement("button",{key:f.key,onClick:function(){setUFilter(f.key);setUAlle(false);},style:{padding:"6px 14px",borderRadius:"var(--r-pill)",cursor:"pointer",fontSize:"var(--fs-md)",fontWeight:600,border:"1.5px solid "+(active?A.text:A.border),background:active?A.text:"transparent",color:active?A.surface:A.textMid}},f.label);})
       ),
       showUeberfaellig&&ueberfaelligItems.length>0&&React.createElement("div",{style:{marginBottom:20}},
         React.createElement("div",{style:{fontSize:"var(--fs-base)",fontWeight:800,color:A.coral,marginBottom:10,display:"flex",alignItems:"center",gap:8}},
@@ -16206,7 +16226,7 @@ function Planungstool(){
         )
       ),
       React.createElement("div",{style:{display:"flex",flexDirection:"column",gap:8}},
-        displayed.map(function(r){
+        uSichtbar.map(function(r){
           var isReplan=r.status==="replan",isPuffer=r.status==="puffer";
           var hasIndirect=r.indirectlyAffected&&r.indirectlyAffected.length>0;
           var statusColor=isReplan?A.coral:isPuffer?A.amber:A.green;
@@ -16262,7 +16282,10 @@ function Planungstool(){
               )
             )
           );
-        })
+        }),
+        displayed.length>uSichtbar.length&&React.createElement("button",{type:"button",onClick:function(){setUAlle(true);},
+          style:{alignSelf:"flex-start",padding:"6px 14px",borderRadius:"var(--r-md)",border:"1px solid "+A.border,background:A.surface,color:A.text,fontSize:"var(--fs-sm)",fontWeight:700,cursor:"pointer"}},
+          "Weitere "+(displayed.length-uSichtbar.length)+" anzeigen")
       )
     ));
   }
@@ -16688,7 +16711,7 @@ function Planungstool(){
       {key:"dashboard",label:"\uD83C\uDFE0 Dashboard"},
       {key:"flow",label:"🔀 Flow-Ansicht"},
       {key:"bcplanung",label:"📋 BC-Planung"},
-      {key:"umplanung",label:"🔄 Umplanung"},
+      {key:"umplanung",label:"🔄 Umplanungsanalyse"},
       {key:"mitarbeiter",label:"\uD83D\uDC65 Mitarbeiter"},
       {key:"planist",label:"\uD83D\uDCC8 Planungsstand vs. heute"},
     ];
