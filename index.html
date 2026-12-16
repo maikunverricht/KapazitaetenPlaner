@@ -5351,7 +5351,16 @@ function wiPraefix(title,iss){
     var vor=t.slice(0,m.index).trim(),rest=n(t.slice(m.index+m[0].length));
     if(!vor||vor.length>40||!rest)continue;
     var passt=ziele.some(function(z){
-      return rest===z||(rest.length>=12&&z.indexOf(rest)===0);   // ClearQuest kuerzt lange Namen
+      if(rest===z)return true;
+      if(rest.length>=12&&z.indexOf(rest)===0)return true;        // ClearQuest kuerzt lange Namen
+      // v3.61.0: kleine Abweichungen (Nummer im Namen, Satzzeichen, gekuerzt)
+      if(z.length>=8&&rest.indexOf(z)>=0)return true;
+      if(rest.length>=12&&z.indexOf(rest)>=0)return true;
+      var wr=rest.split(/[^a-z0-9\u00c0-\u024f]+/).filter(function(w){return w.length>2;}),
+          wz=z.split(/[^a-z0-9\u00c0-\u024f]+/).filter(function(w){return w.length>2;});
+      if(wr.length>=2&&wz.length>=2){var hit=wr.filter(function(w){return wz.indexOf(w)>=0;}).length;
+        if(hit/Math.max(wr.length,wz.length)>=0.7)return true;}
+      return false;
     });
     if(passt)return vor;
   }
@@ -11783,6 +11792,15 @@ function Planungstool(){
         var ix=s0?toX(s0,units,cw,zoom):null,iw=(s0&&e0)?barW(s0,e0,cw,zoom,units):0;
         // wie an der Uhr (v3.56.0): Titel ohne vorangestellte RQONE-Nummer, die steht im Kaestchen darunter
         var titel=String(x.t||iid).replace(/^\s*\[?\s*RQONE[\s_-]*\d+\s*\]?\s*[-\u2013\u2014:]?\s*/i,"")||String(x.t||iid);
+        // v3.61.0: Fehlt der Issue-Titel im Export (dann steht dort nur die Nummer) oder passt er
+        // zu keinem Workitem-Namen, gilt der gemeinsame Teil hinter "Praefix - " der Workitems.
+        var trefferX=ps.filter(function(p){return !!wiPraefix(p.title,titel);}).length;
+        if(trefferX*2<ps.length||titel===iid){
+          var zahl={},best="",bestN=0;
+          ps.forEach(function(p){var m=String(p.title||"").match(/^\s*([^\s].{0,39}?)\s+[-\u2013\u2014]\s+(.+)$/);
+            if(!m)return;var k=m[2].trim();zahl[k]=(zahl[k]||0)+1;if(zahl[k]>bestN){bestN=zahl[k];best=k;}});
+          if(best&&(bestN>=2||ps.length===1||titel===iid))titel=best;
+        }
         out.push(React.createElement("div",{key:"iss-"+key,"data-iss-row":iid,
           style:{display:"flex",background:"var(--c-surface-alt)",borderBottom:"1px solid "+A.border,cursor:"pointer"},
           onClick:function(e){toggleIss(key,e);}},
