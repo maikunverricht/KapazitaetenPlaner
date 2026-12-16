@@ -2,7 +2,7 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
-## v3.61.0
+## v3.62.0
 
 - Konsistenz-Check (neue Ansicht unter „Auswertung“, erscheint auch in der Ansichtenliste am Arbeitsplatz-Dock): prüft alle geladenen Daten auf Widersprüche und listet Fehler, Warnungen und Hinweise nach Bereich, mit Suche, Filter und XLSX-Export. Zuordnung: Issue ohne BC, Issue ohne FC (PVER-SW-Issues ausgenommen), am Issue verknüpfte FC nicht unter dem BC geplant (dafür merkt sich der Issue-Index jetzt die Kinder-FCs des BC; ältere Stände brauchen einmal neu einlesen). Termine: FC-Plandatum nach dem Implementation Freeze des BC (Regel umschaltbar: bis Freeze, bis BC-Plandatum oder zwischen beiden; Auswahl in `ptool_konsistenz_regel`), Freeze nach BC-Plandatum, fehlende Plandaten/Freeze. FC-Reihenfolge: Versionen derselben FC (z. B. FC_X 1.1 → 1.2) mit fallenden oder gleichen Plandaten. Export-Widersprüche: ein BC oder eine FC mit verschiedenen Daten je Issue. Workitems: Ende vor Start, Start/Ende fehlt, Ende nach FC- bzw. BC-Plandatum, Restaufwand über Gesamtaufwand, überfällig und nicht gestartet, ohne Mitarbeiter, ohne Issue, offen unter geschlossenem Issue; committed/evaluated Issue ohne Workitems. Geschlossene Issues werden nicht bemängelt. Ohne erweiterte Ansicht prüft er nur die eigenen Workitems. Im Beispielbetrieb zeigt er fünf erfundene Issues mit absichtlichen Fehlern und speichert nichts (Maik).
 

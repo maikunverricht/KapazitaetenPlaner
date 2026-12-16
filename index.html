@@ -2756,7 +2756,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.61.0";
+var APP_VERSION="3.62.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -4241,7 +4241,7 @@ function buildIssueIndex(rows){
         return kd?{name:f.name,id:f.id||kd.id,tags:kd.tags,desc:kd.desc,plan:f.plan||kd.plan||""}:f;
       });
     }else x.fcs=x._kinder;
-    // v3.61.0: Kinder-FCs des BC merken -- der Konsistenz-Check prueft, ob die
+    // v3.62.0: Kinder-FCs des BC merken -- der Konsistenz-Check prueft, ob die
     // am Issue verknuepften FCs auch unter dem BC geplant sind.
     if(x._typ)x.kd=x._kinder.map(function(f){return {i:f.id||"",n:f.name};});
     if(!x.bc&&!x._typ&&x._bcErsatz)x.bc=x._bcErsatz;
@@ -4250,7 +4250,7 @@ function buildIssueIndex(rows){
   return m;
 }
 // ══════════════════════════════════════════════════════════════════════
-// v3.61.0 (Maik): Konsistenz-Check. Prueft Issue-Index, BCs/FCs und
+// v3.62.0 (Maik): Konsistenz-Check. Prueft Issue-Index, BCs/FCs und
 // Workitems auf Widersprueche. Reine Funktion ohne React, damit sie sich
 // auch ausserhalb der Ansicht pruefen laesst.
 //   regel: wo das FC-Plandatum liegen muss
@@ -14273,7 +14273,7 @@ function Planungstool(){
       kopf,leiste,vFeld,tabelle,cqTabelle,l1,anteile,ablage);
   }
 
-  // ── v3.61.0 (Maik): Konsistenz-Check ─────────────────────────────────
+  // ── v3.62.0 (Maik): Konsistenz-Check ─────────────────────────────────
   // Prueft alle geladenen Daten (Issue-Index, BCs/FCs, Workitems) mit
   // konsistenzPruefen. Im Beispielbetrieb ohne Issue-Index nimmt er ein
   // kleines Demo-Beispiel (kcDemoIndex), das nirgends gespeichert wird.
