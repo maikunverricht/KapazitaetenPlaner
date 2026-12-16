@@ -2756,7 +2756,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.60.0";
+var APP_VERSION="3.61.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -3695,6 +3695,7 @@ var NAV_ICON_PATHS={
   forecast:["M3.5 18.5l5.5-6 4 3.5 7-8","M15 8h5v5"],
   mitarbeiter:["M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z","M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5","M16 11a2.5 2.5 0 1 0 0-5","M17 15c2 .4 3.2 2 3.5 5"],
   zeit:["M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z","M12 9v4l2.5 2","M10 2h4"],
+  konsistenz:["M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z","M9 12l2 2 4-4"],
   mehr:["M5 12h.01","M12 12h.01","M19 12h.01"],
   daten:["M12 4v11","M7.5 10.5L12 15l4.5-4.5","M5 19h14"]
 };
@@ -4240,10 +4241,185 @@ function buildIssueIndex(rows){
         return kd?{name:f.name,id:f.id||kd.id,tags:kd.tags,desc:kd.desc,plan:f.plan||kd.plan||""}:f;
       });
     }else x.fcs=x._kinder;
+    // v3.61.0: Kinder-FCs des BC merken -- der Konsistenz-Check prueft, ob die
+    // am Issue verknuepften FCs auch unter dem BC geplant sind.
+    if(x._typ)x.kd=x._kinder.map(function(f){return {i:f.id||"",n:f.name};});
     if(!x.bc&&!x._typ&&x._bcErsatz)x.bc=x._bcErsatz;
     delete x._kinder;delete x._fcl;delete x._typ;
   });
   return m;
+}
+// ══════════════════════════════════════════════════════════════════════
+// v3.61.0 (Maik): Konsistenz-Check. Prueft Issue-Index, BCs/FCs und
+// Workitems auf Widersprueche. Reine Funktion ohne React, damit sie sich
+// auch ausserhalb der Ansicht pruefen laesst.
+//   regel: wo das FC-Plandatum liegen muss
+//     "freeze"    FC-Plan <= Implementation Freeze des BC (Standard)
+//     "plan"      FC-Plan <= Plandatum des BC
+//     "zwischen"  Freeze <= FC-Plan <= Plandatum des BC
+// Ergebnis: Liste von Befunden {sev:3 Fehler|2 Warnung|1 Hinweis, gruppe,
+//   art, obj, titel, text, issue, bc, fc}
+// ══════════════════════════════════════════════════════════════════════
+var KC_GRUPPEN=[
+  {k:"zuordnung",n:"Zuordnung BC/FC"},
+  {k:"termine",n:"Termine BC/FC"},
+  {k:"fcfolge",n:"FC-Reihenfolge"},
+  {k:"export",n:"Widersprüche im Export"},
+  {k:"workitems",n:"Workitems"}
+];
+var KC_REGELN=[
+  {k:"freeze",n:"FC spätestens zum BC-Freeze"},
+  {k:"plan",n:"FC spätestens zum BC-Plandatum"},
+  {k:"zwischen",n:"FC zwischen BC-Freeze und BC-Plandatum"}
+];
+function kcDatum(v){
+  var t=String(v==null?"":v).trim();if(!t)return "";
+  var m=t.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if(m)return m[1]+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[3]).slice(-2);
+  m=t.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+  if(m)return m[3]+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[1]).slice(-2);
+  return "";
+}
+function kcZu(l){return /^(closed|canceled|cancelled|rejected|obsolete|done|duplicate)$/i.test(String(l||"").trim());}
+// FC-Name in Stamm und Version zerlegen: "FC_Abc / 1.2.0" -> {stamm:"fc_abc",v:[1,2,0]}
+function kcFcVersion(name){
+  var m=String(name||"").trim().match(/^(.*?)[\s\/:_\-]*v?(\d+(?:\.\d+)+)\s*$/i);
+  if(!m||!m[1].trim())return null;
+  return {stamm:m[1].trim().toLowerCase(),anzeige:m[1].trim(),v:m[2].split(".").map(Number)};
+}
+function kcVerVgl(a,b){for(var i=0;i<Math.max(a.length,b.length);i++){var x=a[i]||0,y=b[i]||0;if(x!==y)return x-y;}return 0;}
+function konsistenzPruefen(d){
+  d=d||{};
+  var idx=d.idx||{},rels=d.releases||[],heute=d.heute||"",regel=d.regel||"freeze";
+  var wiSicht=d.wiSicht||function(){return true;};
+  var out=[];
+  function add(sev,gruppe,art,o){o.sev=sev;o.gruppe=gruppe;o.art=art;out.push(o);}
+  var ids=Object.keys(idx);
+  var wiIssue={};
+  ids.forEach(function(id){(idx[id].wis||[]).forEach(function(w){wiIssue[w]=id;});});
+
+  // ── Issue-Ebene ─────────────────────────────────────────────────────
+  var bcDaten={},fcDaten={};
+  ids.forEach(function(id){
+    var x=idx[id]||{};
+    var zu=kcZu(x.l);
+    var basis={issue:id,obj:"Issue "+id,titel:x.t||id,bc:x.bc||"",fc:""};
+    var bcPlan=kcDatum(x.bcPlan),frz=kcDatum(x.com);
+    if(x.bc){
+      var bd=bcDaten[x.bc]||(bcDaten[x.bc]={plan:{},frz:{}});
+      if(bcPlan)(bd.plan[bcPlan]=bd.plan[bcPlan]||[]).push(id);
+      if(frz)(bd.frz[frz]=bd.frz[frz]||[]).push(id);
+    }
+    (x.fcs||[]).forEach(function(f){
+      var fp=kcDatum(f.plan),k=f.id||f.name;
+      var fd=fcDaten[k]||(fcDaten[k]={name:f.name,plan:{},issues:[]});
+      if(fp)(fd.plan[fp]=fd.plan[fp]||[]).push(id);
+      if(fd.issues.indexOf(id)<0)fd.issues.push(id);
+    });
+    if(zu)return; // geschlossene Issues: nur fuer die Export-Abgleiche oben
+    var pv=x.pver&&/^issue[\s_-]*sw$/i.test(String(x.typ||"").trim());
+    if(!x.bc)add(3,"zuordnung","ohneBc",Object.assign({},basis,{text:"Issue hat keinen BC."}));
+    if(!(x.fcs||[]).length&&!pv)add(3,"zuordnung","ohneFc",Object.assign({},basis,{text:"Issue hat keine FC."}));
+    if(x.bc&&x.kd){
+      (x.fcs||[]).forEach(function(f){
+        var drin=x.kd.some(function(c){return (f.id&&c.i&&c.i===f.id)||c.n===f.name;});
+        if(!drin)add(3,"zuordnung","fcNichtUnterBc",Object.assign({},basis,{fc:f.name,text:"FC "+f.name+" ist nicht unter BC "+x.bc+" geplant."}));
+      });
+    }
+    if(x.bc&&!bcPlan)add(2,"termine","bcOhnePlan",Object.assign({},basis,{text:"BC "+x.bc+" hat kein Plandatum."}));
+    if(x.bc&&!frz)add(1,"termine","bcOhneFreeze",Object.assign({},basis,{text:"BC "+x.bc+" hat keinen Implementation Freeze."}));
+    if(frz&&bcPlan&&frz>bcPlan)add(3,"termine","freezeNachPlan",Object.assign({},basis,{text:"Implementation Freeze "+frz+" liegt nach dem BC-Plandatum "+bcPlan+"."}));
+    (x.fcs||[]).forEach(function(f){
+      var fp=kcDatum(f.plan),b=Object.assign({},basis,{fc:f.name});
+      if(!fp){add(2,"termine","fcOhnePlan",Object.assign(b,{text:"FC "+f.name+" hat kein Plandatum."}));return;}
+      if(regel==="freeze"&&frz&&fp>frz)add(3,"termine","fcNachFreeze",Object.assign(b,{text:"FC "+f.name+" ("+fp+") liegt nach dem BC-Freeze "+frz+"."}));
+      else if(regel==="freeze"&&!frz&&bcPlan&&fp>bcPlan)add(3,"termine","fcNachBc",Object.assign(b,{text:"FC "+f.name+" ("+fp+") liegt nach dem BC-Plandatum "+bcPlan+" (kein Freeze bekannt)."}));
+      if((regel==="plan"||regel==="zwischen")&&bcPlan&&fp>bcPlan)add(3,"termine","fcNachBc",Object.assign(b,{text:"FC "+f.name+" ("+fp+") liegt nach dem BC-Plandatum "+bcPlan+"."}));
+      if(regel==="zwischen"&&frz&&fp<frz)add(3,"termine","fcVorFreeze",Object.assign(b,{text:"FC "+f.name+" ("+fp+") liegt vor dem BC-Freeze "+frz+"."}));
+    });
+    if(!(x.wis||[]).length&&/^(committed|evaluated)$/i.test(String(x.l||"")))
+      add(1,"workitems","ohneWi",Object.assign({},basis,{text:"Issue ist "+x.l+", hat aber keine Workitems."}));
+  });
+
+  // ── Export-Widersprueche: ein BC/FC mit mehreren Daten ───────────────
+  Object.keys(bcDaten).forEach(function(bc){
+    var bd=bcDaten[bc];
+    [["plan","Plandaten"],["frz","Freeze-Daten"]].forEach(function(z){
+      var ds=Object.keys(bd[z[0]]).sort();
+      if(ds.length>1)add(2,"export","bcMehrdeutig",{obj:"BC "+bc,titel:bc,bc:bc,fc:"",issue:"",
+        text:"BC hat verschiedene "+z[1]+": "+ds.map(function(t){var n=bd[z[0]][t].length;return t+" ("+n+(n===1?" Issue)":" Issues)");}).join(", ")+"."});
+    });
+  });
+  Object.keys(fcDaten).forEach(function(k){
+    var fd=fcDaten[k],ds=Object.keys(fd.plan).sort();
+    if(ds.length>1)add(2,"export","fcMehrdeutig",{obj:"FC "+fd.name,titel:fd.name,bc:"",fc:fd.name,issue:"",
+      text:"FC hat verschiedene Plandaten: "+ds.join(", ")+"."});
+  });
+
+  // ── FC-Reihenfolge: Versionen derselben FC mit steigenden Plandaten ───
+  var staemme={};
+  Object.keys(fcDaten).forEach(function(k){
+    var fd=fcDaten[k],ver=kcFcVersion(fd.name),ds=Object.keys(fd.plan).sort();
+    if(!ver||!ds.length)return;
+    (staemme[ver.stamm]=staemme[ver.stamm]||{anzeige:ver.anzeige,l:[]}).l.push({name:fd.name,v:ver.v,plan:ds[ds.length-1]});
+  });
+  Object.keys(staemme).forEach(function(st){
+    var l=staemme[st].l.sort(function(a,b){return kcVerVgl(a.v,b.v);});
+    for(var i=1;i<l.length;i++){
+      var vor=l[i-1],akt=l[i];
+      if(akt.plan<vor.plan)add(3,"fcfolge","fcFolge",{obj:"FC "+staemme[st].anzeige,titel:akt.name,bc:"",fc:akt.name,issue:"",
+        text:akt.name+" ("+akt.plan+") ist früher geplant als die Vorversion "+vor.name+" ("+vor.plan+")."});
+      else if(akt.plan===vor.plan)add(1,"fcfolge","fcGleich",{obj:"FC "+staemme[st].anzeige,titel:akt.name,bc:"",fc:akt.name,issue:"",
+        text:akt.name+" und "+vor.name+" haben dasselbe Plandatum "+akt.plan+"."});
+    }
+  });
+
+  // ── Workitems ────────────────────────────────────────────────────────
+  var hatIdx=ids.length>0;
+  rels.forEach(function(r){
+    var bcPlan=kcDatum(r.dueDate);
+    function pruefe(p,fcName,fcPlan){
+      if(!p||!wiSicht(p))return;
+      var l=String(p.lcs||"").toLowerCase();
+      if(l==="closed"||l==="canceled")return;
+      var b={issue:wiIssue[p.id]||"",obj:"Workitem "+p.id,titel:p.title||p.id,bc:r.name||"",fc:fcName||""};
+      var s=kcDatum(p.start),e=kcDatum(p.end);
+      if(!p.employee)add(1,"workitems","wiOhneMa",Object.assign({},b,{text:"Workitem hat keinen Mitarbeiter."}));
+      if(!s||!e)add(2,"workitems","wiOhneDatum",Object.assign({},b,{text:"Workitem hat "+(!s&&!e?"weder Start noch Ende":!s?"kein Startdatum":"kein Enddatum")+"."}));
+      if(s&&e&&e<s)add(3,"workitems","wiEndeVorStart",Object.assign({},b,{text:"Ende "+e+" liegt vor dem Start "+s+"."}));
+      var h=Number(p.hours)||0,rem=p.remainingHours!=null?Number(p.remainingHours)||0:null;
+      if(rem!=null&&h>0&&rem>h)add(2,"workitems","wiRestZuHoch",Object.assign({},b,{text:"Restaufwand "+rem+" h ist größer als der Gesamtaufwand "+h+" h."}));
+      if(e&&heute&&e<heute&&l!=="started")add(1,"workitems","wiUeberfaellig",Object.assign({},b,{text:"Geplantes Ende "+e+" ist vorbei, das Workitem ist noch nicht gestartet."}));
+      if(e&&fcPlan&&e>fcPlan)add(2,"workitems","wiNachFc",Object.assign({},b,{text:"Ende "+e+" liegt nach dem FC-Plandatum "+fcPlan+"."}));
+      else if(e&&!fcPlan&&bcPlan&&e>bcPlan)add(2,"workitems","wiNachBc",Object.assign({},b,{text:"Ende "+e+" liegt nach dem BC-Plandatum "+bcPlan+"."}));
+      if(hatIdx&&!r._v&&!wiIssue[p.id])add(1,"workitems","wiOhneIssue",Object.assign({},b,{text:"Workitem gehört zu keinem Issue im Export."}));
+      if(wiIssue[p.id]&&kcZu((idx[wiIssue[p.id]]||{}).l))add(2,"workitems","wiUnterZu",Object.assign({},b,{text:"Workitem ist offen, sein Issue "+wiIssue[p.id]+" ist geschlossen."}));
+    }
+    (r.directPackages||[]).forEach(function(p){pruefe(p,"","");});
+    (r.components||[]).forEach(function(c){(c.packages||[]).forEach(function(p){pruefe(p,c.name,kcDatum(c.dueDate));});});
+  });
+  out.sort(function(a,b){return b.sev-a.sev||String(a.obj).localeCompare(String(b.obj));});
+  return out;
+}
+// Beispieldaten fuer den Konsistenz-Check: ein kleiner Issue-Index passend zu
+// DEMO_RELEASES, mit absichtlichen Fehlern. Nur im Beispielbetrieb, nie gespeichert.
+function kcDemoIndex(rels){
+  var r1=(rels||[])[0]||{},r2=(rels||[])[1]||{};
+  function tag(ds,n){if(!ds)return "";var t=new Date(ds+"T12:00:00");t.setDate(t.getDate()+n);return dateStr(t);}
+  var b1=r1.dueDate||"",b2=r2.dueDate||"";
+  return {
+    "RQ-1001":{t:"Login mit Zwei-Faktor",l:"committed",bc:r1.name||"Release 1.0",bcPlan:b1,com:tag(b1,-14),
+      fcs:[{name:"FC_Login / 1.1.0",plan:tag(b1,-30)},{name:"FC_Login / 1.2.0",plan:tag(b1,-35)}],
+      kd:[{i:"",n:"FC_Login / 1.1.0"},{i:"",n:"FC_Login / 1.2.0"}],wis:["p1","p2","p3"]},
+    "RQ-1002":{t:"Dashboard-Kacheln",l:"committed",bc:r1.name||"Release 1.0",bcPlan:b1,com:tag(b1,-14),
+      fcs:[{name:"FC_Dashboard / 2.0.0",plan:tag(b1,-3)}],kd:[{i:"",n:"FC_Dashboard / 2.0.0"}],wis:["p4","p5"]},
+    "RQ-1003":{t:"PDF-Export der Berichte",l:"evaluated",bc:r2.name||"Release 2.0",bcPlan:b2,com:tag(b2,7),
+      fcs:[{name:"FC_Report / 3.0.0",plan:tag(b2,-20)}],kd:[{i:"",n:"FC_Report / 3.1.0"}],wis:["p6","p7","p8"]},
+    "RQ-1004":{t:"Benachrichtigungen per Push",l:"evaluated",bc:r2.name||"Release 2.0",bcPlan:tag(b2,14),com:"",
+      fcs:[],wis:["p9","p10","p11"]},
+    "RQ-1005":{t:"Passwort vergessen",l:"submitted",bc:"",bcPlan:"",com:"",
+      fcs:[{name:"FC_Login / 1.3.0",plan:""}],wis:[]}
+  };
 }
 // v3.4.0: ClearQuest-Workitem in der Form eines V-Workitems (fuer Status, Lesekopie, Anzeige)
 function vlCqLcs(l){l=String(l||"").toLowerCase();return l==="closed"||l==="canceled"?"closed":l==="started"?"started":"new";}
@@ -10189,7 +10365,8 @@ function Planungstool(){
                   {key:"sprints",label:"\uD83C\uDFC3 Sprints",badge:sprMeld.length||null}
                 ]},
                 {title:"Auswertung",items:[
-                  {key:"report",label:"\uD83D\uDCC4 Bericht"}
+                  {key:"report",label:"\uD83D\uDCC4 Bericht"},
+                  {key:"konsistenz",label:"\uD83E\uDDEA Konsistenz-Check"}
                 ]},
                 {title:"Team",items:[
                   {key:"mitarbeiter",label:"\uD83D\uDC65 Mitarbeiter"}
@@ -14096,6 +14273,106 @@ function Planungstool(){
       kopf,leiste,vFeld,tabelle,cqTabelle,l1,anteile,ablage);
   }
 
+  // ── v3.61.0 (Maik): Konsistenz-Check ─────────────────────────────────
+  // Prueft alle geladenen Daten (Issue-Index, BCs/FCs, Workitems) mit
+  // konsistenzPruefen. Im Beispielbetrieb ohne Issue-Index nimmt er ein
+  // kleines Demo-Beispiel (kcDemoIndex), das nirgends gespeichert wird.
+  function KonsistenzView(){
+    var s_regel=useState(function(){try{var v=localStorage.getItem("ptool_konsistenz_regel");return KC_REGELN.some(function(r){return r.k===v;})?v:"freeze";}catch(e){return "freeze";}});
+    var regel=s_regel[0];
+    function setRegel(v){try{localStorage.setItem("ptool_konsistenz_regel",v);}catch(e){}s_regel[1](v);}
+    var s_gr=useState("alle"),gr=s_gr[0],setGr=s_gr[1];
+    var s_sev=useState(0),minSev=s_sev[0],setMinSev=s_sev[1];
+    var s_q=useState(""),q=s_q[0],setQ=s_q[1];
+    var s_zu=useState({}),zu=s_zu[0],setZu=s_zu[1];
+    var heute=dateStr(new Date());
+    var demo=!(issueIdx&&Object.keys(issueIdx).length)&&!!(window.KPB&&KPB.an());
+    var idx=demo?kcDemoIndex(releases):(issueIdx||{});
+    var befunde=useMemo(function(){
+      return konsistenzPruefen({idx:idx,releases:releases,heute:heute,regel:regel,
+        wiSicht:function(p){return canSeeAll||(selfEmp&&p.employee===selfEmp.id);}});
+    },[idx,releases,regel,canSeeAll,selfEmp]);
+    var ql=q.trim().toLowerCase();
+    var gefiltert=befunde.filter(function(b){
+      if(gr!=="alle"&&b.gruppe!==gr)return false;
+      if(minSev&&b.sev<minSev)return false;
+      if(ql&&[b.obj,b.titel,b.text,b.bc,b.fc,b.issue].join(" ").toLowerCase().indexOf(ql)<0)return false;
+      return true;
+    });
+    var nSev={3:0,2:0,1:0};befunde.forEach(function(b){nSev[b.sev]++;});
+    var nGr={};befunde.forEach(function(b){nGr[b.gruppe]=(nGr[b.gruppe]||0)+1;});
+    var SEV={3:{n:"Fehler",c:A.coral,bg:A.coralLight,i:"✖"},2:{n:"Warnung",c:A.amber,bg:A.amberLight,i:"!"},1:{n:"Hinweis",c:A.sky,bg:A.skyLight,i:"i"}};
+    var nIss=Object.keys(idx).length,nWi=releases.reduce(function(s,r){return s+(r.directPackages||[]).length+(r.components||[]).reduce(function(t,c){return t+(c.packages||[]).length;},0);},0);
+    function exportXlsx(){
+      var rows=gefiltert.map(function(b){return {"Schwere":SEV[b.sev].n,"Bereich":(KC_GRUPPEN.find(function(g){return g.k===b.gruppe;})||{}).n||b.gruppe,
+        "Objekt":b.obj,"Titel":b.titel,"Befund":b.text,"Issue":b.issue||"","BC":b.bc||"","FC":b.fc||""};});
+      var ws=XLSX.utils.json_to_sheet(rows,{header:["Schwere","Bereich","Objekt","Titel","Befund","Issue","BC","FC"]});
+      ws["!cols"]=[{wch:10},{wch:22},{wch:24},{wch:36},{wch:70},{wch:16},{wch:24},{wch:24}];
+      var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Konsistenz");
+      XLSX.writeFile(wb,"KapazitaetenPlaner_Konsistenz_"+heute+".xlsx");
+    }
+    function chip(key,label,an,onClick,farbe){
+      return React.createElement("button",{key:key,type:"button",onClick:onClick,"aria-pressed":an,
+        style:{padding:"5px 12px",borderRadius:"var(--r-pill)",cursor:"pointer",fontSize:"var(--fs-sm)",fontWeight:700,
+          border:"1.5px solid "+(an?(farbe||A.text):A.border),background:an?(farbe||A.text):"transparent",color:an?A.surface:A.textMid}},label);
+    }
+    var kacheln=[3,2,1].map(function(s){
+      var an=minSev===s;
+      return React.createElement("button",{key:s,type:"button",onClick:function(){setMinSev(an?0:s);},title:an?"Filter aufheben":"Nur "+SEV[s].n+(s<3?" und schwerer":""),
+        style:{background:SEV[s].bg,borderRadius:"var(--r-lg)",padding:"12px 16px",border:"1.5px solid "+(an?SEV[s].c:A.border),cursor:"pointer",textAlign:"left"}},
+        React.createElement("div",{style:{fontSize:"var(--fs-2xl)",fontWeight:800,color:SEV[s].c,lineHeight:1}},nSev[s]),
+        React.createElement("div",{style:{fontSize:"var(--fs-xs)",color:A.textMid,marginTop:3,fontWeight:600}},SEV[s].n));
+    });
+    // nach Bereich gruppieren
+    var gruppen=KC_GRUPPEN.map(function(g){return {g:g,l:gefiltert.filter(function(b){return b.gruppe===g.k;})};}).filter(function(x){return x.l.length;});
+    return React.createElement("div",{style:{padding:20,maxWidth:1100}},
+      React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap",marginBottom:14}},
+        React.createElement("div",{style:{fontSize:"var(--fs-sm)",color:A.textMid,flex:"1 1 320px"}},
+          "Prüft "+nIss+" Issues und "+nWi+" Workitems aus der Planungsdatei auf Widersprüche: Zuordnung BC/FC, Reihenfolge der Termine, Versionen derselben FC und Workitem-Daten."+
+          (canSeeAll?"":" Workitems: nur deine eigenen.")),
+        React.createElement("label",{style:{display:"flex",alignItems:"center",gap:6,fontSize:"var(--fs-sm)",color:A.textMid}},"Regel FC-Termin",
+          React.createElement("select",{value:regel,onChange:function(e){setRegel(e.target.value);},
+            style:{padding:"5px 8px",borderRadius:"var(--r-md)",border:"1px solid "+A.border,background:A.surface,color:A.text,fontSize:"var(--fs-sm)"}},
+            KC_REGELN.map(function(r){return React.createElement("option",{key:r.k,value:r.k},r.n);}))),
+        React.createElement("button",{type:"button",onClick:exportXlsx,disabled:!gefiltert.length,
+          style:{padding:"6px 14px",borderRadius:"var(--r-md)",cursor:gefiltert.length?"pointer":"default",fontSize:"var(--fs-sm)",fontWeight:700,border:"1.5px solid "+A.mint,background:A.mintLight,color:A.text,opacity:gefiltert.length?1:0.5}},"📥 Export XLSX")),
+      demo&&React.createElement("div",{style:{marginBottom:14,padding:"8px 12px",borderRadius:"var(--r-md)",background:A.amberLight,border:"1px solid "+alpha(A.amber,"66"),fontSize:"var(--fs-sm)",color:A.text}},
+        "Beispiel: fünf erfundene Issues mit absichtlichen Fehlern. Mit deiner Planungsdatei prüft der Check deine echten Daten."),
+      !demo&&nIss>0&&!Object.keys(idx).some(function(k){return idx[k]&&idx[k].kd;})&&React.createElement("div",{style:{marginBottom:14,padding:"8px 12px",borderRadius:"var(--r-md)",background:A.skyLight,border:"1px solid "+alpha(A.sky,"55"),fontSize:"var(--fs-sm)",color:A.text}},
+        "Ob die FCs unter ihrem BC geplant sind, prüft der Check erst, wenn die Planungsdatei einmal neu eingelesen ist."),
+      React.createElement("div",{style:{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(120px,1fr))",gap:10,marginBottom:14}},kacheln),
+      React.createElement("div",{style:{display:"flex",gap:6,flexWrap:"wrap",alignItems:"center",marginBottom:16}},
+        chip("alle","Alle ("+befunde.length+")",gr==="alle",function(){setGr("alle");}),
+        KC_GRUPPEN.map(function(g){return chip(g.k,g.n+" ("+(nGr[g.k]||0)+")",gr===g.k,function(){setGr(gr===g.k?"alle":g.k);});}),
+        React.createElement("input",{type:"search",value:q,placeholder:"Suchen (Issue, BC, FC …)",onChange:function(e){setQ(e.target.value);},"aria-label":"Befunde durchsuchen",
+          style:{marginLeft:"auto",minWidth:200,padding:"6px 10px",borderRadius:"var(--r-md)",border:"1px solid "+A.border,background:A.surface,color:A.text,fontSize:"var(--fs-sm)"}})),
+      !befunde.length?React.createElement("div",{style:{padding:"28px 20px",textAlign:"center",borderRadius:"var(--r-xl)",background:A.greenLight,border:"1px solid "+alpha(A.green,"55"),color:A.text}},
+          React.createElement("div",{style:{fontSize:"var(--fs-2xl)",fontWeight:800,color:A.green}},"✓"),
+          React.createElement("div",{style:{fontWeight:700,marginTop:4}},nIss||nWi?"Keine Widersprüche gefunden.":"Noch keine Daten geladen."))
+      :!gefiltert.length?React.createElement("div",{style:{padding:20,color:A.textMid,fontSize:"var(--fs-sm)"}},"Kein Befund passt zum Filter.")
+      :gruppen.map(function(x){
+        var offen=!zu[x.g.k];
+        return React.createElement("section",{key:x.g.k,style:{marginBottom:16,background:A.surface,border:"1px solid "+A.border,borderRadius:"var(--r-xl)",overflow:"hidden"}},
+          React.createElement("button",{type:"button",onClick:function(){setZu(function(z){var n=Object.assign({},z);n[x.g.k]=!n[x.g.k];return n;});},"aria-expanded":offen,
+            style:{width:"100%",display:"flex",alignItems:"center",gap:10,padding:"10px 16px",background:"transparent",border:"none",borderBottom:offen?"1px solid "+A.border:"none",cursor:"pointer",color:A.text,textAlign:"left"}},
+            React.createElement("span",{style:{fontSize:"var(--fs-xs)",color:A.textLight,width:12}},offen?"▾":"▸"),
+            React.createElement("span",{style:{fontWeight:800,fontSize:"var(--fs-base)"}},x.g.n),
+            React.createElement("span",{style:{fontSize:"var(--fs-sm)",color:A.textLight}},x.l.length+(x.l.length===1?" Befund":" Befunde"))),
+          offen&&React.createElement("div",null,x.l.map(function(b,i){
+            var sv=SEV[b.sev];
+            return React.createElement("div",{key:i,"data-kc-art":b.art,style:{display:"flex",gap:12,alignItems:"flex-start",padding:"9px 16px",borderTop:i?"1px solid "+A.border:"none"}},
+              React.createElement("span",{title:sv.n,"aria-label":sv.n,style:{flexShrink:0,width:22,height:22,borderRadius:"50%",background:sv.bg,border:"1.5px solid "+sv.c,color:sv.c,fontWeight:800,fontSize:"var(--fs-xs)",display:"flex",alignItems:"center",justifyContent:"center",marginTop:1}},sv.i),
+              React.createElement("div",{style:{flex:1,minWidth:0}},
+                React.createElement("div",{style:{fontSize:"var(--fs-md)",color:A.text}},b.text),
+                React.createElement("div",{style:{fontSize:"var(--fs-xs)",color:A.textLight,marginTop:2,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}},
+                  React.createElement("span",{style:{fontFamily:"var(--font-mono)"}},b.obj),b.titel&&b.titel!==b.obj.replace(/^\S+ /,"")?" · "+b.titel:"",b.bc&&b.obj.indexOf("BC ")!==0?" · "+b.bc:"")),
+              b.issue&&!demo&&modOn("vision")?React.createElement("button",{type:"button",onClick:function(){setView("flow");},title:"Issue "+b.issue+" im Flow ansehen",
+                style:{flexShrink:0,padding:"3px 10px",borderRadius:"var(--r-pill)",border:"1px solid "+A.border,background:"transparent",color:A.textMid,cursor:"pointer",fontSize:"var(--fs-xs)",fontWeight:700}},"Flow"):null);
+          })));
+      })
+    );
+  }
+
   function FlowView(){
     // v2.93.0: Sichtschutz -- das elfte Leck derselben Bauart. Flow nannte
     // gesperrt in Team, Timeline und Karten die Namen aller Entwickler. Der
@@ -16586,7 +16863,7 @@ function Planungstool(){
           borderBottom:"1px solid "+(simActive?A.amber:A.border),padding:"10px 20px",
           display:"flex",alignItems:"center",gap:10,flexShrink:0,flexWrap:"wrap",
           position:"relative",zIndex:30}},
-          React.createElement("h1",{style:{fontSize:"var(--fs-xl)",fontWeight:800,color:A.text,margin:0,flexShrink:0}},view==="dashboard"?(dashUser?("Moin, "+dashUser.split(" ")[0]):"Dashboard"):view==="auslastung"?(auslMode==="matrix"?"Auslastung \u00b7 Wochen-Matrix":auslMode==="bc"?"Auslastung \u00b7 nach BC":"Auslastung \u00b7 nach Mitarbeiter"):view==="report"?"Bericht":view==="forecast"?"Forecast":view==="sprints"?"Sprints planen":view==="szenarien"?"Szenarien":view==="umplanung"?"Umplanungsanalyse":view==="konflikte"?"Konflikt-Kaskaden":view==="architektur"?"Architekturübersicht":view==="anforderungen"?"Anforderungsverzeichnis":view==="rohdaten"?"Rohdaten-Tabelle":view==="flow"?"Flow-Ansicht":view==="bcplanung"?"BC-Planungsansicht":view==="mitarbeiter"?"Mitarbeiter":view==="zeit"?"Zeiterfassung":view==="planist"?"Planungsstand vs. heute":"Testfallkatalog"),
+          React.createElement("h1",{style:{fontSize:"var(--fs-xl)",fontWeight:800,color:A.text,margin:0,flexShrink:0}},view==="dashboard"?(dashUser?("Moin, "+dashUser.split(" ")[0]):"Dashboard"):view==="auslastung"?(auslMode==="matrix"?"Auslastung \u00b7 Wochen-Matrix":auslMode==="bc"?"Auslastung \u00b7 nach BC":"Auslastung \u00b7 nach Mitarbeiter"):view==="report"?"Bericht":view==="forecast"?"Forecast":view==="sprints"?"Sprints planen":view==="szenarien"?"Szenarien":view==="umplanung"?"Umplanungsanalyse":view==="konflikte"?"Konflikt-Kaskaden":view==="architektur"?"Architekturübersicht":view==="anforderungen"?"Anforderungsverzeichnis":view==="rohdaten"?"Rohdaten-Tabelle":view==="flow"?"Flow-Ansicht":view==="konsistenz"?"Konsistenz-Check":view==="bcplanung"?"BC-Planungsansicht":view==="mitarbeiter"?"Mitarbeiter":view==="zeit"?"Zeiterfassung":view==="planist"?"Planungsstand vs. heute":"Testfallkatalog"),
           activeScen&&React.createElement("div",{"data-scen-inline":"1",
             style:{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap",minWidth:0}},
             React.createElement("span",{style:{fontSize:"var(--fs-sm)",fontWeight:800,color:A.purple,flexShrink:0}},
@@ -16902,7 +17179,7 @@ function Planungstool(){
           })(),
           React.createElement("div",{id:"main-scroll",style:{flex:1,overflowX:"auto",overflowY:"auto"}},
           view==="report"?React.createElement(ViewHost,{key:"vh-ReportView-"+(canSeeAll?1:0),render:ReportView}):view==="forecast"?React.createElement(ViewHost,{key:"vh-ForecastView-"+(canSeeAll?1:0),render:ForecastView}):view==="sprints"?React.createElement(ViewHost,{key:"vh-SprintsView",render:SprintsView}):view==="szenarien"?React.createElement(ViewHost,{key:"vh-SzenarienView",render:SzenarienView}):view==="planist"?React.createElement(ViewHost,{key:"vh-PlanIstView",render:PlanIstView}):
-          view==="dashboard"?React.createElement(ViewHost,{key:"vh-DashboardView",render:DashboardView}):view==="mitarbeiter"?React.createElement(ViewHost,{key:"vh-MitarbeiterView",render:MitarbeiterView}):view==="flow"?React.createElement(ViewHost,{key:"vh-FlowView",render:FlowView}):view==="bcplanung"?React.createElement(ViewHost,{key:"vh-BCPlanungView",render:BCPlanungView}):view==="rohdaten"?React.createElement(RohdatenView,{data:rawData,A:A}):view==="anforderungen"?React.createElement(ViewHost,{key:"vh-AnforderungenView",render:AnforderungenView}):view==="testfaelle"?React.createElement(ViewHost,{key:"vh-TestfaelleView",render:TestfaelleView}):view==="architektur"?React.createElement(ViewHost,{key:"vh-ArchitekturView",render:ArchitekturView}):view==="umplanung"?React.createElement(ViewHost,{key:"vh-UmplanungView",render:UmplanungView}):view==="konflikte"?React.createElement(ViewHost,{key:"vh-KonfliktView",render:KonfliktView}):React.createElement("div",{ref:ganttRef,style:{width:LW+tw,minWidth:LW+tw,position:"relative"}},
+          view==="dashboard"?React.createElement(ViewHost,{key:"vh-DashboardView",render:DashboardView}):view==="mitarbeiter"?React.createElement(ViewHost,{key:"vh-MitarbeiterView",render:MitarbeiterView}):view==="konsistenz"?React.createElement(ViewHost,{key:"vh-KonsistenzView",render:KonsistenzView}):view==="flow"?React.createElement(ViewHost,{key:"vh-FlowView",render:FlowView}):view==="bcplanung"?React.createElement(ViewHost,{key:"vh-BCPlanungView",render:BCPlanungView}):view==="rohdaten"?React.createElement(RohdatenView,{data:rawData,A:A}):view==="anforderungen"?React.createElement(ViewHost,{key:"vh-AnforderungenView",render:AnforderungenView}):view==="testfaelle"?React.createElement(ViewHost,{key:"vh-TestfaelleView",render:TestfaelleView}):view==="architektur"?React.createElement(ViewHost,{key:"vh-ArchitekturView",render:ArchitekturView}):view==="umplanung"?React.createElement(ViewHost,{key:"vh-UmplanungView",render:UmplanungView}):view==="konflikte"?React.createElement(ViewHost,{key:"vh-KonfliktView",render:KonfliktView}):React.createElement("div",{ref:ganttRef,style:{width:LW+tw,minWidth:LW+tw,position:"relative"}},
           React.createElement(ViewHost,{key:"vh-GanttHeader",render:GanttHeader}),React.createElement(ViewHost,{key:"vh-ausl-"+auslMode,render:auslMode==="matrix"?KapazitaetView:auslMode==="bc"?ReleaseView:AuslastungView}))
         )
         )
