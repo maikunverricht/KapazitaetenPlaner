@@ -2,9 +2,13 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
-## v3.60.0
+## v3.61.0
 
 - Im Arbeitsplatz eingebettet: Lädt der Arbeitsplatz den Planer mit `?im=arbeitsplatz`, ruhen Seitenleiste und Handy-Dock des Planers. Die Ansichten (Dashboard, Auslastung, BC-Planung, Handlungsbedarf, Flow, Sprints, Bericht, Mitarbeiter, samt Zählern) wählt man dort als Blasen am Dock-Symbol. Dafür bietet der Planer `window.wbUnterpunkte` (`liste()`, `zeige(key)`, `tafel()`) und meldet Ansichtswechsel per `postMessage` (`typ:"wb-unterpunkte"`). Zoom, Suche, Daten und „⋯“ holt die letzte Blase als schwebende Tafel herein; daneben tippen oder Escape schließt sie. Für sich aufgerufen bleibt der Planer unverändert (Maik).
+
+## v3.60.0
+
+- Auslastung nach BC, Issue-Ebene: Unter jeder FC steht jetzt je Issue eine eigene Zeile. Der Issue-Titel bricht um statt abgeschnitten zu werden (ohne vorangestellte RQONE-Nummer, die steht als kopierbares Kästchen darunter, daneben der Bedarf). Im Zeitstrahl zeigt eine schmale Klammer, wann das Issue läuft: vom frühesten Start bis zum spätesten Ende seiner Workitems. Darunter stehen die Workitems nur noch mit ihrem Präfix (z. B. „SWE.1“ statt „SWE.1 - Warnschwelle anpassen“), auch auf dem Balken. Passt der Rest hinter „ - “ nicht zum Issue-Titel, bleibt der volle Name. Workitems ohne Issue stehen unter „Ohne Issue“; kennt der Issue-Index der Planungsdatei für keins der Workitems ein Issue, bleibt es bei der bisherigen flachen Liste. Auch „Ohne FC-Zuordnung“ lässt sich jetzt aufklappen und zeigt seine Issues und Workitems. Issues lassen sich einzeln per Klick oder alle über den neuen Schalter „Issue“ in der Kopfzeile zuklappen; in der Gruppierung nach BC entfällt dort der wirkungslose Schalter „MA“ (Maik).
 
 ## v3.59.0
 
