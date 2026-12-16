@@ -2,6 +2,11 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.64.0
+
+- BC-Planung, Issue-Bahnen: Kommen die Workitems einer FC aus Issues, steht neben der FC je Issue eine eigene Bahn. Links in der Bahn der Issue-Titel (umbrechend) mit kopierbarer RQONE-Nummer, rechts die Workitem-Kette, die Karten zeigen nur noch das Präfix (voller Name im Tooltip). Workitems ohne Issue stehen in der Bahn „Ohne Issue“; ohne Issue-Index bleibt die bisherige Kette. Titel und Präfix kommen aus denselben Regeln wie in der Auslastung (Maik).
+- Auslastung nach BC, Issue-Ebene: Das Präfix der Workitems wird toleranter erkannt. Der Rest hinter „Präfix - “ muss nicht mehr wortgleich mit dem Issue-Titel sein; es reicht, wenn einer den anderen enthält oder die meisten Wörter übereinstimmen. Fehlt der Issue-Titel im Export (dann stand dort nur die RQONE-Nummer) oder passt er zu kaum einem Workitem, nimmt die Issue-Zeile den gemeinsamen Teil der Workitem-Namen als Titel, und die Workitems zeigen ihr Präfix (Maik).
+
 ## v3.63.0
 
 - Im Arbeitsplatz eingebettet: Lädt der Arbeitsplatz den Planer mit `?im=arbeitsplatz`, ruhen Seitenleiste und Handy-Dock des Planers. Die Ansichten (Dashboard, Auslastung, BC-Planung, Handlungsbedarf, Flow, Sprints, Bericht, Mitarbeiter, samt Zählern) wählt man dort als Blasen am Dock-Symbol. Dafür bietet der Planer `window.wbUnterpunkte` (`liste()`, `zeige(key)`, `tafel()`) und meldet Ansichtswechsel per `postMessage` (`typ:"wb-unterpunkte"`). Zoom, Suche, Daten und „⋯“ holt die letzte Blase als schwebende Tafel herein; daneben tippen oder Escape schließt sie. Für sich aufgerufen bleibt der Planer unverändert (Maik).
