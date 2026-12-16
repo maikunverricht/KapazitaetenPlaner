@@ -394,6 +394,18 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
     .fck-wi.lauf button{box-shadow:inset 3px 0 0 var(--c-mint-ink)}
     .fck-wi.spaet .fck-meta{color:var(--c-coral-ink);font-weight:700}
     .fck-wi.krit button{border-color:var(--c-amber-ink);box-shadow:0 0 0 1px var(--c-amber-ink)}
+    /* v3.64.0: je Issue eine Bahn neben der FC, Workitems nur mit Praefix */
+    .fck-bahnen{display:flex;flex-direction:column;gap:10px;min-width:0}
+    .fck-iss{display:grid;grid-template-columns:200px 1fr;gap:14px;align-items:stretch;min-width:0}
+    .fck-iss+.fck-iss{border-top:1px dotted var(--c-border);padding-top:10px}
+    .fck-iss-kopf{min-width:0;padding:8px 10px;border-radius:12px;background:var(--c-surface-alt);border:1px solid var(--c-border);display:flex;flex-direction:column;gap:5px;justify-content:center}
+    .fck-iss-titel{font-weight:700;font-size:var(--fs-sm);line-height:1.3;color:var(--c-text);white-space:normal;overflow-wrap:anywhere}
+    .fck-iss-id{align-self:flex-start;font:600 10.5px/1.4 "JetBrains Mono",ui-monospace,monospace;color:var(--c-text-light);border:1px solid var(--c-border);border-radius:6px;padding:0 5px;background:var(--c-surface)}
+    .fck-iss.ohne .fck-iss-kopf{border-style:dashed;background:transparent}
+    .fck-iss.ohne .fck-iss-titel{font-style:italic;color:var(--c-text-mid);font-weight:600}
+    .fck-iss .fck-wi{flex-basis:150px}
+    .fck-wi .fck-titel.pfx{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:var(--fs-md)}
+    @media (max-width:760px){.fck-iss{grid-template-columns:1fr;gap:6px}}
     @media (max-width:760px){.fck-kopf{display:none}.fck-zeile{grid-template-columns:1fr;gap:8px}.fck-wi{flex-basis:160px}}
     .kp-chip{--c:var(--c-amber);display:inline-flex;align-items:center;gap:9px;min-height:34px;padding:5px 14px 5px 11px;border-radius:999px;font-size:14px;color:var(--c-text);
       background:color-mix(in srgb,var(--c) 13%,transparent);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);}
@@ -5365,6 +5377,32 @@ function wiPraefix(title,iss){
     if(passt)return vor;
   }
   return "";
+}
+// v3.64.0: Anzeigetitel eines Issues fuer die Gliederung nach Issue (Auslastung
+// nach BC, BC-Planung). Ohne vorangestellte RQONE-Nummer. Fehlt der Titel im
+// Export (dann steht dort nur die Nummer) oder passt er zu kaum einem Workitem,
+// gilt der haeufigste Teil hinter "Praefix - " der Workitem-Namen.
+function issueAnzeigeTitel(iid,x,wis){
+  var roh=String((x&&x.t)||iid);
+  var titel=roh.replace(/^\s*\[?\s*RQONE[\s_-]*\d+\s*\]?\s*[-–—:]?\s*/i,"")||roh;
+  var ps=wis||[];
+  var treffer=ps.filter(function(p){return !!wiPraefix(p.title,titel);}).length;
+  if(treffer*2<ps.length||titel===iid){
+    var zahl={},best="",bestN=0;
+    ps.forEach(function(p){var m=String(p.title||"").match(/^\s*(\S.{0,39}?)\s+[-–—]\s+(.+)$/);
+      if(!m)return;var k=m[2].trim();zahl[k]=(zahl[k]||0)+1;if(zahl[k]>bestN){bestN=zahl[k];best=k;}});
+    if(best&&(bestN>=2||ps.length===1||titel===iid))titel=best;
+  }
+  return titel;
+}
+// Workitems nach Issue gliedern: {gruppen:[{iid,titel,wis}], ohne:[...]}; Reihenfolge wie die Liste.
+function issueGliedern(list,idx){
+  var w2i={},grp={},order=[],ohne=[];
+  Object.keys(idx||{}).forEach(function(iid){((idx[iid]||{}).wis||[]).forEach(function(w){
+    var k=typeof w==="string"?w:(w&&w.id);if(k&&!w2i[k])w2i[k]=iid;});});
+  (list||[]).forEach(function(p){var iid=w2i[p.id];
+    if(iid&&idx[iid]){if(!grp[iid]){grp[iid]=[];order.push(iid);}grp[iid].push(p);}else ohne.push(p);});
+  return {gruppen:order.map(function(iid){return {iid:iid,titel:issueAnzeigeTitel(iid,idx[iid],grp[iid]),wis:grp[iid]};}),ohne:ohne};
 }
 
 
@@ -11790,17 +11828,7 @@ function Planungstool(){
         var x=issueIdx[iid],ps=grp[iid],key=scope+"|"+iid,zu=issIstZu(key);
         var s0="",e0="";ps.forEach(function(p){if(p.start&&(!s0||p.start<s0))s0=p.start;if(p.end&&(!e0||p.end>e0))e0=p.end;});
         var ix=s0?toX(s0,units,cw,zoom):null,iw=(s0&&e0)?barW(s0,e0,cw,zoom,units):0;
-        // wie an der Uhr (v3.56.0): Titel ohne vorangestellte RQONE-Nummer, die steht im Kaestchen darunter
-        var titel=String(x.t||iid).replace(/^\s*\[?\s*RQONE[\s_-]*\d+\s*\]?\s*[-\u2013\u2014:]?\s*/i,"")||String(x.t||iid);
-        // v3.64.0: Fehlt der Issue-Titel im Export (dann steht dort nur die Nummer) oder passt er
-        // zu keinem Workitem-Namen, gilt der gemeinsame Teil hinter "Praefix - " der Workitems.
-        var trefferX=ps.filter(function(p){return !!wiPraefix(p.title,titel);}).length;
-        if(trefferX*2<ps.length||titel===iid){
-          var zahl={},best="",bestN=0;
-          ps.forEach(function(p){var m=String(p.title||"").match(/^\s*([^\s].{0,39}?)\s+[-\u2013\u2014]\s+(.+)$/);
-            if(!m)return;var k=m[2].trim();zahl[k]=(zahl[k]||0)+1;if(zahl[k]>bestN){bestN=zahl[k];best=k;}});
-          if(best&&(bestN>=2||ps.length===1||titel===iid))titel=best;
-        }
+        var titel=issueAnzeigeTitel(iid,x,ps); // v3.64.0: gemeinsam mit der BC-Planung
         out.push(React.createElement("div",{key:"iss-"+key,"data-iss-row":iid,
           style:{display:"flex",background:"var(--c-surface-alt)",borderBottom:"1px solid "+A.border,cursor:"pointer"},
           onClick:function(e){toggleIss(key,e);}},
@@ -13327,8 +13355,29 @@ function Planungstool(){
                   React.createElement("div",{className:"fck-rest"},React.createElement("b",null,g.rest),React.createElement("small",null," h Rest")),
                   React.createElement("div",{className:"fck-balken"},React.createElement("i",{style:{width:Math.round(anteil*100)+"%"}})),
                   React.createElement("div",{className:"fck-zahl"},g.zu+" von "+g.wis.length+" erledigt")),
-                React.createElement("ol",{className:"fck-kette"},
-                  g.wis.map(function(p){
+                (function(){
+                  // v3.64.0 (Maik): Kommen die Workitems aus Issues, je Issue eine Bahn
+                  // neben der FC; die Workitems zeigen dort nur ihr Praefix.
+                  var gl=issueGliedern(g.wis,issueIdx);
+                  if(!gl.gruppen.length)return kette(g.wis,null);
+                  var bahnen=gl.gruppen.map(function(gr){
+                    return React.createElement("div",{key:gr.iid,className:"fck-iss","data-fck-iss":gr.iid},
+                      React.createElement("div",{className:"fck-iss-kopf"},
+                        React.createElement("div",{className:"fck-iss-titel",title:gr.titel},gr.titel),
+                        React.createElement(CopyID,{id:gr.iid,label:gr.iid,style:{alignSelf:"flex-start",fontSize:"var(--fs-2xs)"}})),
+                      kette(gr.wis,gr.titel));
+                  });
+                  if(gl.ohne.length)bahnen.push(React.createElement("div",{key:"ohne",className:"fck-iss ohne"},
+                    React.createElement("div",{className:"fck-iss-kopf"},React.createElement("div",{className:"fck-iss-titel"},"Ohne Issue")),
+                    kette(gl.ohne,null)));
+                  return React.createElement("div",{className:"fck-bahnen"},bahnen);
+                })()
+              );
+            })
+      );
+      function kette(liste,issTitel){
+                return React.createElement("ol",{className:"fck-kette"},
+                  liste.map(function(p){
                     var fz=wiFortschritt(p),zu2=p.lcs==="closed",ende=capEndMap[p.id]||p.end||"";
                     var heute=dateStr(new Date()),lauf=!zu2&&p.start&&p.start<=heute&&(!ende||ende>=heute);
                     var spaet=!zu2&&ende&&bc.dueDate&&ende>bc.dueDate;
@@ -13338,17 +13387,16 @@ function Planungstool(){
                         title:(p.title||p.id)+(zu2?" · erledigt":" · öffnen / umplanen"),
                         onClick:zu2?null:function(e){e.stopPropagation();openWi(bc,p);}},
                         React.createElement("span",{className:"fck-punkt"},zu2?"✓":Math.round(fz*100)+"%"),
-                        React.createElement("span",{className:"fck-titel"},p.title||p.id),
+                        (function(){var pf=issTitel?wiPraefix(p.title,issTitel):"";
+                          return React.createElement("span",{className:"fck-titel"+(pf?" pfx":"")},pf||p.title||p.id);})(),
                         React.createElement("span",{className:"fck-meta"},
                           zu2?"erledigt":((p.start?kurzD(p.start):"?")+" – "+(ende?kurzD(ende):"?")),
                           ma?" · "+ma:""),
                         !zu2&&React.createElement("span",{className:"fck-fort"},React.createElement("i",{style:{width:Math.round(fz*100)+"%"}})),
                         p.id===krit&&React.createElement("span",{className:"fck-mark"},"bestimmt die Prognose")
                       ));
-                  }))
-              );
-            })
-      );
+                  }));
+      }
     }
 
     function openWi(bc,pkg){
