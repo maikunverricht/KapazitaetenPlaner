@@ -1555,6 +1555,64 @@ WBTor({
 })(window);
 </script>
 <!-- React 18 (eingebettet) -->
+<script>
+/* ═══ WBGedaechtnis · Issue-Archiv (gemeinsam für KapazitätenPlaner und Anforderungsbuch, seit 15.12.2026) ═══
+   Jedes Issue, das einmal in der Planungsdatei stand, bleibt hier mit seinem
+   Freitext erhalten – auch wenn es später aus dem Export fällt. IndexedDB
+   „wb-gedaechtnis“, Store kv, Schlüssel issues. Nur auf diesem Gerät.
+   Eintrag: { id, titel, text, lcs, bc, fcs[], erst, zuletzt, frueher[{bis,text}], tags[], tagsWeg[] }
+   export: { am, ids[] } = welche Issues die letzte Planungsdatei enthielt.
+   Nach jedem Schreiben steht die Zeit in localStorage „wb-gedaechtnis-stand“ (andere Fenster ziehen nach). */
+(function(){
+  if (window.WBGedaechtnis) return;
+  const NAME = 'wb-gedaechtnis', SIGNAL = 'wb-gedaechtnis-stand';
+  const leer = () => ({ app:'wb-gedaechtnis', version:1, issues:{}, export:null });
+  function db(){ return new Promise((ok, nein) => { const r = indexedDB.open(NAME, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => nein(r.error); }); }
+  async function lesen(){
+    const d = await db();
+    return new Promise((ok, nein) => { const q = d.transaction('kv').objectStore('kv').get('issues');
+      q.onsuccess = () => ok(Object.assign(leer(), q.result || {})); q.onerror = () => nein(q.error); });
+  }
+  /* Lesen und Schreiben in einer Transaktion – zwei Fenster verlieren so nichts */
+  async function aendern(fn){
+    const d = await db();
+    return new Promise((ok, nein) => {
+      const t = d.transaction('kv', 'readwrite'), st = t.objectStore('kv'), q = st.get('issues'); let erg;
+      q.onsuccess = () => { const g = Object.assign(leer(), q.result || {}); erg = fn(g); if (erg !== false) st.put(g, 'issues'); };
+      t.oncomplete = () => { if (erg !== false) try { localStorage.setItem(SIGNAL, String(Date.now())); } catch (e) {} ok(erg); };
+      t.onerror = () => nein(t.error);
+    });
+  }
+  const norm = s => String(s == null ? '' : s).replace(/\r\n?/g, '\n').trim();
+  /* liste: Aufträge wie in der Lesekopie des Planers ({id, titel, lcs, bc, fcs[], l1:[{t}]}).
+     opt.export === false: nur archivieren, die Liste gilt nicht als ganze Planungsdatei. */
+  function merken(liste, opt){
+    if (!Array.isArray(liste) || !liste.length) return Promise.resolve(0);
+    const jetzt = new Date().toISOString();
+    return aendern(g => {
+      let n = 0;
+      liste.forEach(x => {
+        if (!x || !x.id) return;
+        const text = norm(x.text != null ? x.text : (x.l1 && x.l1[0] && x.l1[0].t));
+        let e = g.issues[x.id];
+        if (!e) { e = g.issues[x.id] = { id:x.id, erst:jetzt, tags:[], tagsWeg:[] }; n++; }
+        e.titel = x.titel || e.titel || ''; e.lcs = x.lcs || e.lcs || ''; e.bc = x.bc || e.bc || '';
+        e.fcs = [...new Set([...(e.fcs || []), ...(x.fcs || [])])];
+        if (text && text !== e.text) {
+          if (e.text) { e.frueher = [{ bis:jetzt, text:e.text }].concat(e.frueher || []).slice(0, 5); n++; }
+          e.text = text;
+        }
+        e.zuletzt = jetzt;
+      });
+      if (!opt || opt.export !== false) g.export = { am:jetzt, ids:liste.map(x => x && x.id).filter(Boolean) };
+      return n;
+    });
+  }
+  window.WBGedaechtnis = { lesen, aendern, merken, SIGNAL };
+})();
+/* ═══ WBGedaechtnis-Ende */
+</script>
 <script>/* Eingebettet seit 11.10.2026: React 18.2.0 (MIT) — vorher von
    https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js
    Kein Fremdskript mehr unter derselben Herkunft (siehe lizenz.md). */
@@ -2698,7 +2756,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.58.0";
+var APP_VERSION="3.59.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -7209,6 +7267,9 @@ function Planungstool(){
       var an=vlAngemeldet.current;
       if(!an){try{var alt=JSON.parse(localStorage.getItem(VL_LESEKOPIE)||"null");an=(alt&&alt.angemeldet)||"";}catch(e){}}
       var lk=vlLesekopie(vlauf,issueIdxRaw,releases,employees,an,rollenMa);
+      // v3.59.0: Anforderungsgedaechtnis -- jedes Issue der Planungsdatei samt Freitext
+      // dauerhaft im Issue-Archiv (IndexedDB wb-gedaechtnis), auch ausgeblendete. Nie im Beispielbetrieb.
+      if(window.WBGedaechtnis&&!(window.KPB&&KPB.an())&&!(window.WBTor&&WBTor.zu&&WBTor.zu())){try{WBGedaechtnis.merken(lk.auftraege).catch(function(){});}catch(e){}}
       lk.auftraege=lk.auftraege.filter(function(x){return !flowAus[x.id];}); // v3.4.0
       // v3.42.0: Zeiterfassung ist ein eigenes Werkzeug (zeit.html) und liest alles aus der
       // Lesekopie: Workitems mit Plan, Abwesenheiten und Feiertage je Mitarbeiter.

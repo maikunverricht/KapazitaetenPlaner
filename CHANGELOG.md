@@ -2,6 +2,10 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.59.0
+
+- Anforderungsgedächtnis, Issue-Archiv: Bei jedem Lesen der Planungsdatei merkt sich der Planer jedes Issue samt Freitext („Description Issue“), Titel, Status, BC und FCs dauerhaft in der IndexedDB `wb-gedaechtnis` (gemeinsamer Block `WBGedaechtnis`, gleich im Anforderungsbuch). Fällt ein Issue später aus dem Export, bleibt es im Archiv; ändert sich der Freitext, bleiben die letzten fünf Fassungen. Ausgeblendete Issues werden mit archiviert. Im Beispielbetrieb und ohne Lizenz schreibt der Planer nichts. Anzeige und Tags im Anforderungsbuch, Reiter „Gedächtnis“ (Maik)
+
 ## v3.58.0
 
 - Beispieldaten, bis eigene Daten kommen: Ohne Mitarbeiter, Releases, Abwesenheiten und Rohdaten im Speicher startet der Planer mit den Demodaten, unten links deutlich als „Beispieldaten“ markiert („Eigene Daten laden“ öffnet den Import, „Ausblenden“ beginnt leer). Im Beispielbetrieb schreibt der Planer keinen seiner Schlüssel (`ptool_*`) und keine Lesekopie (`wb-kapa*`), damit Beispieldaten nie im echten Speicher, im Kontor oder im Arbeitsplatz-Dashboard landen. Der erste Import (Excel/CSV, Planungsdatei, JSON-Sicherung) verwirft das Beispiel vollständig, auch die Beispiel-Urlaube. Die Demodaten wandern mit und beginnen immer drei Wochen vor heute. Fehlt bei vorhandenem Bestand nur einzelnes (z. B. Abwesenheiten), bleibt es leer statt mit Demodaten aufgefüllt zu werden (Maik).
