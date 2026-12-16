@@ -2,6 +2,10 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.60.0
+
+- Im Arbeitsplatz eingebettet: Lädt der Arbeitsplatz den Planer mit `?im=arbeitsplatz`, ruhen Seitenleiste und Handy-Dock des Planers. Die Ansichten (Dashboard, Auslastung, BC-Planung, Handlungsbedarf, Flow, Sprints, Bericht, Mitarbeiter, samt Zählern) wählt man dort als Blasen am Dock-Symbol. Dafür bietet der Planer `window.wbUnterpunkte` (`liste()`, `zeige(key)`, `tafel()`) und meldet Ansichtswechsel per `postMessage` (`typ:"wb-unterpunkte"`). Zoom, Suche, Daten und „⋯“ holt die letzte Blase als schwebende Tafel herein; daneben tippen oder Escape schließt sie. Für sich aufgerufen bleibt der Planer unverändert (Maik).
+
 ## v3.59.0
 
 - Anforderungsgedächtnis, Issue-Archiv: Bei jedem Lesen der Planungsdatei merkt sich der Planer jedes Issue samt Freitext („Description Issue“), Titel, Status, BC und FCs dauerhaft in der IndexedDB `wb-gedaechtnis` (gemeinsamer Block `WBGedaechtnis`, gleich im Anforderungsbuch). Fällt ein Issue später aus dem Export, bleibt es im Archiv; ändert sich der Freitext, bleiben die letzten fünf Fassungen. Ausgeblendete Issues werden mit archiviert. Im Beispielbetrieb und ohne Lizenz schreibt der Planer nichts. Anzeige und Tags im Anforderungsbuch, Reiter „Gedächtnis“ (Maik)
