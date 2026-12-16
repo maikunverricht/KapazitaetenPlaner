@@ -2,6 +2,11 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.66.0
+
+- Auslastung nach Mitarbeiter, Issue-Ebene: Auch hier stehen unter BC bzw. FC jetzt die Issues als eigene Zeilen (Titel umbrechend, RQONE-Nummer, Klammer im Zeitstrahl), darunter die Workitems nur mit Präfix; ohne Issue unter „Ohne Issue“. Der Schalter „Issue“ in der Kopfzeile wirkt in beiden Gruppierungen (Maik).
+- Präfix-Erkennung an echten ClearQuest-Namen geprüft („SWE1_SW_Req_Review - ##[SupCh-75019784] ReUse…“, „FC : Name - SWE3_Func_Spec_Review - …“): Ein Bindestrich ohne Leerzeichen, etwa in „[SupCh-75019784]“, trennt nicht mehr; führende „#“ im Titel stören den Vergleich nicht (Maik).
+
 ## v3.65.0
 
 - Auslastung nach BC und BC-Planung: Das Präfix eines Workitems wird auch erkannt, wenn es hinter dem FC-Namen steht („FC-Name - SWE.1 - Issue-Titel“). Angezeigt wird dann nur „SWE.1“. Fehlt der Issue-Titel im Export, nimmt die Issue-Zeile den Rest, den die meisten Workitems des Issues teilen (Maik).
