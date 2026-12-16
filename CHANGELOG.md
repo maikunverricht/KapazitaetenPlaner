@@ -2,6 +2,10 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.60.0
+
+- Auslastung nach BC, Issue-Ebene: Unter jeder FC steht jetzt je Issue eine eigene Zeile. Der Issue-Titel bricht um statt abgeschnitten zu werden (ohne vorangestellte RQONE-Nummer, die steht als kopierbares Kästchen darunter, daneben der Bedarf). Im Zeitstrahl zeigt eine schmale Klammer, wann das Issue läuft: vom frühesten Start bis zum spätesten Ende seiner Workitems. Darunter stehen die Workitems nur noch mit ihrem Präfix (z. B. „SWE.1“ statt „SWE.1 - Warnschwelle anpassen“), auch auf dem Balken. Passt der Rest hinter „ - “ nicht zum Issue-Titel, bleibt der volle Name. Workitems ohne Issue stehen unter „Ohne Issue“; kennt der Issue-Index der Planungsdatei für keins der Workitems ein Issue, bleibt es bei der bisherigen flachen Liste. Auch „Ohne FC-Zuordnung“ lässt sich jetzt aufklappen und zeigt seine Issues und Workitems. Issues lassen sich einzeln per Klick oder alle über den neuen Schalter „Issue“ in der Kopfzeile zuklappen; in der Gruppierung nach BC entfällt dort der wirkungslose Schalter „MA“ (Maik).
+
 ## v3.59.0
 
 - Anforderungsgedächtnis, Issue-Archiv: Bei jedem Lesen der Planungsdatei merkt sich der Planer jedes Issue samt Freitext („Description Issue“), Titel, Status, BC und FCs dauerhaft in der IndexedDB `wb-gedaechtnis` (gemeinsamer Block `WBGedaechtnis`, gleich im Anforderungsbuch). Fällt ein Issue später aus dem Export, bleibt es im Archiv; ändert sich der Freitext, bleiben die letzten fünf Fassungen. Ausgeblendete Issues werden mit archiviert. Im Beispielbetrieb und ohne Lizenz schreibt der Planer nichts. Anzeige und Tags im Anforderungsbuch, Reiter „Gedächtnis“ (Maik)

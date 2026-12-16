@@ -2756,7 +2756,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.59.0";
+var APP_VERSION="3.60.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -5141,6 +5141,32 @@ function wiLabel(title,bc,fc){
   return out.length>=3?out:t;
 }
 
+// ── v3.60.0: Praefix eines Workitems unter seinem Issue ─────────────────
+// ClearQuest-Workitems heissen meist "Praefix - Issue-Titel" (z. B.
+// "SWE.1 - Warnschwelle anpassen"). Steht das Workitem in der Auslastung
+// nach BC unter seinem Issue, reicht das Praefix. Gibt "" zurueck, wenn der
+// Rest hinter einem Trenner nicht der Issue-Titel ist -- dann bleibt der
+// volle Name stehen. Reine Anzeige wie wiLabel.
+function wiPraefix(title,iss){
+  var t=String(title||"").trim(),s=String(iss||"").trim();
+  if(!t||!s)return "";
+  function n(v){return String(v).toLowerCase().replace(/[\s ]+/g," ").replace(/^[\s\-–—:]+|[\s\-–—:.]+$/g,"").trim();}
+  // Issue-Titel auch ohne vorangestellte RQONE-Nummer vergleichen
+  var ziele=[n(s),n(s.replace(/^\[?\s*RQONE[\s_-]*\d+\s*\]?\s*[-–—:]?\s*/i,""))].filter(function(z){return z.length>=3;});
+  if(!ziele.length)return "";
+  var re=/\s*[-–—]\s*/g,m;
+  while((m=re.exec(t))){
+    if(!m[0].length){re.lastIndex++;continue;}
+    var vor=t.slice(0,m.index).trim(),rest=n(t.slice(m.index+m[0].length));
+    if(!vor||vor.length>40||!rest)continue;
+    var passt=ziele.some(function(z){
+      return rest===z||(rest.length>=12&&z.indexOf(rest)===0);   // ClearQuest kuerzt lange Namen
+    });
+    if(passt)return vor;
+  }
+  return "";
+}
+
 
 
 
@@ -6530,6 +6556,8 @@ function Planungstool(){
   // Rendern, und ein direkt gesetzter Rahmen waere sofort wieder weg.
   var s_bcFlash=useState(null);              var bcFlash=s_bcFlash[0],setBcFlash=s_bcFlash[1];
   var s_exC=useState({});                    var exC=s_exC[0],setExC=s_exC[1];
+  // v3.60.0: zugeklappte Issues der Auslastung nach BC ("*" = alle zu, Schluessel = Bereich|Issue)
+  var s_issZu=useState({});                  var issZu=s_issZu[0],setIssZu=s_issZu[1];
   var s_importState=useState(null);          var importState=s_importState[0],setImportState=s_importState[1];
   var s_importMsg=useState("");              var importMsg=s_importMsg[0],setImportMsg=s_importMsg[1];
   var s_importWarning=useState(""); var importWarning=s_importWarning[0],setImportWarning=s_importWarning[1];
@@ -8286,6 +8314,7 @@ function Planungstool(){
         {id:"ACC-15",p:"M",t:"Funk",r:"Auch rechnende Ansichten unterliegen dem Sichtschutz: die Kapazitaetstabelle der BC-Planung, ihre Engpass-Spalte und der Bearbeiter des kritischen Workitems nennen ohne erweiterte Ansicht keine fremden Namen. Fremde Zeilen werden zu einer Sammelzeile verrechnet, damit Bedarf und Luecke richtig bleiben.",v:"computeCapacity maskiert, wenn canSeeAll false",tc:"LK-BCP-1..3 [Auto]"},
         {id:"R-04",p:"S",t:"Funk",r:"Jede BC-Zeile der Auslastung nach Mitarbeiter traegt einen Sprungpfeil in die Auslastung nach BC: Modus wechseln, BC aufklappen, Zeile anscrollen und kurz umranden. Der Zeilenklick bleibt Auf- und Zuklappen.",v:"jumpToBc + data-bc-row in ReleaseView",tc:"JB-A-1..4 [Auto]"},
         {id:"R-05",p:"S",t:"Funk",r:"Kennungen (BC, FC, Workitem) sind per Klick kopierbar -- in beiden Gruppierungen der Auslastung, BC-Planung, Dashboard, Zeiterfassung, Rohdaten und im Workitem-Fenster. Eine Komponente (CopyID), kein Nachbau je Ansicht.",v:"CopyID statt statischer Kennungs-Spans",tc:"JB-B-1..3 [Auto]"},
+        {id:"R-07",p:"S",t:"Funk",r:"In der Auslastung nach BC steht unter jeder FC (und unter \"Ohne FC-Zuordnung\") je Issue eine Zeile mit umbrechendem Titel, RQONE-Nummer, Bedarf und einer Klammer vom fruehesten Start bis zum spaetesten Ende seiner Workitems. Darunter die Workitems nur mit ihrem Praefix (Teil vor \" - \", wenn der Rest der Issue-Titel ist), sonst mit vollem Namen. Workitems ohne Issue stehen unter \"Ohne Issue\"; kennt der Index fuer keins ein Issue, bleibt die flache Liste. Issues einzeln oder per Schalter \"Issue\" zuklappbar.",v:"issueBlock / wiPraefix in ReleaseView",tc:"[Manuell]"},
         {id:"R-02",p:"S",t:"Funk",r:"In der Auslastung nach BC lassen sich die Workitems je FC einzeln aufklappen, voreingestellt zu. v2.40.0 hatte sie entfernt, weil sie IMMER mitliefen -- der Klappzustand loest genau das.",v:"exC steuert die WI-Zeilen der ReleaseView",tc:"WI-A-1..5 [Auto]"},
         {id:"R-03",p:"M",t:"Funk",r:"Die Workitem-Zeilen der BC-Darstellung kommen aus GanttRow, derselben Komponente wie in der Darstellung nach Mitarbeiter. Ziehen, Tooltip und Simulationssperre verhalten sich dadurch identisch statt nachgebaut.",v:"GanttRow in ReleaseView",tc:"WI-A-4 [Auto]"},
         {id:"R-06",p:"M",t:"Funk",r:"Der Sichtschutz gilt fuer die neuen Workitem-Zeilen: sie stammen aus visiblePkgs, das bereits durch ownPkgs laeuft.",v:"ownPkgs vor der WI-Liste",tc:"WI-B-1 [Auto]"},
@@ -10464,7 +10493,7 @@ function Planungstool(){
               !isClosed&&warnSt==="overdue"&&React.createElement("div",{style:{position:"absolute",right:2,top:0,height:"100%",display:"flex",alignItems:"center",fontSize:"var(--fs-sm)",zIndex:5,pointerEvents:"none"}},"🔴"),
               !isClosed&&warnSt==="critical"&&React.createElement("div",{style:{position:"absolute",right:2,top:0,height:"100%",display:"flex",alignItems:"center",fontSize:"var(--fs-sm)",zIndex:5,pointerEvents:"none"}},"⚠"),
               isClosed&&React.createElement("div",{style:{position:"absolute",right:3,top:0,height:"100%",display:"flex",alignItems:"center",fontSize:"var(--fs-xs)",zIndex:5,pointerEvents:"none",color:A.textLight}},"✓"),
-              React.createElement("div",{style:{position:"absolute",left:8,top:0,height:"100%",display:"flex",alignItems:"center",fontSize:zoom==="day"?"var(--fs-2xs)":"var(--fs-sm)",color:isClosed?A.textLight:"var(--c-on-accent)",fontWeight:isClosed?400:700,whiteSpace:"nowrap",overflow:"hidden",pointerEvents:"none",textShadow:isClosed?"none":"0 1px 3px rgba(0,0,0,0.4)",textDecoration:isClosed?"line-through":"none"}},(w-4)>50?pk.title:"")
+              React.createElement("div",{style:{position:"absolute",left:8,top:0,height:"100%",display:"flex",alignItems:"center",fontSize:zoom==="day"?"var(--fs-2xs)":"var(--fs-sm)",color:isClosed?A.textLight:"var(--c-on-accent)",fontWeight:isClosed?400:700,whiteSpace:"nowrap",overflow:"hidden",pointerEvents:"none",textShadow:isClosed?"none":"0 1px 3px rgba(0,0,0,0.4)",textDecoration:isClosed?"line-through":"none"}},(w-4)>(p.barLabel?24:50)?(p.barLabel||pk.title):"")
             )
           );
         })
@@ -10484,7 +10513,8 @@ function Planungstool(){
           function toggle(lvl){
             if(lvl==="ma"){if(maOpen){setExEmp({});}else{var n={};employees.forEach(function(e){n[e.id]=true;});setExEmp(n);}}
             else if(lvl==="bc"){if(bcOpen){setExR({});}else{var n={};activeReleases.forEach(function(r){n[r.id]=true;});setExR(n);}}
-            else if(lvl==="fc"){if(fcOpen){setExC({});}else{var n={};activeReleases.forEach(function(r){r.components.forEach(function(cc){n[cc.id]=true;});});setExC(n);}}
+            else if(lvl==="fc"){if(fcOpen){setExC({});}else{var n={};activeReleases.forEach(function(r){n["__d"+r.id]=true;r.components.forEach(function(cc){n[cc.id]=true;});});setExC(n);}}
+            else if(lvl==="iss"){setIssZu(issZu["*"]?{}:{"*":true});}
           }
           // v2.61.0: In der Auslastung ohne Workitem-Ebene ist die FC-Zeile das
           // unterste Element -- der FC-Schalter wird dort gesperrt statt wirkungslos.
@@ -10501,7 +10531,7 @@ function Planungstool(){
                 display:"flex",alignItems:"center",gap:2}},
               shown?"▾":"▸",label);
           }
-          return view==="releases"?[]:[tBtn("MA",maOpen,"ma"),tBtn("BC",bcOpen,"bc"),tBtn("FC",fcOpen,"fc")];
+          return view==="releases"?[]:(view==="auslastung"&&auslMode==="bc"?[tBtn("BC",bcOpen,"bc"),tBtn("FC",fcOpen,"fc"),tBtn("Issue",!issZu["*"],"iss")]:[tBtn("MA",maOpen,"ma"),tBtn("BC",bcOpen,"bc"),tBtn("FC",fcOpen,"fc")]);
         })()),
         React.createElement("div",{onPointerDown:startResizeLW,onDoubleClick:autoFitLW,title:"Ziehen = Breite \u00e4ndern \u00b7 Doppelklick = Auto-Fit",className:"col-resize-handle",style:{position:"absolute",right:0,top:0,width:14,height:"100%",cursor:"col-resize",background:"transparent",zIndex:13,display:"flex",alignItems:"center",justifyContent:"center"}},
           React.createElement("div",{style:{width:2,height:"60%",background:A.borderMid,borderRadius:"var(--r-xs)"}})
@@ -10535,7 +10565,8 @@ function Planungstool(){
           )
         ),
         months.map(function(m,i){return React.createElement("div",{key:i,style:{width:m.count*cw,minWidth:m.count*cw,borderRight:"1px solid "+A.borderMid,padding:"4px 10px",fontSize:"var(--fs-xs)",color:A.textMid,fontWeight:700,overflow:"hidden"}},m.label);})),
-      React.createElement("div",{style:{display:"flex"}},React.createElement("div",{style:{position:"sticky",left:0,zIndex:8,width:LW,minWidth:LW,background:A.surface,borderRight:"1px solid "+A.border,flexShrink:0,height:22,display:"flex",alignItems:"center",padding:"0 4px 0 8px",overflow:"hidden",gap:2}},(function(){var maOpen=employees.some(function(e){return exEmp[e.id]===true;});var bcOpen=activeReleases.some(function(r){return exR[r.id]===true;});var fcOpen=activeReleases.some(function(r){return r.components.some(function(cc){return exC[cc.id]===true;});});function toggle(lvl){if(lvl==="ma"){if(maOpen){setExEmp({});}else{var n={};employees.forEach(function(e){n[e.id]=true;});setExEmp(n);}}else if(lvl==="bc"){if(bcOpen){setExR({});}else{var n={};activeReleases.forEach(function(r){n[r.id]=true;});setExR(n);}}else if(lvl==="fc"){if(fcOpen){setExC({});}else{var n={};activeReleases.forEach(function(r){r.components.forEach(function(cc){n[cc.id]=true;});});setExC(n);}}}var fcLocked=(view==="auslastung"&&!showWiLevel);function tBtn(label,open,lvl){var locked=(lvl==="fc"&&fcLocked),shown=open&&!locked;return React.createElement("button",{key:lvl,"data-lvl-btn":lvl,disabled:locked,title:locked?"Ohne Workitem-Ebene gibt es unterhalb der FC nichts aufzuklappen":null,onClick:locked?null:function(){toggle(lvl);},style:{padding:"2px 5px",borderRadius:"var(--r-sm)",cursor:locked?"default":"pointer",fontSize:"var(--fs-2xs)",fontWeight:700,border:"1px solid "+(shown?A.mint:A.border),background:shown?A.mintLight:"transparent",color:shown?A.mint:A.textMid,opacity:locked?0.4:1,display:"flex",alignItems:"center",gap:1}},shown?"▾":"▸",label);}return view==="releases"?[]:[tBtn("MA",maOpen,"ma"),tBtn("BC",bcOpen,"bc"),tBtn("FC",fcOpen,"fc")];})()),units.map(function(d,i){var isT=dateStr(d)===dateStr(today),we=isWE(d),isMo=d.getDay()===1;return React.createElement("div",{key:i,style:{width:cw,minWidth:cw,borderRight:isMo?"2px solid "+A.borderMid:"1px solid "+A.border,padding:"2px 1px",fontSize:"var(--fs-2xs)",textAlign:"center",color:isT?A.mint:we?A.border:A.textLight,background:isT?A.mintLight:we?"rgb(var(--c-border-rgb) / 0.4)":"transparent",fontWeight:isT?800:400}},
+      React.createElement("div",{style:{display:"flex"}},React.createElement("div",{style:{position:"sticky",left:0,zIndex:8,width:LW,minWidth:LW,background:A.surface,borderRight:"1px solid "+A.border,flexShrink:0,height:22,display:"flex",alignItems:"center",padding:"0 4px 0 8px",overflow:"hidden",gap:2}},(function(){var maOpen=employees.some(function(e){return exEmp[e.id]===true;});var bcOpen=activeReleases.some(function(r){return exR[r.id]===true;});var fcOpen=activeReleases.some(function(r){return r.components.some(function(cc){return exC[cc.id]===true;});});function toggle(lvl){if(lvl==="ma"){if(maOpen){setExEmp({});}else{var n={};employees.forEach(function(e){n[e.id]=true;});setExEmp(n);}}else if(lvl==="bc"){if(bcOpen){setExR({});}else{var n={};activeReleases.forEach(function(r){n[r.id]=true;});setExR(n);}}else if(lvl==="fc"){if(fcOpen){setExC({});}else{var n={};activeReleases.forEach(function(r){n["__d"+r.id]=true;r.components.forEach(function(cc){n[cc.id]=true;});});setExC(n);}}
+            else if(lvl==="iss"){setIssZu(issZu["*"]?{}:{"*":true});}}var fcLocked=(view==="auslastung"&&!showWiLevel);function tBtn(label,open,lvl){var locked=(lvl==="fc"&&fcLocked),shown=open&&!locked;return React.createElement("button",{key:lvl,"data-lvl-btn":lvl,disabled:locked,title:locked?"Ohne Workitem-Ebene gibt es unterhalb der FC nichts aufzuklappen":null,onClick:locked?null:function(){toggle(lvl);},style:{padding:"2px 5px",borderRadius:"var(--r-sm)",cursor:locked?"default":"pointer",fontSize:"var(--fs-2xs)",fontWeight:700,border:"1px solid "+(shown?A.mint:A.border),background:shown?A.mintLight:"transparent",color:shown?A.mint:A.textMid,opacity:locked?0.4:1,display:"flex",alignItems:"center",gap:1}},shown?"▾":"▸",label);}return view==="releases"?[]:(view==="auslastung"&&auslMode==="bc"?[tBtn("BC",bcOpen,"bc"),tBtn("FC",fcOpen,"fc"),tBtn("Issue",!issZu["*"],"iss")]:[tBtn("MA",maOpen,"ma"),tBtn("BC",bcOpen,"bc"),tBtn("FC",fcOpen,"fc")]);})()),units.map(function(d,i){var isT=dateStr(d)===dateStr(today),we=isWE(d),isMo=d.getDay()===1;return React.createElement("div",{key:i,style:{width:cw,minWidth:cw,borderRight:isMo?"2px solid "+A.borderMid:"1px solid "+A.border,padding:"2px 1px",fontSize:"var(--fs-2xs)",textAlign:"center",color:isT?A.mint:we?A.border:A.textLight,background:isT?A.mintLight:we?"rgb(var(--c-border-rgb) / 0.4)":"transparent",fontWeight:isT?800:400}},
         isMo?React.createElement("div",{style:{fontSize:"var(--fs-micro)",fontWeight:800,color:A.textMid,lineHeight:1}},"KW"+kwNum(d)):React.createElement("div",{style:{fontSize:"var(--fs-micro)",lineHeight:1}},"\u00a0"),
         React.createElement("div",null,d.getDate()));}))
     );
@@ -11489,6 +11520,84 @@ function Planungstool(){
       if(!selfEmp)return [];
       return (list||[]).filter(function(p){return p.employee===selfEmp.id;});
     }
+    // v3.60.0 (Maik): Issue-Ebene zwischen FC und Workitems. Die Zuordnung
+    // Workitem -> Issue kommt aus dem Issue-Index der Planungsdatei.
+    var wi2iss={};
+    Object.keys(issueIdx||{}).forEach(function(iid){((issueIdx[iid]||{}).wis||[]).forEach(function(w){
+      var k=typeof w==="string"?w:(w&&w.id);if(k&&!wi2iss[k])wi2iss[k]=iid;});});
+    function issIstZu(key){return Object.prototype.hasOwnProperty.call(issZu,key)?!!issZu[key]:!!issZu["*"];}
+    function toggleIss(key,e){
+      if(e)e.stopPropagation();
+      setIssZu(function(prev){var n=Object.assign({},prev);
+        var zu=Object.prototype.hasOwnProperty.call(n,key)?!!n[key]:!!n["*"];n[key]=!zu;return n;});
+    }
+    // Workitem-Zeilen. issTitel gesetzt = unter einem Issue: dann nur das Praefix.
+    function wiZeilen(r,cName,fcDueDate,list,indent,issTitel){
+      return list.map(function(pkg,pi){
+        var pkgFull={...pkg,rc:getBcColor(r),rn:r.name,cn:cName,
+          fcDueDate:fcDueDate||"",bcDueDate:r.dueDate||""};
+        var pEmp=employees.find(function(e){return e.id===pkg.employee;});
+        var pf=issTitel?wiPraefix(pkg.title,issTitel):"";
+        return React.createElement(RowHost,{render:GanttRowImpl,key:pkg.id,pkgId:pkg.id,
+          label:pf||wiLabel(pkg.title,r.name,cName),labelFull:pkg.title,barLabel:pf||null,
+          sublabel:pEmp?pEmp.name:"(ohne Mitarbeiter)",
+          pkgs:[pkgFull],bg:pi%2===0?A.surface:"var(--c-surface-alt)",
+          empId:pkg.employee,indent:indent,simMode:simActive,
+          origPkgById:origPkgById});
+      });
+    }
+    // Workitems eines Bereichs (FC oder "Ohne FC-Zuordnung") nach Issue gruppiert.
+    // Kennt der Index fuer keins davon ein Issue, bleibt es bei der flachen Liste.
+    function issueBlock(r,scope,cName,due,list){
+      var grp={},order=[],ohne=[];
+      list.forEach(function(p){
+        var iid=wi2iss[p.id];
+        if(iid&&issueIdx[iid]){if(!grp[iid]){grp[iid]=[];order.push(iid);}grp[iid].push(p);}
+        else ohne.push(p);
+      });
+      if(!order.length)return wiZeilen(r,cName,due,list,40,null);
+      var out=[];
+      order.forEach(function(iid){
+        var x=issueIdx[iid],ps=grp[iid],key=scope+"|"+iid,zu=issIstZu(key);
+        var s0="",e0="";ps.forEach(function(p){if(p.start&&(!s0||p.start<s0))s0=p.start;if(p.end&&(!e0||p.end>e0))e0=p.end;});
+        var ix=s0?toX(s0,units,cw,zoom):null,iw=(s0&&e0)?barW(s0,e0,cw,zoom,units):0;
+        // wie an der Uhr (v3.56.0): Titel ohne vorangestellte RQONE-Nummer, die steht im Kaestchen darunter
+        var titel=String(x.t||iid).replace(/^\s*\[?\s*RQONE[\s_-]*\d+\s*\]?\s*[-\u2013\u2014:]?\s*/i,"")||String(x.t||iid);
+        out.push(React.createElement("div",{key:"iss-"+key,"data-iss-row":iid,
+          style:{display:"flex",background:"var(--c-surface-alt)",borderBottom:"1px solid "+A.border,cursor:"pointer"},
+          onClick:function(e){toggleIss(key,e);}},
+          React.createElement("div",{style:{position:"sticky",left:0,zIndex:8,width:LW,minWidth:LW,background:"var(--c-surface-alt)",
+            paddingLeft:40,paddingRight:12,paddingTop:5,paddingBottom:5,boxSizing:"border-box",display:"flex",flexDirection:"column",
+            justifyContent:"center",gap:3,borderRight:"1px solid "+A.border,minHeight:ROW_H,flexShrink:0}},
+            React.createElement("div",{style:{display:"flex",alignItems:"flex-start",gap:6,minWidth:0}},
+              React.createElement("div",{"data-iss-titel":iid,title:titel,
+                style:{fontSize:"var(--fs-md)",color:A.text,fontWeight:600,flex:1,minWidth:0,lineHeight:1.3,
+                  whiteSpace:"normal",overflowWrap:"anywhere"}},titel),
+              React.createElement("span",{title:zu?"Workitems dieses Issues anzeigen ("+ps.length+")":"Workitems zuklappen",
+                style:{fontSize:"var(--fs-xs)",color:A.textLight,flexShrink:0}},zu?"\u25b8":"\u25be")),
+            React.createElement("div",{style:{display:"flex",alignItems:"center",gap:4,minWidth:0,overflow:"hidden"}},
+              React.createElement(CopyID,{id:iid,label:iid,style:{fontSize:"var(--fs-2xs)",color:A.textLight,background:A.bg,border:"1px solid "+A.border,borderRadius:"var(--r-sm)",padding:"0 4px",flexShrink:0}}),
+              React.createElement("div",{style:{display:"flex",gap:4,flexShrink:0,alignItems:"center"}},capBadges(scopeDemand(ps),due,true)))
+          ),
+          React.createElement("div",{style:{position:"relative",width:tw,flexShrink:0,overflow:"hidden"}},
+            React.createElement(GridBG,{h:400}),
+            ix!==null&&iw>0&&React.createElement("div",{"data-iss-klammer":iid,title:titel+" \u00b7 "+s0+" bis "+e0,
+              style:{position:"absolute",left:ix,top:"50%",width:Math.max(iw,4),height:6,transform:"translateY(-50%)",
+                background:getBcColor(r),opacity:0.6,borderRadius:"var(--r-xs)",zIndex:3}})
+          )
+        ));
+        if(!zu)out=out.concat(wiZeilen(r,cName,due,ps,54,titel));
+      });
+      if(ohne.length){
+        out.push(React.createElement("div",{key:"ohne-iss-"+scope,style:{display:"flex",background:A.surface,borderBottom:"1px solid "+A.border}},
+          React.createElement("div",{style:{position:"sticky",left:0,zIndex:8,width:LW,minWidth:LW,background:A.surface,paddingLeft:40,paddingRight:12,
+            display:"flex",alignItems:"center",borderRight:"1px solid "+A.border,height:28,flexShrink:0,
+            fontSize:"var(--fs-sm)",color:A.textMid,fontWeight:600,fontStyle:"italic"}},"Ohne Issue"),
+          React.createElement("div",{style:{position:"relative",width:tw,height:28,flexShrink:0}},React.createElement(GridBG,{h:28}))));
+        out=out.concat(wiZeilen(r,cName,due,ohne,54,null));
+      }
+      return out;
+    }
     // BCs nach dueDate sortieren (nächste zuerst; ohne Datum ans Ende)
     var sortedRels=activeReleases.filter(function(r){
       if(hiddenRel[r.name])return false;
@@ -11649,11 +11758,15 @@ function Planungstool(){
         // v2.40.0: Aufgeklappt nur noch FC-Ebene — keine Workitem-Zeilen mehr.
         // Direkte BC-Workitems ohne FC fließen ausschließlich in die BC-Kennzahlen ein.
         isExpanded&&React.createElement("div",null,
-          directPkgs.length>0&&React.createElement("div",{style:{display:"flex",background:A.surface,borderBottom:"1px solid "+A.border}},
+          // v3.60.0: Auch die Workitems ohne FC lassen sich aufklappen, nach Issue gegliedert.
+          directPkgs.length>0&&React.createElement("div",{"data-fc-direkt":r.id,style:{display:"flex",background:A.surface,borderBottom:"1px solid "+A.border,cursor:"pointer"},
+            onClick:function(e){e.stopPropagation();setExC(function(prev){var n=Object.assign({},prev),k="__d"+r.id;if(n[k])delete n[k];else n[k]=true;return n;});}},
             React.createElement("div",{style:{position:"sticky",left:0,zIndex:8,width:LW,minWidth:LW,background:A.surface,paddingLeft:26,paddingRight:12,display:"flex",flexDirection:"column",justifyContent:"center",gap:1,overflow:"hidden",borderRight:"1px solid "+A.border,height:ROW_H,flexShrink:0}},
               React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,minWidth:0}},
                 React.createElement("div",{style:{width:4,height:14,borderRadius:"var(--r-xs)",background:A.borderMid,flexShrink:0}}),
-                React.createElement("div",{style:{fontSize:"var(--fs-md)",color:A.textMid,fontWeight:600,fontStyle:"italic",flex:1,minWidth:0,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}},"Ohne FC-Zuordnung")
+                React.createElement("div",{style:{fontSize:"var(--fs-md)",color:A.textMid,fontWeight:600,fontStyle:"italic",flex:1,minWidth:0,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}},"Ohne FC-Zuordnung"),
+                React.createElement("span",{title:exC["__d"+r.id]?"Workitems zuklappen":"Workitems ohne FC anzeigen ("+directPkgs.length+")",
+                  style:{fontSize:"var(--fs-xs)",color:A.textLight,flexShrink:0}},exC["__d"+r.id]?"\u25be":"\u25b8")
               ),
               React.createElement("div",{style:{display:"flex",alignItems:"center",gap:4,minWidth:0,overflow:"hidden",paddingLeft:12}},
                 bcDue&&React.createElement("div",{style:{fontSize:"var(--fs-2xs)",color:A.textLight,flexShrink:0,marginRight:2}},"Ziel: ",bcDue),
@@ -11662,6 +11775,7 @@ function Planungstool(){
             ),
             React.createElement("div",{style:{position:"relative",width:tw,height:ROW_H,flexShrink:0}},React.createElement(GridBG,{h:ROW_H}))
           ),
+          directPkgs.length>0&&exC["__d"+r.id]===true&&issueBlock(r,"d"+r.id,"",bcDue,directPkgs),
           // FCs
           activeFcs.map(function(c){
             var fcDue=c.dueDate||"";
@@ -11718,17 +11832,8 @@ function Planungstool(){
               // Dieselbe Komponente wie in der Darstellung nach Mitarbeiter:
               // Ziehen, Tooltip und Simulationssperre verhalten sich damit
               // identisch, statt ein zweites Mal nachgebaut zu werden.
-              isFcExp&&fcPkgs.map(function(pkg,pi){
-                var pkgFull={...pkg,rc:getBcColor(r),rn:r.name,cn:c.name,
-                  fcDueDate:c.dueDate||"",bcDueDate:r.dueDate||""};
-                var pEmp=employees.find(function(e){return e.id===pkg.employee;});
-                return React.createElement(RowHost,{render:GanttRowImpl,key:pkg.id,pkgId:pkg.id,
-                  label:wiLabel(pkg.title,r.name,c.name),labelFull:pkg.title,
-                  sublabel:pEmp?pEmp.name:"(ohne Mitarbeiter)",
-                  pkgs:[pkgFull],bg:pi%2===0?A.surface:"var(--c-surface-alt)",
-                  empId:pkg.employee,indent:40,simMode:simActive,
-                  origPkgById:origPkgById});
-              })
+              // v3.60.0: darunter die Issues, je Issue die Workitems mit Praefix.
+              isFcExp&&issueBlock(r,"fc"+c.id,c.name,c.dueDate||"",fcPkgs)
             );
           })
         )
