@@ -2,6 +2,10 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.67.0
+
+- Umplanungsanalyse: Menü, Ansichtenliste am Arbeitsplatz-Dock und Druckauswahl heißen jetzt wie der Seitentitel „Umplanungsanalyse“ statt „Handlungsbedarf“ bzw. „Umplanung“. (Maik)
+
 ## v3.66.0
 
 - Auslastung nach Mitarbeiter, Issue-Ebene: Auch hier stehen unter BC bzw. FC jetzt die Issues als eigene Zeilen (Titel umbrechend, RQONE-Nummer, Klammer im Zeitstrahl), darunter die Workitems nur mit Präfix; ohne Issue unter „Ohne Issue“. Der Schalter „Issue“ in der Kopfzeile wirkt in beiden Gruppierungen (Maik).

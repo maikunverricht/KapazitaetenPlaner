@@ -2781,7 +2781,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.66.0";
+var APP_VERSION="3.67.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -10463,7 +10463,7 @@ function Planungstool(){
                   {key:"auslastung",label:"\uD83D\uDCCA Auslastung"},
                   {key:"bcplanung",label:"\uD83D\uDCC5 BC-Planung"},
                   {key:"szenarien",label:"\uD83D\uDD2D Szenarien",badge:(scenarios||[]).length||null},
-                  {key:"umplanung",label:"\uD83D\uDD04 Handlungsbedarf",badge:(replanCount+conflictChains.length)>0?(replanCount+conflictChains.length):null},
+                  {key:"umplanung",label:"\uD83D\uDD04 Umplanungsanalyse",badge:(replanCount+conflictChains.length)>0?(replanCount+conflictChains.length):null},
                   {key:"flow",label:"\uD83D\uDD00 Flow"},
                   {key:"sprints",label:"\uD83C\uDFC3 Sprints",badge:sprMeld.length||null}
                 ]},
@@ -16688,7 +16688,7 @@ function Planungstool(){
       {key:"dashboard",label:"\uD83C\uDFE0 Dashboard"},
       {key:"flow",label:"🔀 Flow-Ansicht"},
       {key:"bcplanung",label:"📋 BC-Planung"},
-      {key:"umplanung",label:"🔄 Umplanung"},
+      {key:"umplanung",label:"🔄 Umplanungsanalyse"},
       {key:"mitarbeiter",label:"\uD83D\uDC65 Mitarbeiter"},
       {key:"planist",label:"\uD83D\uDCC8 Planungsstand vs. heute"},
     ];
