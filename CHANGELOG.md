@@ -2,6 +2,10 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.65.0
+
+- Auslastung nach BC und BC-Planung: Das Präfix eines Workitems wird auch erkannt, wenn es hinter dem FC-Namen steht („FC-Name - SWE.1 - Issue-Titel“). Angezeigt wird dann nur „SWE.1“. Fehlt der Issue-Titel im Export, nimmt die Issue-Zeile den Rest, den die meisten Workitems des Issues teilen (Maik).
+
 ## v3.64.0
 
 - BC-Planung, Issue-Bahnen: Kommen die Workitems einer FC aus Issues, steht neben der FC je Issue eine eigene Bahn. Links in der Bahn der Issue-Titel (umbrechend) mit kopierbarer RQONE-Nummer, rechts die Workitem-Kette, die Karten zeigen nur noch das Präfix (voller Name im Tooltip). Workitems ohne Issue stehen in der Bahn „Ohne Issue“; ohne Issue-Index bleibt die bisherige Kette. Titel und Präfix kommen aus denselben Regeln wie in der Auslastung (Maik).
