@@ -2,6 +2,11 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.68.0
+
+- Im Arbeitsplatz eingebettet: Der Inhalt von „Daten“ steht jetzt im Arbeitsplatz-Kopf im Menü „Plandaten“ (Pfeil neben „Planungsdatei laden“): Sicherung speichern/laden, Urlaube exportieren/importieren, Feiertage, Planungsstand merken, Planungsstand vs. heute, Link zur Quelldatei und der Einlese-Dialog. Dafür bietet `window.wbUnterpunkte` zusätzlich `daten()` und `datenTun(key)`. Die Tafel heißt dort „Zoom, Suche, Mehr“, der Knopf „Daten“ ist in ihr ausgeblendet. Für sich aufgerufen bleibt „Daten“ unverändert (Maik).
+- Dialog „Daten importieren“: Die zwei gleich beschrifteten Knöpfe „Stand sichern“ heißen jetzt „Sicherung speichern“ (JSON-Datei, daneben „Sicherung laden“) und „Planungsstand merken“ (Vergleich in Plan/Ist) (Maik).
+
 ## v3.67.0
 
 - Umplanungsanalyse: Menü, Ansichtenliste am Arbeitsplatz-Dock und Druckauswahl heißen jetzt wie der Seitentitel „Umplanungsanalyse“ statt „Handlungsbedarf“ bzw. „Umplanung“. (Maik)

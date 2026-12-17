@@ -525,6 +525,8 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
        Mehr bleiben erreichbar: die Blase "Filter & Daten" holt die Leiste als Tafel herein. */
     html.kp-im-rahmen #sidebar,html.kp-im-rahmen .wb-scrim,html.kp-im-rahmen .wb-dock,html.kp-im-rahmen [data-side-toggle]{display:none !important;}
     html.kp-im-rahmen #main-scroll{padding-bottom:0;}
+    /* v3.68.0: Eingebettet liegt "Daten" im Plandaten-Kopf des Arbeitsplatzes, nicht in der Tafel. */
+    html.kp-im-rahmen [data-foot-import]{display:none !important;}
     html.kp-im-rahmen.kp-tafel #sidebar{display:flex !important;position:fixed !important;left:12px;top:12px;bottom:12px;z-index:400;
       width:min(280px,calc(100vw - 24px)) !important;border-radius:22px;border:1px solid var(--glass-edge);
       background:var(--glass-strong) !important;box-shadow:0 24px 60px rgb(var(--c-ink-rgb) / .28),0 0 0 200vmax rgb(var(--c-ink-rgb) / .22);
@@ -2781,7 +2783,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.67.0";
+var APP_VERSION="3.68.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -10446,7 +10448,38 @@ function Planungstool(){
   // v3.63.0: Im Arbeitsplatz zeigt dessen Dock die Ansichten als Blasen. Er fragt
   // ueber window.wbUnterpunkte nach (gleiche Herkunft) und bekommt Wechsel per Nachricht.
   var kpRahmenRef=useRef(null);
-  kpRahmenRef.current={gruppen:navGroupsFor,akt:navAkt,setView:setView};
+  kpRahmenRef.current={gruppen:navGroupsFor,akt:navAkt,setView:setView,daten:kpDaten,datenTun:kpDatenTun};
+  // v3.68.0 (Maik): Eingebettet wandert der Inhalt von "Daten" in den Plandaten-Kopf des
+  // Arbeitsplatzes. Dieselben Handgriffe wie im Dialog "Daten importieren", ohne den Dialog.
+  function kpDaten(){
+    var n=(snapshots||[]).length,land=holCfg&&holCfg.land;
+    var landName=land?((BUNDESLAENDER.filter(function(b){return b.key===land;})[0]||{}).name||land):"";
+    var a=[
+      {key:"sicherung",gruppe:"Sicherung",name:"Sicherung speichern",titel:"Kompletten Planungsstand als JSON-Datei sichern"},
+      {key:"sicherung-laden",gruppe:"Sicherung",name:"Sicherung laden",titel:"Gesicherten Planungsstand aus JSON-Datei laden",datei:true},
+      {key:"urlaube-export",gruppe:"Urlaube & Feiertage",name:"Urlaube exportieren",titel:"Alle Urlaube als CSV"},
+      {key:"urlaube-import",gruppe:"Urlaube & Feiertage",name:"Urlaube importieren",titel:"Urlaube aus CSV",datei:true},
+      {key:"feiertage",gruppe:"Urlaube & Feiertage",name:"Feiertage",zusatz:landName||"kein Bundesland",warn:!land,titel:"Gesetzliche Feiertage aus dem Bundesland berechnen"}];
+    if(modOn("report"))a.push(
+      {key:"stand-merken",gruppe:"Planungsstand",name:"Planungsstand merken",titel:"Aktuellen Stand als Planungsstand sichern und vergleichen"},
+      {key:"planist",gruppe:"Planungsstand",name:"Planungsstand vs. heute",zusatz:n?String(n):"",titel:n?n+" Planungsst\u00e4nde vorhanden":"Noch kein Planungsstand vorhanden"});
+    a.push({key:"quelle",gruppe:"Quelle",name:cqUrl?"Quelldatei erstellen":"Link zur Quelldatei hinterlegen",titel:cqUrl?"\u00d6ffnet "+cqUrl:"Noch kein Link hinterlegt"},
+      {key:"dialog",gruppe:"Quelle",name:"Datei hier einlesen \u2026",titel:"Dialog \u201eDaten importieren\u201c im Planer"});
+    return a;
+  }
+  function kpDatenTun(k){
+    function waehle(acc,f){var inp=document.createElement("input");inp.type="file";inp.accept=acc;inp.onchange=function(e){if(e.target.files[0])f(e.target.files[0]);};inp.click();}
+    if(k==="sicherung")exportJSON();
+    else if(k==="sicherung-laden")waehle(".json",importJSON);
+    else if(k==="urlaube-export")exportAbsences();
+    else if(k==="urlaube-import")waehle(".csv,.txt",importAbsences);
+    else if(k==="feiertage")setHolOpen(true);
+    else if(k==="stand-merken"){saveSnapshot("");setView("planist");}
+    else if(k==="planist")setView("planist");
+    else if(k==="quelle"){if(cqUrl)openCqUrl();else{setModal("import");setCqUrlEdit("");}}
+    else setModal("import");
+    return true;
+  }
   useEffect(function(){
     if(!IM_RAHMEN)return;
     var root=document.documentElement;
@@ -10459,7 +10492,10 @@ function Planungstool(){
       liste:function(){var r=kpRahmenRef.current;return r.gruppen().map(function(g){return {titel:g.title||"",
         punkte:g.items.map(function(it){return {key:it.key,name:navName(it.label),zahl:it.badge||0,an:r.akt(it.key)};})};});},
       zeige:function(k){var r=kpRahmenRef.current;tafel(false);r.setView(k);},
-      tafel:function(an){tafel(an==null?!root.classList.contains("kp-tafel"):an);}
+      tafel:function(an){tafel(an==null?!root.classList.contains("kp-tafel"):an);},
+      // v3.68.0: Daten-Handgriffe fuer den Plandaten-Kopf des Arbeitsplatzes
+      daten:function(){return kpRahmenRef.current.daten();},
+      datenTun:function(k){tafel(false);return kpRahmenRef.current.datenTun(k);}
     };
     return function(){document.removeEventListener("keydown",taste);document.removeEventListener("pointerdown",daneben,true);try{delete window.wbUnterpunkte;}catch(e){}};
   },[]);
@@ -17564,12 +17600,12 @@ function Planungstool(){
           onClick:exportJSON,
           title:"Kompletten Planungsstand als JSON-Datei sichern (inkl. Prioritäten, Blocker, WIP-Limits, Abwesenheiten)",
           style:{flex:1,padding:"8px 10px",borderRadius:"var(--r-md)",border:"1px solid "+A.border,background:A.bg,cursor:"pointer",fontSize:"var(--fs-sm)",fontWeight:600,color:A.text}
-        },"💾 Stand sichern"),
+        },"💾 Sicherung speichern"),
         React.createElement("button",{
           onClick:function(){var inp=document.createElement("input");inp.type="file";inp.accept=".json";inp.onchange=function(e){if(e.target.files[0])importJSON(e.target.files[0]);};inp.click();},
           title:"Gesicherten Planungsstand aus JSON-Datei laden",
           style:{flex:1,padding:"8px 10px",borderRadius:"var(--r-md)",border:"1px solid "+A.border,background:A.bg,cursor:"pointer",fontSize:"var(--fs-sm)",fontWeight:600,color:A.text}
-        },"📂 Stand laden")
+        },"📂 Sicherung laden")
       ),
       // v2.64.0: Die Kennzahlen des letzten Imports standen bislang in der
       // Titelzeile und verdraengten dort den Titel. Hier gehoeren sie hin.
@@ -17615,7 +17651,7 @@ function Planungstool(){
           onClick:function(){saveSnapshot("");setView("planist");},
           title:"Aktuellen Stand als Planungsstand sichern und vergleichen",
           style:{flex:1,padding:"8px 10px",borderRadius:"var(--r-md)",border:"1px solid "+A.border,background:A.bg,cursor:"pointer",fontSize:"var(--fs-sm)",fontWeight:600,color:A.text}
-        },"💾 Stand sichern"),
+        },"\uD83D\uDCCC Planungsstand merken"),
         React.createElement("button",{
           onClick:function(){setView("planist");},
           title:(snapshots&&snapshots.length)?((snapshots.length)+" Planungsstand/-stände vorhanden"):"Noch kein Planungsstand vorhanden",
