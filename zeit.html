@@ -287,7 +287,9 @@ dialog.zt-dlg[open]{display:flex;flex-direction:column;animation:ztAuf .28s var(
 @keyframes ztAuf{from{opacity:0;transform:translateY(12px) scale(.98)}}
 .zt-dk{display:flex;align-items:center;gap:10px;padding:18px 20px 6px}
 .zt-dk h2{margin:0;font-size:19px;font-weight:800;letter-spacing:-.01em;flex:1}
-.zt-di{padding:8px 20px 4px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.zt-di{padding:8px 20px 4px;overflow:auto;display:flex;flex-direction:column;gap:12px;min-height:0}
+/* v3.70.1: Kinder nicht stauchen – sonst schrumpft die Trefferliste in „Zeitbuchung bearbeiten“ und schneidet Einträge ab */
+.zt-di>*{flex-shrink:0}
 .zt-df{display:flex;gap:8px;justify-content:flex-end;padding:14px 20px 18px}
 .zt-feld{display:flex;flex-direction:column;gap:5px;min-width:0}
 .zt-feld>span{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3)}
@@ -298,8 +300,8 @@ dialog.zt-dlg[open]{display:flex;flex-direction:column;animation:ztAuf .28s var(
 .zt-gewaehlt div{min-width:0;flex:1}
 .zt-gewaehlt b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .zt-gewaehlt small{font-size:12px;color:var(--text-3)}
-.zt-treffer{max-height:260px;overflow:auto;display:flex;flex-direction:column;gap:2px}
-.zt-treffer button{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:8px 10px;border:1px solid transparent;border-radius:12px;background:none;text-align:left}
+.zt-treffer{max-height:min(260px,38vh);overflow:auto;display:flex;flex-direction:column;gap:2px}
+.zt-treffer button{flex-shrink:0;display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:8px 10px;border:1px solid transparent;border-radius:12px;background:none;text-align:left}
 .zt-treffer button.an,.zt-treffer button:hover{border-color:color-mix(in srgb,var(--teal) 50%,transparent);background:color-mix(in srgb,var(--teal) 10%,transparent)}
 .zt-treffer i{width:7px;height:7px;border-radius:50%}
 .zt-treffer b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
