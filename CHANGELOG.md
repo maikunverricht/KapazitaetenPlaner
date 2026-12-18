@@ -2,6 +2,11 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.74.0
+
+- Prozessleiste (WBMarke): Nummern und Namen wie die Schritte 1–11 im Produktiv-Dashboard des Arbeitsplatzes (③ System L1·L2 … ⑪ Qualifikation); „Einplanen“ ohne Nummer. Im Arbeitsplatz heißt der Hinweis ohne aktives Issue „an der Uhr im Produktiv-Dashboard wählen“ statt „im Kontor …“ (Maik, Review).
+- Zeiterfassung im Arbeitsplatz: Das eigene Zahnrad steht als Text „Einstellungen“, damit es nicht wie ein zweites Zahnrad neben dem des Arbeitsplatzes aussieht (Maik, Review).
+
 ## v3.73.0
 
 - Zeiterfassung im Arbeitsplatz (`zeit.html?im=arbeitsplatz`): keine eigene Kopfzeile mehr. Marke, Uhrzeit und Hell/Dunkel führt der Arbeitsplatz; Nachbuchen, Suchen, Outlook, Export und Einstellungen bleiben als schmale Leiste rechts oben. Hell/Dunkel folgt dem Arbeitsplatz. Allein geöffnet bleibt alles wie bisher (Maik).
