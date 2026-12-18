@@ -2,6 +2,10 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.71.0
+
+- Zeiterfassung, Eingang: Ein Stopp aus der Uhr kann jetzt auch ein Issue statt eines Workitems mitbringen (wenn man am Issue keine eigenen Workitems hat oder „Nur Issue“ wählt). Gebucht wird dann auf das Issue selbst, Titel und BC aus der Lesekopie. Ein mitgeschickter `kommentar` (z. B. „Support“) wird Kommentar der Buchung (Maik).
+
 ## v3.70.1
 
 - Zeiterfassung, „Zeitbuchung bearbeiten“ / „Zeit nachbuchen“: Die Trefferliste der Workitems wurde gestaucht, Einträge überlappten sich und der letzte war abgeschnitten. Die Einträge behalten jetzt ihre Höhe, die Liste scrollt, und auf niedrigen Fenstern ist sie höchstens 38 % der Fensterhöhe hoch. Gilt auch für die Schnellsuche (Maik).
