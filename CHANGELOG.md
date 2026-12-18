@@ -2,6 +2,10 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.70.0
+
+- Zeiterfassung, Eingang: Ein Stopp aus der Uhr des Arbeitsplatzes kann jetzt ein Workitem mitbringen (`{stop:true, wiId, zeit}` in `wb-zeit-eingang`). Dann wird die laufende Zeit bis zur Klickzeit auf dieses Workitem gebucht (Titel, BC, FC aus der Lesekopie), auch wenn vorher ein anderes lief. So lässt sich nachträglich wählen, woran man gearbeitet hat. Ohne `wiId` bleibt der Stopp wie bisher (Maik).
+
 ## v3.69.0
 
 - Zeiterfassung, Outlook: Neuer Reiter „Einplanen (Plan)“ neben „Zuordnen (Ist)“. Er liest die Termine einer Woche (aus Outlook oder einer ICS-Datei) und füllt die freien Lücken der Arbeitszeit mit den eigenen offenen Workitems: frühestes Ende zuerst, je Workitem höchstens bis zum Rest, nicht vor dem Workitem-Start. Mittag, Puffer nach Terminen, kürzester Block und ob Termine „mit Vorbehalt“ blocken, sind einstellbar (`ptool_outlook_regeln`); Feiertage und Abwesenheiten kommen aus dem Planer. Blöcke lassen sich ziehen (dann fest 📌), festhalten, um 15 min kürzen/verlängern oder frei halten; „Neu verteilen“ plant den Rest um feste Blöcke herum. Eine Warnung zeigt, wenn ein Workitem bis zu seinem Ende nicht mehr in die Woche passt (Maik).
