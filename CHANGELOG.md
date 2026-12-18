@@ -2,6 +2,10 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.71.0
+
+- Zeiterfassung, Eingang: Ein Stopp aus der Uhr kann jetzt auch ein Issue statt eines Workitems mitbringen (wenn man am Issue keine eigenen Workitems hat oder „Nur Issue“ wählt). Gebucht wird dann auf das Issue selbst, Titel und BC aus der Lesekopie. Ein mitgeschickter `kommentar` (z. B. „Support“) wird Kommentar der Buchung (Maik).
+
 ## v3.70.0
 
 - Zeiterfassung, Eingang: Ein Stopp aus der Uhr des Arbeitsplatzes kann jetzt ein Workitem mitbringen (`{stop:true, wiId, zeit}` in `wb-zeit-eingang`). Dann wird die laufende Zeit bis zur Klickzeit auf dieses Workitem gebucht (Titel, BC, FC aus der Lesekopie), auch wenn vorher ein anderes lief. So lässt sich nachträglich wählen, woran man gearbeitet hat. Ohne `wiId` bleibt der Stopp wie bisher (Maik).

@@ -1794,14 +1794,16 @@ function eingang(){
   var u = user(); if (!u) return;
   neu.sort(function(p, q){ return (Date.parse(p.zeit) || 0) - (Date.parse(q.zeit) || 0); });
   var add = [], gest = [], act = S.active ? JSON.parse(JSON.stringify(S.active)) : null, aktNeu = false;
-  function zu(t){ var l = act.segments[act.segments.length - 1]; if (l && l.to == null) l.to = Math.max(l.from, t); gest = gest.concat(bauen(act, '')); act = null; aktNeu = true; }
+  function zu(t, kom){ var l = act.segments[act.segments.length - 1]; if (l && l.to == null) l.to = Math.max(l.from, t); gest = gest.concat(bauen(act, kom ? String(kom) : '')); act = null; aktNeu = true; }
+  function issueAus(id){ var d = S.lk; return d && Array.isArray(d.auftraege) ? d.auftraege.filter(function(a){ return a && String(a.id) === id; })[0] || null : null; }
   neu.forEach(function(x){
     var t = Date.parse(x.zeit); if (!(t > 0)) t = Date.now(); if (t > Date.now()) t = Date.now();
     if (x.stop){ if (!act) return;
       /* v3.70.0: Stopp an der Uhr mit nachträglich gewähltem Workitem – laufende Zeit dorthin buchen (Maik) */
-      if (x.wiId){ var sw = String(x.wiId), sv = WIB[sw];
-        act.wiId = sw; act.wiTitle = (sv && sv.title) || x.wiTitle || sw; act.bc = (sv && sv.bc) || ''; act.fc = (sv && sv.fc) || ''; }
-      zu(t); return; }
+      if (x.wiId){ var sw = String(x.wiId), sv = WIB[sw], si = sv ? null : issueAus(sw);
+        /* v3.71.0: wiId darf auch eine Issue-ID sein (keine eigenen Workitems oder „Nur Issue“) – Titel und BC dann aus der Lesekopie (Maik) */
+        act.wiId = sw; act.wiTitle = (sv && sv.title) || (si && si.titel) || x.wiTitle || sw; act.bc = (sv && sv.bc) || (si && si.bc) || ''; act.fc = (sv && sv.fc) || ''; }
+      zu(t, x.kommentar); return; }
     var wid = String(x.wiId || x.auftrag), w = WIB[wid];
     if (x.start){ if (act && act.wiId === wid && !paused(act)) return; if (act) zu(t);
       act = { wiId:wid, wiTitle:(w && w.title) || x.auftrag || wid, bc:(w && w.bc) || '', fc:(w && w.fc) || '', segments:[{ from:t, to:null }] }; aktNeu = true; return; }
