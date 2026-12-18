@@ -2,6 +2,11 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.72.0
+
+- Zeiterfassung, Einplanen: Der Plan (`ptool_outlook_plan`) trägt jetzt auch Titel und Farbe der Blöcke, die Termine der Woche, die Arbeitszeit und die Warnungen. Daraus zeigt das Produktiv-Dashboard des Arbeitsplatzes die Kachel „Meine Woche“ und den Tagesring an der Uhr (Maik).
+- `zeit.html#einplanen` öffnet gleich den Reiter „Einplanen“ (Knopf „Woche planen“ im Arbeitsplatz).
+
 ## v3.71.0
 
 - Zeiterfassung, Eingang: Ein Stopp aus der Uhr kann jetzt auch ein Issue statt eines Workitems mitbringen (wenn man am Issue keine eigenen Workitems hat oder „Nur Issue“ wählt). Gebucht wird dann auf das Issue selbst, Titel und BC aus der Lesekopie. Ein mitgeschickter `kommentar` (z. B. „Support“) wird Kommentar der Buchung (Maik).
