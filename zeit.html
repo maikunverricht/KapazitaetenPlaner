@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8">
+<script>/* Im Arbeitsplatz eingebettet (?im=arbeitsplatz, seit 18.12.2026, Maik): keine eigene Kopfzeile – Marke, Uhrzeit, Hell/Dunkel, Lizenz und Werkbank führt dort der Arbeitsplatz; hier bleiben nur die eigenen Knöpfe als schmale Leiste. */try{if(/[?&]im=arbeitsplatz(&|$)/.test(location.search)&&window.parent!==window){document.documentElement.classList.add("im-ap");/* Hell/Dunkel stellt dann der Arbeitsplatz um – hier folgen */addEventListener("storage",function(e){if((e.key==="wb-theme"||e.key==="wb-cockpit-theme")&&(e.newValue==="light"||e.newValue==="dark"))document.documentElement.setAttribute("data-theme",e.newValue);});}}catch(e){}</script>
 <!-- Sicherheitsregel (seit 11.10.2026): Code, Schrift und Daten nur aus dieser Datei bzw.
      derselben Herkunft. Siehe lizenz.md, „Sicherheit der Herkunft“. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://login.microsoftonline.com https://graph.microsoft.com; frame-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
@@ -19,6 +20,10 @@ button{min-width:24px}
 
 /* Design-Check 19.11.2026: Akzentfarben als Text im hellen Modus dunkler */
 html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
+
+/* ── Im Arbeitsplatz (html.im-ap, seit 18.12.2026): schmale Leiste nur mit den eigenen Knöpfen ── */
+html.im-ap .zt-marke,html.im-ap .zt-uhrzeit,html.im-ap .zt-bar #themeBtn{display:none!important}
+html.im-ap .zt-bar{width:max-content;max-width:calc(100% - 24px);left:auto;right:12px;transform:none;padding-left:6px}
 </style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script>try{var _t=localStorage.getItem("ptool_theme");document.documentElement.setAttribute("data-theme",_t==="dark"?"dark":"light");}catch(e){}</script>
@@ -1195,6 +1200,7 @@ dialog.zt-dlg.acc-dlg{width:min(980px,96vw)}
     b.type = 'button';
     b.className = cfg.fussKlasse || 'pill sm';
     b.textContent = lage && lage.status === 'frei' ? 'Lizenz' : 'Freischalten';
+    b.setAttribute('data-wb-lizenz', '');   /* im Arbeitsplatz ausgeblendet (html.im-ap) */
     b.addEventListener('click', dialogAuf);
     /* Vor den letzten Eintrag – der ist in allen Werkzeugen der Verweis
        nach draußen, und davor gehört der Lizenzknopf hin. */
