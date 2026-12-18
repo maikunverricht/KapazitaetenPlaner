@@ -2660,7 +2660,7 @@ function olFenster(o){
    Text [wb-plan:<Workitem>]; beim nächsten Laden zählen sie nicht als belegt und
    werden beim erneuten Eintragen ersetzt.
    Speicher: ptool_outlook_regeln {ab,bis,mAb,mBis,min,puffer,vorbehalt}
-             ptool_outlook_plan   {mo, bloecke:[{wiId,von,bis,fest,frei}]} – die Uhr bietet daraus „Laut Plan jetzt“ an. */
+             ptool_outlook_plan   {v:2, mo, regeln, bloecke:[{wiId,von,bis,fest,frei,titel,farbe,ende}], termine, warn} (seit v3.72.0 auch fürs Arbeitsplatz-Dashboard) – die Uhr bietet daraus „Laut Plan jetzt“ an. */
 var OLP_STD = { ab:'08:00', bis:'16:30', mAb:'12:00', mBis:'12:45', min:45, puffer:10, vorbehalt:true };
 var OLP_MARKE = '[wb-plan:';
 function olpRegeln(){ var r = Object.assign({}, OLP_STD, lies(OL.REGELN, null) || {});
@@ -2769,7 +2769,18 @@ function olPlanFenster(){
   function fehler(t){ fe.textContent = t || ''; }
   function tage(){ return olpTage(mo); }
   function bereich(){ var t = tage(), b = lokal(t[4]); b.setDate(b.getDate() + 1); return { von:lokal(t[0]).getTime(), bis:b.getTime() }; }
-  function speichern(){ schreib(OL.PLAN, { mo:mo, bloecke:bloecke.map(function(k){ return { wiId:k.wiId || '', von:k.von, bis:k.bis, fest:!!k.fest, frei:!!k.frei }; }) }); }
+  /* v3.70.0: Der Plan trägt auch Titel, Farbe, die Termine der Woche und die Arbeitszeit – das Produktiv-Dashboard
+     des Arbeitsplatzes zeigt daraus die Kachel „Meine Woche“ und den Tagesring an der Uhr (gleiche Herkunft). */
+  function speichern(){ schreib(OL.PLAN, { v:2, mo:mo, stand:new Date().toISOString(), quelle:quelle, beispiel:!!BSP,
+    regeln:{ ab:r.ab, bis:r.bis, mAb:r.mAb, mBis:r.mBis },
+    bloecke:bloecke.map(function(k){ var w = wisB[k.wiId]; return { wiId:k.wiId || '', von:k.von, bis:k.bis, fest:!!k.fest, frei:!!k.frei,
+      titel:w ? w.titel : '', farbe:w && /^#[0-9a-f]{3,8}$/i.test(w.farbe) ? w.farbe : '', ende:w ? w.ende : '' }; }),
+    termine:evs.filter(function(e){ return !e.abgesagt && !olpEigen(e); }).slice(0, 200).map(function(e){
+      return { titel:String(e.titel || '').slice(0, 120), von:e.von, bis:e.bis, ganz:!!e.ganztags, vb:!!e.vorbehalt, frei:!!e.frei }; }),
+    warn:olpWarnungen() }); }
+  function olpWarnungen(){ var out = [], bisKw = tage()[4];
+    wis.forEach(function(w){ if (w.ende && w.ende <= bisKw && w.ende >= heute()){ var x = geplant(w.id, w.ende); if (x < w.rest - 60) out.push({ titel:w.titel, ende:w.ende, geplant:x, rest:w.rest }); } });
+    return out; }
   function rechnen(){
     wis = olpWis(); wisB = {}; wis.forEach(function(w){ wisB[w.id] = w; });
     bloecke = olpRechnen(tage(), evs, r, bloecke); auswahl = -1; speichern(); zeichnen(); }
@@ -2842,8 +2853,7 @@ function olPlanFenster(){
   function summe(){
     var g = 0, rest = 0, msg = [];
     bloecke.forEach(function(k){ if (k.wiId) g += (k.bis - k.von) / 1000; }); wis.forEach(function(w){ rest += w.rest; });
-    var bisKw = tage()[4];
-    wis.forEach(function(w){ if (w.ende && w.ende <= bisKw && w.ende >= heute()){ var x = geplant(w.id, w.ende); if (x < w.rest - 60) msg.push('„' + w.titel + '“ schafft bis ' + lokal(w.ende).toLocaleDateString('de-DE', { weekday:'short', day:'2-digit', month:'2-digit' }) + ' nur ' + hDez(x) + ' von ' + hDez(w.rest) + ' h'); } });
+    olpWarnungen().forEach(function(w){ msg.push('„' + w.titel + '“ schafft bis ' + lokal(w.ende).toLocaleDateString('de-DE', { weekday:'short', day:'2-digit', month:'2-digit' }) + ' nur ' + hDez(w.geplant) + ' von ' + hDez(w.rest) + ' h'); });
     var s = $('[data-olp-summe]', d);
     s.innerHTML = (quelle ? 'Eingeplant <b>' + hDez(g) + ' h</b> von ' + hDez(rest) + ' h Rest · Quelle: ' + esc(quelle) : 'Noch keine Termine geladen – geplant wird nur um die Arbeitszeit herum.')
       + (msg.length ? '<br><span class="olp-warn">⚠ ' + esc(msg[0]) + (msg.length > 1 ? ' (+' + (msg.length - 1) + ' weitere)' : '') + '</span>' : '');
@@ -2953,6 +2963,9 @@ function start(){
     return;
   }
   laden(); indexBauen(); binden(); eingang(); laden(); alles(); takt();
+  /* v3.70.0: #einplanen öffnet gleich „Einplanen“ (Knopf „Woche planen“ im Arbeitsplatz) */
+  var hashPlan = function(){ if (location.hash === '#einplanen'){ olPlanFenster(); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} } };
+  hashPlan(); addEventListener('hashchange', hashPlan);
   setInterval(takt, 1000); setInterval(function(){ buehne(); }, 60000);
   try { var p = new URLSearchParams(location.search); if (p.get('nach') != null) bearbeiten(); } catch (e) {}
 }
