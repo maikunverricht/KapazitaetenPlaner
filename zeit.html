@@ -327,6 +327,52 @@ dialog.zt-dlg.ol-dlg{width:min(940px,96vw)}
 .ol-sel select{width:100%;height:36px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--glass);font-size:13px}
 .ol-fuss{align-items:center}.ol-fuss small{flex:1;color:var(--text-3);font-size:12.5px}
 @media (max-width:760px){.ol-z{grid-template-columns:28px minmax(0,1fr)}.ol-zeit{grid-column:2}.ol-t,.ol-sel{grid-column:1/-1}}
+/* Einplanen (v3.69.0) */
+.olp-reiter{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex:none}
+.olp-reiter button{height:32px;padding:0 12px;border:0;background:none;color:var(--text-2);font-size:13px;cursor:pointer}
+.olp-reiter button[aria-selected="true"]{background:color-mix(in srgb,var(--teal) 16%,transparent);color:var(--teal-text,var(--teal));font-weight:600}
+dialog.zt-dlg.olp-dlg{width:min(1280px,97vw);max-height:94vh}
+.olp-dlg .zt-filter b{font-size:13.5px;min-width:190px;text-align:center}
+.olp-body{display:flex;gap:12px;min-height:0}
+.olp-links{width:280px;flex:none;display:flex;flex-direction:column;gap:6px}
+.olp-lt{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--text-3);font-weight:700}
+.olp-wi{border:1px solid var(--line);border-left:4px solid var(--f);border-radius:12px;padding:6px 9px;background:var(--film);display:flex;flex-direction:column;gap:3px}
+.olp-wi b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.olp-wi small{display:flex;gap:8px;font-size:11.5px;color:var(--text-2)}.olp-wi small .r{margin-left:auto}
+.olp-wi .knapp{color:var(--amber)}.olp-wi .weg{color:var(--red-ink)}
+.olp-bar{display:block;height:4px;border-radius:2px;background:var(--line);overflow:hidden}.olp-bar i{display:block;height:100%;background:var(--f)}
+.olp-regeln{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--text-2)}
+.olp-regeln label{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.olp-regeln span{display:flex;align-items:center;gap:4px;color:var(--text-3)}
+.olp-regeln input:not([type]){width:52px;height:26px;padding:0 6px;border-radius:8px;border:1px solid var(--line);background:var(--glass);font-size:12.5px;text-align:center}
+.olp-regeln input[type=checkbox]{width:16px;height:16px;accent-color:var(--teal)}
+.olp-hin{font-size:11.5px;color:var(--text-3);margin:4px 0 0;border-top:1px dashed var(--line);padding-top:6px}
+.olp-kal{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.olp-kopf,.olp-raster{display:grid;grid-template-columns:44px repeat(5,minmax(0,1fr))}
+.olp-kopf>div{padding:4px 8px;border-left:1px solid var(--line);font-size:12px}.olp-kopf>div:first-child{border:0}
+.olp-kopf b{display:block}.olp-kopf small{color:var(--text-3);font-size:11px}.olp-kopf .heute b{color:var(--teal-text,var(--teal))}
+.olp-raster{border-top:1px solid var(--line);position:relative}
+.olp-std{position:relative}.olp-std span{position:absolute;right:6px;transform:translateY(-50%);font-size:10.5px;color:var(--text-3);font-variant-numeric:tabular-nums}
+.olp-sp{position:relative;border-left:1px solid var(--line);background-image:linear-gradient(180deg,transparent calc(100% - 1px),var(--line) calc(100% - 1px))}
+.olp-sp.heute{background-color:color-mix(in srgb,var(--teal) 5%,transparent)}
+.olp-sp.zu{background-color:var(--film)}
+.olp-fei{position:absolute;top:42%;width:100%;text-align:center;color:var(--text-3);font-size:13px}
+.olp-ganz{position:relative;margin:2px 4px;padding:1px 6px;border-radius:6px;font-size:11px;background:var(--film);border:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:1}
+.olp-b{position:absolute;left:3px;right:3px;border-radius:8px;padding:2px 6px;font-size:11px;line-height:1.25;overflow:hidden}
+.olp-b b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.olp-b small{display:block;color:var(--text-2);font-size:10.5px}
+.olp-mt{border:1px dashed var(--line);color:var(--text-3)}
+.olp-ol{background:repeating-linear-gradient(135deg,var(--film) 0 6px,transparent 6px 12px),var(--glass);border:1px solid var(--line);color:var(--text-2)}
+.olp-ol.vb{opacity:.65;border-style:dashed}.olp-ol.fr{opacity:.45}
+.olp-w{border:1px solid var(--f);border-left-width:4px;background:color-mix(in srgb,var(--f) 14%,var(--glass-2));cursor:grab;touch-action:none;user-select:none;z-index:2}
+.olp-w.fest{box-shadow:inset 0 0 0 1px var(--teal)}
+.olp-b.an{outline:2px solid var(--amber);outline-offset:1px}
+.olp-b.zieht{opacity:.85;z-index:5;cursor:grabbing;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.olp-frei{border:1px dashed var(--text-3);color:var(--text-3);cursor:pointer;z-index:2;background:var(--glass)}
+.olp-jetzt{position:absolute;left:0;right:0;height:2px;background:var(--red-ink);z-index:3}
+.olp-wahl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;padding:8px 10px;border-radius:14px;border:1px solid var(--line);background:var(--film);font-size:13px}
+.olp-wahl span{flex:1;min-width:160px}.olp-wahl .zt-knopf{height:30px;font-size:12.5px;padding:0 10px}
+.olp-warn{color:var(--amber)}
+@media (max-width:900px){.olp-body{flex-direction:column}.olp-links{width:auto}}
 .zt-treffer em{font-style:normal;font-family:var(--mono);font-size:11.5px;color:var(--text-2);white-space:nowrap}
 .zt-treffer .heute{color:var(--teal-text,var(--teal));font-weight:700}
 .zt-qs{padding:16px 16px 6px}
@@ -1558,7 +1604,7 @@ function zeitEmp(){
 function passt(e){ var t = zeitEmp(); return !t || !e.employeeName || sameName(e.employeeName, t.name); }
 function wiIndex(){
   var z = (S.lk && S.lk.zeit && Array.isArray(S.lk.zeit.wis)) ? S.lk.zeit.wis : [];
-  var out = z.map(function(w){ return { id:String(w.id), title:w.t || '', bc:w.bc || '', fc:w.fc || '', color:w.c || '', hours:w.h || 0, start:w.s || '', end:w.e || '', ma:w.ma || '', lcs:w.lcs || '' }; });
+  var out = z.map(function(w){ return { id:String(w.id), title:w.t || '', bc:w.bc || '', fc:w.fc || '', color:w.c || '', hours:w.h || 0, rest:w.r != null ? +w.r || 0 : null, start:w.s || '', end:w.e || '', ma:w.ma || '', lcs:w.lcs || '' }; });
   S.accounts.forEach(function(a){ if (!a || !a.number || a.active === false) return; var g = String(a.group || '').trim();
     out.push({ id:ACCT + a.number, title:a.label || a.number, bc:g ? 'Abrechnung · ' + g : 'Abrechnungsnummern', fc:a.billable === false ? 'Intern' : 'Abrechenbar',
       lcs:'', hours:0, ma:'', start:'', end:'', color:a.billable === false ? 'var(--text-3)' : 'var(--teal)', isAcct:true, billable:a.billable !== false }); });
@@ -1836,6 +1882,8 @@ function buehne(){
   else if (!user()) lead.innerHTML = '<b>Wer bist du?</b> Im KapazitätenPlaner anmelden – dann bucht die Uhr auf deinen Namen.';
   else if (a && !paused(a)) lead.innerHTML = '<b>Die Uhr läuft</b> – ' + esc(wiLabel(a.wiTitle, a.bc, a.fc) || a.wiId) + '.';
   else if (a) lead.innerHTML = '<b>Pause</b> – ' + esc(wiLabel(a.wiTitle, a.bc, a.fc) || a.wiId) + ' wartet.';
+  else if (olpJetzt()){ var pj = olpJetzt(); lead.innerHTML = '<b>Laut Plan jetzt:</b> ' + esc(wiLabel(pj.w.title, pj.w.bc, pj.w.fc) || pj.w.id) + ' bis ' + hhmm(new Date(pj.k.bis).getHours() * 3600 + new Date(pj.k.bis).getMinutes() * 60)
+      + ' <button type="button" class="ol-link" data-plan-start="' + esc(pj.w.id) + '">▶ Starten</button>'; }
   else { var rest = Math.max(0, soll - s.heute);
     lead.innerHTML = s.heute ? '<b>' + hm(s.heute) + ' h gebucht</b> – ' + (rest ? 'noch ' + hm(rest) + ' h bis zum Tagessoll.' : 'Tagessoll erreicht.')
       : '<b>Noch nichts gebucht</b> – Auftrag an der Uhr wählen und starten.'; }
@@ -2195,6 +2243,7 @@ function binden(){
   $('#ztNach').onclick = function(){ bearbeiten(); };
   $('#ztSuche').onclick = suche;
   $('#ztOutlook').onclick = function(){ olFenster(); };
+  $('#ztLead').addEventListener('click', function(e){ var b = e.target.closest('[data-plan-start]'); if (!b) return; var w = WIB[b.dataset.planStart]; if (w){ starten(w); toast('Läuft auf ' + (wiLabel(w.title, w.bc, w.fc) || w.id)); } });
   function menue(knopf, auf){ $(knopf).onclick = function(e){ e.stopPropagation(); var x = $(auf), an = x.hidden; $$('.zt-auf').forEach(function(m){ m.hidden = true; });
     $$('.zt-menue > .zt-knopf').forEach(function(k){ k.setAttribute('aria-expanded', 'false'); }); x.hidden = !an; $(knopf).setAttribute('aria-expanded', String(an)); }; }
   menue('#ztMehr', '#ztMehrAuf'); menue('#ztEinst', '#ztEinstAuf');
@@ -2259,27 +2308,29 @@ function tab(t){ S.tab = t; try { localStorage.setItem(K.TAB, t); } catch (e) {}
      ptool_outlook_antwort  Antwort des Popups (code/error) – nur bis zur Übernahme
    Buchungen tragen `outlook:<Schlüssel>`, damit ein Termin nicht doppelt gebucht wird. */
 var OL = { CFG:'ptool_outlook_cfg', LERN:'ptool_outlook_lern', PKCE:'ptool_outlook_pkce', ANTW:'ptool_outlook_antwort', TOK:'ptool_outlook_token',
-  SCOPE:'https://graph.microsoft.com/Calendars.Read offline_access', GRAPH:'https://graph.microsoft.com/v1.0' };
+  SCOPE:'https://graph.microsoft.com/Calendars.Read offline_access', GRAPH:'https://graph.microsoft.com/v1.0',
+  /* v3.69.0: Einplanen. Schreiben braucht ein eigenes Recht und eine eigene Anmeldung, damit das Lesen ohne Calendars.ReadWrite weiter geht. */
+  SCOPE_W:'https://graph.microsoft.com/Calendars.ReadWrite offline_access', TOKW:'ptool_outlook_token_w', PLAN:'ptool_outlook_plan', REGELN:'ptool_outlook_regeln' };
 function olCfg(){ var c = lies(OL.CFG, null) || {}; return { clientId:String(c.clientId || '').trim(), tenant:String(c.tenant || '').trim() || 'organizations' }; }
 function olRedirect(){ return location.origin + location.pathname; }
 function olB64(buf){ var s = '', b = new Uint8Array(buf); for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function olZufall(n){ var a = new Uint8Array(n); crypto.getRandomValues(a); return olB64(a); }
-function olTokLesen(){ try { var t = JSON.parse(sessionStorage.getItem(OL.TOK) || 'null'); return t && t.at ? t : null; } catch (e) { return null; } }
-function olTokSchreiben(t){ try { if (t) sessionStorage.setItem(OL.TOK, JSON.stringify(t)); else sessionStorage.removeItem(OL.TOK); } catch (e) {} }
-function olTokenAntwort(j){
+function olTokLesen(w){ try { var t = JSON.parse(sessionStorage.getItem(w ? OL.TOKW : OL.TOK) || 'null'); return t && t.at ? t : null; } catch (e) { return null; } }
+function olTokSchreiben(t, w){ try { if (t) sessionStorage.setItem(w ? OL.TOKW : OL.TOK, JSON.stringify(t)); else { sessionStorage.removeItem(w ? OL.TOKW : OL.TOK); if (!w) sessionStorage.removeItem(OL.TOKW); } } catch (e) {} }
+function olTokenAntwort(j, w){
   if (!j || !j.access_token) throw new Error((j && (j.error_description || j.error)) || 'Keine Antwort vom Anmeldedienst');
   var t = { at:j.access_token, rt:j.refresh_token || '', exp:Date.now() + ((+j.expires_in || 3600) - 120) * 1000 };
-  olTokSchreiben(t); return t;
+  olTokSchreiben(t, w); return t;
 }
-function olTokenHolen(body){
+function olTokenHolen(body, w){
   var c = olCfg();
   return fetch('https://login.microsoftonline.com/' + encodeURIComponent(c.tenant) + '/oauth2/v2.0/token', { method:'POST',
-    headers:{ 'Content-Type':'application/x-www-form-urlencoded' }, body:new URLSearchParams(Object.assign({ client_id:c.clientId, scope:OL.SCOPE }, body)).toString() })
-    .then(function(r){ return r.json(); }).then(olTokenAntwort);
+    headers:{ 'Content-Type':'application/x-www-form-urlencoded' }, body:new URLSearchParams(Object.assign({ client_id:c.clientId, scope:w ? OL.SCOPE_W : OL.SCOPE }, body)).toString() })
+    .then(function(r){ return r.json(); }).then(function(j){ return olTokenAntwort(j, w); });
 }
 /* Anmeldung im Popup. Die Seite im Popup legt code/state in ptool_outlook_antwort ab (Kopf-Skript) und schließt sich. */
-function olAnmelden(){
+function olAnmelden(w){
   var c = olCfg(); if (!c.clientId) return Promise.reject(new Error('Erst die Client-ID der App-Registrierung eintragen.'));
   if (!window.crypto || !crypto.subtle) return Promise.reject(new Error('Der Browser kann hier keine sichere Anmeldung (crypto.subtle fehlt).'));
   var state = olZufall(16), ver = olZufall(48);
@@ -2289,7 +2340,7 @@ function olAnmelden(){
   return crypto.subtle.digest('SHA-256', new TextEncoder().encode(ver)).then(function(h){
     schreib(OL.PKCE, { state:state, ver:ver, t:Date.now() }); try { localStorage.removeItem(OL.ANTW); } catch (e) {}
     pop.location.href = 'https://login.microsoftonline.com/' + encodeURIComponent(c.tenant) + '/oauth2/v2.0/authorize?' + new URLSearchParams({
-      client_id:c.clientId, response_type:'code', redirect_uri:olRedirect(), response_mode:'query', scope:OL.SCOPE,
+      client_id:c.clientId, response_type:'code', redirect_uri:olRedirect(), response_mode:'query', scope:w ? OL.SCOPE_W : OL.SCOPE,
       state:state, code_challenge:olB64(h), code_challenge_method:'S256' }).toString();
     return new Promise(function(ok, fail){
       var t0 = Date.now(), iv = setInterval(pruefen, 400);
@@ -2298,18 +2349,30 @@ function olAnmelden(){
         var a = lies(OL.ANTW, null);
         if (a && a.state === state){ ende(); try { pop.close(); } catch (e) {}
           if (a.error) { fail(new Error(a.beschr || a.error)); return; }
-          olTokenHolen({ grant_type:'authorization_code', code:a.code, redirect_uri:olRedirect(), code_verifier:ver }).then(ok, fail); return; }
+          olTokenHolen({ grant_type:'authorization_code', code:a.code, redirect_uri:olRedirect(), code_verifier:ver }, w).then(ok, fail); return; }
         if (Date.now() - t0 > 300000){ ende(); fail(new Error('Anmeldung abgebrochen (Zeit abgelaufen).')); }
       }
       window.addEventListener('storage', pruefen);
     });
   });
 }
-function olToken(neu){
-  var t = olTokLesen();
+function olToken(neu, w){
+  var t = olTokLesen(w);
   if (!neu && t && t.exp > Date.now()) return Promise.resolve(t);
-  if (t && t.rt) return olTokenHolen({ grant_type:'refresh_token', refresh_token:t.rt }).catch(function(){ olTokSchreiben(null); return olAnmelden(); });
-  return olAnmelden();
+  if (t && t.rt) return olTokenHolen({ grant_type:'refresh_token', refresh_token:t.rt }, w).catch(function(){ olTokSchreiben(null, w); return olAnmelden(w); });
+  return olAnmelden(w);
+}
+/* v3.69.0: Schreiben in den Kalender (Einplanen). Eigene Anmeldung mit Calendars.ReadWrite. */
+function olGraphSchreib(art, url, body, nochmal){
+  return olToken(false, true).then(function(t){
+    var h = { Authorization:'Bearer ' + t.at }; if (body) h['Content-Type'] = 'application/json';
+    return fetch(url, { method:art, headers:h, body:body ? JSON.stringify(body) : undefined }).then(function(r){
+      if (r.status === 401 && !nochmal){ var x = olTokLesen(true); if (x) { x.exp = 0; olTokSchreiben(x, true); } return olGraphSchreib(art, url, body, true); }
+      if (r.status === 403) throw new Error('Kein Schreibrecht auf den Kalender (403) – die App-Registrierung braucht Calendars.ReadWrite, ggf. mit Zustimmung der IT. Bis dahin „Als ICS speichern“.');
+      if (r.status === 404 && art === 'DELETE') return null;
+      if (!r.ok) throw new Error('Outlook antwortet mit ' + r.status);
+      return r.status === 204 ? null : r.json(); });
+  });
 }
 function olGraph(url, nochmal){
   return olToken(false).then(function(t){
@@ -2330,7 +2393,7 @@ function olGraphLaden(von, bis){
   return seite(url).then(function(l){ return l.map(function(e){
     var rs = e.responseStatus && e.responseStatus.response;
     return { key:'g:' + e.id, titel:e.subject || '(ohne Betreff)', von:olGraphZeit(e.start), bis:olGraphZeit(e.end), ganztags:!!e.isAllDay,
-      frei:e.showAs === 'free' || rs === 'declined', abgesagt:!!e.isCancelled || rs === 'declined', ort:(e.location && e.location.displayName) || '',
+      frei:e.showAs === 'free' || rs === 'declined', vorbehalt:e.showAs === 'tentative', abgesagt:!!e.isCancelled || rs === 'declined', ort:(e.location && e.location.displayName) || '',
       kat:Array.isArray(e.categories) ? e.categories : [], text:e.bodyPreview || '' }; }); });
 }
 
@@ -2402,7 +2465,7 @@ function icsTermine(txt, von, bis){
       if (s + dauer <= von || s >= bis) return;
       if (e.p.RRULE && (ersetzt[uid + '@' + s] || e.ex.indexOf(s) >= 0)) return;
       out.push({ key:'i:' + uid + '@' + s, titel:icsText(e.p.SUMMARY && e.p.SUMMARY.wert) || '(ohne Betreff)', von:s, bis:s + dauer, ganztags:a.tag,
-        frei:busy === 'FREE' || (e.p.TRANSP && /TRANSPARENT/i.test(e.p.TRANSP.wert) && !busy), abgesagt:status === 'CANCELLED',
+        frei:busy === 'FREE' || (e.p.TRANSP && /TRANSPARENT/i.test(e.p.TRANSP.wert) && !busy), vorbehalt:busy === 'TENTATIVE' || status === 'TENTATIVE', abgesagt:status === 'CANCELLED',
         ort:icsText(e.p.LOCATION && e.p.LOCATION.wert), kat:e.p.CATEGORIES ? icsText(e.p.CATEGORIES.wert).split(',').map(function(x){ return x.trim(); }).filter(Boolean) : [],
         text:icsText(e.p.DESCRIPTION && e.p.DESCRIPTION.wert).slice(0, 2000) });
     });
@@ -2450,14 +2513,14 @@ function olFenster(o){
   o = o || {};
   var ziele = olZiele(), zielB = {}, lern = lies(OL.LERN, {}) || {}, evs = [], quelle = '', laedt = false, zr = { art:'heute', tag:heute() };
   ziele.forEach(function(z){ zielB[z.wiId] = z; });
-  var d = dlg('ztOlDlg', '<div class="zt-dk"><h2>Termine aus Outlook</h2><button type="button" class="zt-knopf" data-ol-einst aria-expanded="false">⚙ Verbindung</button><button type="button" class="zt-knopf rund" data-zu aria-label="Schließen">✕</button></div>'
+  var d = dlg('ztOlDlg', '<div class="zt-dk"><h2>Termine aus Outlook</h2>' + olReiter('zu') + '<span style="flex:1"></span><button type="button" class="zt-knopf" data-ol-einst aria-expanded="false">⚙ Verbindung</button><button type="button" class="zt-knopf rund" data-zu aria-label="Schließen">✕</button></div>'
     + '<div class="zt-di"><div class="ol-einst" data-ol-cfg hidden></div>'
     + '<div class="ol-leiste"><div class="zt-filter" role="group" aria-label="Zeitraum"><button type="button" class="zt-knopf" data-ol-zr="heute">Heute</button><button type="button" class="zt-knopf" data-ol-zr="gestern">Gestern</button><button type="button" class="zt-knopf" data-ol-zr="woche">Diese Woche</button>'
     + '<input type="text" inputmode="numeric" maxlength="10" placeholder="JJJJ-MM-TT" aria-label="Tag" data-ol-tag spellcheck="false" autocomplete="off"></div>'
     + '<div class="ol-quelle"><button type="button" class="zt-knopf tuerkis" data-ol-laden>Aus Outlook laden</button><button type="button" class="zt-knopf" data-ol-ics>ICS-Datei …</button><input type="file" accept=".ics,text/calendar" data-ol-datei hidden></div></div>'
     + '<p class="zt-fehler" data-fehler></p><div data-ol-liste></div></div>'
     + '<div class="zt-df ol-fuss"><small data-ol-summe></small><button type="button" class="zt-knopf" data-zu>Schließen</button><button type="button" class="zt-knopf voll" data-ol-buchen disabled>Buchen</button></div>');
-  d.classList.add('ol-dlg');
+  d.classList.add('ol-dlg'); d.classList.remove('olp-dlg');
   var fe = $('[data-fehler]', d), ics = '';
   function fehler(t){ fe.textContent = t || ''; }
   function bereich(){
@@ -2472,7 +2535,7 @@ function olFenster(o){
   function cfgZeigen(){
     var c = olCfg(), t = olTokLesen(), box = $('[data-ol-cfg]', d);
     box.innerHTML = '<p class="fa-unter" style="margin:0">Einmalig: in Entra ID (Azure) eine App registrieren – Plattform <b>Single-page application</b>, Redirect-URI unten, '
-      + 'API-Berechtigung <b>Microsoft Graph · Delegiert · Calendars.Read</b>. Die Client-ID hier eintragen. Ohne Registrierung geht der Weg über die ICS-Datei.</p>'
+      + 'API-Berechtigung <b>Microsoft Graph · Delegiert · Calendars.Read</b> (für „Einplanen → In Outlook eintragen“ zusätzlich <b>Calendars.ReadWrite</b>). Die Client-ID hier eintragen. Ohne Registrierung geht der Weg über die ICS-Datei.</p>'
       + '<div class="zt-reihe ol-reihe"><label class="zt-feld"><span>Client-ID (Anwendungs-ID)</span><input data-ol-cid value="' + esc(c.clientId) + '" placeholder="00000000-0000-0000-0000-000000000000" spellcheck="false" autocomplete="off"></label>'
       + '<label class="zt-feld"><span>Mandant</span><input data-ol-ten value="' + esc(c.tenant) + '" placeholder="organizations" spellcheck="false" autocomplete="off"></label></div>'
       + '<label class="zt-feld"><span>Redirect-URI (so in der App-Registrierung eintragen)</span><input readonly value="' + esc(olRedirect()) + '" data-ol-uri></label>'
@@ -2552,6 +2615,7 @@ function olFenster(o){
     if (t === d){ d.close(); return; }
     if (t.closest('[data-zu]')){ d.close(); return; }
     if (t.closest('[data-ol-einst]')){ cfgAuf($('[data-ol-cfg]', d).hidden); return; }
+    if ((t = e.target.closest('[data-ol-reiter]'))){ if (t.dataset.olReiter === 'plan') olPlanFenster(); return; }
     if ((t = e.target.closest('[data-ol-zr]'))){ zr = { art:t.dataset.olZr, tag:heute() }; zrNeu(); return; }
     if (e.target.closest('[data-ol-laden]')){ laden(); return; }
     if (e.target.closest('[data-ol-ics]')){ $('[data-ol-datei]', d).click(); return; }
@@ -2575,6 +2639,294 @@ function olFenster(o){
   };
   zrZeigen(); liste(); if (o.einst) cfgAuf(true);
 }
+
+/* ── Workitems um Outlook-Termine einplanen (v3.69.0, Maik) ─────────────
+   Reiter „Einplanen“ im Outlook-Fenster: liest die Termine einer Woche (Graph oder
+   ICS), rechnet freie Lücken in der Arbeitszeit aus (Mittag, Puffer nach Terminen,
+   Feiertage und Abwesenheiten aus dem Planer) und füllt sie mit den eigenen offenen
+   Workitems, frühestes Ende zuerst, je Workitem höchstens bis zum Rest.
+   Blöcke lassen sich ziehen (dann fest), festhalten, kürzen/verlängern oder frei
+   halten; „Neu verteilen“ plant den Rest um feste Blöcke herum.
+   Ausgabe: ICS-Datei (ohne neue Rechte) oder direkt in Outlook (Calendars.ReadWrite).
+   Eigene Blöcke tragen den Betreff „Fokus: …“, die Kategorie „Fokuszeit“ und im
+   Text [wb-plan:<Workitem>]; beim nächsten Laden zählen sie nicht als belegt und
+   werden beim erneuten Eintragen ersetzt.
+   Speicher: ptool_outlook_regeln {ab,bis,mAb,mBis,min,puffer,vorbehalt}
+             ptool_outlook_plan   {mo, bloecke:[{wiId,von,bis,fest,frei}]} – die Uhr bietet daraus „Laut Plan jetzt“ an. */
+var OLP_STD = { ab:'08:00', bis:'16:30', mAb:'12:00', mBis:'12:45', min:45, puffer:10, vorbehalt:true };
+var OLP_MARKE = '[wb-plan:';
+function olpRegeln(){ var r = Object.assign({}, OLP_STD, lies(OL.REGELN, null) || {});
+  ['ab', 'bis', 'mAb', 'mBis'].forEach(function(k){ if (!/^\d{1,2}:\d{2}$/.test(r[k])) r[k] = OLP_STD[k]; });
+  r.min = Math.max(15, Math.min(240, +r.min || OLP_STD.min)); r.puffer = Math.max(0, Math.min(60, +r.puffer || 0)); r.vorbehalt = r.vorbehalt !== false; return r; }
+function olpMin(s){ var m = /^(\d{1,2}):(\d{2})$/.exec(String(s || '')); return m ? +m[1] * 60 + +m[2] : 0; }
+function olpUm(ds, min){ var d = lokal(ds); d.setMinutes(min); return d.getTime(); }
+function olpMontag(ds){ var d = lokal(ds || heute()); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dstr(d); }
+/* Startwoche: am Wochenende oder Freitag nach Feierabend gleich die nächste */
+function olpStartWoche(r){ var d = new Date(), g = d.getDay(), m = d.getHours() * 60 + d.getMinutes();
+  if (g === 6 || g === 0 || (g === 5 && m >= olpMin(r.bis))){ d.setDate(d.getDate() + (g === 6 ? 2 : g === 0 ? 1 : 3)); }
+  return olpMontag(dstr(d)); }
+function olpTage(mo){ var out = [], d = lokal(mo); for (var i = 0; i < 5; i++){ out.push(dstr(d)); d.setDate(d.getDate() + 1); } return out; }
+function olpEigen(e){ return /^\s*Fokus:/i.test(e.titel || '') && ((e.text || '').indexOf(OLP_MARKE) >= 0 || (e.kat || []).indexOf('Fokuszeit') >= 0); }
+function olpRest(w){
+  var gebucht = 0; S.entries.forEach(function(e){ if (e.wiId === w.id) gebucht += e.seconds || 0; });
+  /* Rest aus dem Planer (seit v3.69.0 in der Lesekopie), sonst Plan minus hier Gebuchtes */
+  return Math.max(0, w.rest != null ? w.rest * 3600 : (w.hours || 0) * 3600 - gebucht);
+}
+function olpWis(){
+  return offeneWis().filter(function(w){ return !w.isAcct; }).map(function(w){
+    return { id:w.id, w:w, titel:wiLabel(w.title, w.bc, w.fc) || w.title || w.id, rest:olpRest(w), start:String(w.start || '').slice(0, 10), ende:String(w.end || '').slice(0, 10), farbe:w.color || 'var(--teal)' }; })
+    .filter(function(x){ return x.rest >= 900; })
+    .sort(function(a, b){ return (a.ende || '9999') < (b.ende || '9999') ? -1 : (a.ende || '9999') > (b.ende || '9999') ? 1 : (a.start || '') < (b.start || '') ? -1 : 1; });
+}
+/* Belegte Zeiten eines Tages: Mittag, Termine (+ Puffer), feste Blöcke */
+function olpBelegt(ds, evs, r, fest){
+  var a = olpUm(ds, 0), b = a + 864e5, out = [[olpUm(ds, olpMin(r.mAb)), olpUm(ds, olpMin(r.mBis))]], ganz = false;
+  evs.forEach(function(e){
+    if (e.abgesagt || e.frei || olpEigen(e) || (e.vorbehalt && !r.vorbehalt) || e.bis <= a || e.von >= b) return;
+    if (e.ganztags){ ganz = true; return; }
+    out.push([e.von, e.bis + r.puffer * 6e4]); });
+  fest.forEach(function(k){ if (k.bis > a && k.von < b) out.push([k.von, k.bis]); });
+  return { l:out.sort(function(x, y){ return x[0] - y[0]; }), ganz:ganz };
+}
+function olpLuecken(ds, evs, r, fest, jetzt){
+  var a = olpUm(ds, olpMin(r.ab)), b = olpUm(ds, olpMin(r.bis)), bel = olpBelegt(ds, evs, r, fest), out = [], t;
+  if (bel.ganz) return [];
+  if (jetzt > a){ t = new Date(jetzt); t.setSeconds(0, 0); t.setMinutes(Math.ceil(t.getMinutes() / 15) * 15); a = Math.max(a, t.getTime()); }
+  t = a; bel.l.forEach(function(x){ if (x[0] > t) out.push([t, Math.min(x[0], b)]); t = Math.max(t, x[1]); });
+  if (t < b) out.push([t, b]);
+  return out.filter(function(x){ return x[1] - x[0] >= 15 * 6e4; });
+}
+function olpTagGesperrt(ds){ var me = ich(), g = me ? abwTag(me.name, ds) : ''; if (!g && S.lk && S.lk.zeit && (S.lk.zeit.ft || []).indexOf(ds) >= 0) g = 'feiertag'; return g; }
+function olpRechnen(tage, evs, r, bloecke){
+  var fest = bloecke.filter(function(k){ return k.fest || k.frei; }), wis = olpWis(), rest = {}, out = fest.slice(), jetzt = Date.now(), min = r.min * 6e4;
+  wis.forEach(function(w){ rest[w.id] = w.rest; });
+  fest.forEach(function(k){ if (k.wiId && rest[k.wiId] != null) rest[k.wiId] = Math.max(0, rest[k.wiId] - (k.bis - k.von) / 1000); });
+  tage.forEach(function(ds){
+    if (ds < heute() || olpTagGesperrt(ds)) return;
+    olpLuecken(ds, evs, r, fest, jetzt).forEach(function(l){
+      var t = l[0];
+      while (l[1] - t >= 15 * 6e4){
+        var w = wis.filter(function(x){ return rest[x.id] >= 900 && (!x.start || x.start <= ds); })[0]; if (!w) return;
+        var platz = l[1] - t, dauer = Math.min(platz, rest[w.id] * 1000);
+        dauer = Math.floor(dauer / (5 * 6e4)) * 5 * 6e4;
+        /* kurze Stücke nur, wenn sie ein Workitem fertig machen */
+        if (dauer < min && dauer < rest[w.id] * 1000) return;
+        if (dauer < 15 * 6e4) return;
+        out.push({ wiId:w.id, von:t, bis:t + dauer }); rest[w.id] -= dauer / 1000; t += dauer;
+        if (l[1] - t < min && !wis.some(function(x){ return rest[x.id] >= 900 && rest[x.id] * 1000 <= l[1] - t && (!x.start || x.start <= ds); })) return;
+      }
+    });
+  });
+  return out.sort(function(a, b){ return a.von - b.von; });
+}
+function olpBeispiel(tage){
+  var out = [], n = 0;
+  function t(ds, a, b, titel, x){ out.push(Object.assign({ key:'b:' + (n++), titel:titel, von:olpUm(ds, a), bis:olpUm(ds, b), ganztags:false, frei:false, vorbehalt:false, abgesagt:false, ort:'', kat:[], text:'' }, x || {})); }
+  tage.forEach(function(ds, i){
+    t(ds, 540, 555, 'Daily Stand-up', { ort:'Teams' });
+    if (i === 0){ t(ds, 600, 660, 'BC-Review Release 2.0', { ort:'Raum 2.14' }); t(ds, 840, 900, '1:1 mit Teamleitung'); }
+    if (i === 1){ t(ds, 570, 690, 'Workshop Architektur SCR'); t(ds, 780, 840, 'Kundentermin (mit Vorbehalt)', { vorbehalt:true }); t(ds, 900, 945, 'Sprint-Planung'); }
+    if (i === 2) t(ds, 900, 945, 'Retro');
+    if (i === 3){ t(ds, 630, 720, 'Lieferantenabstimmung NOx-Sensor'); t(ds, 810, 870, 'FMEA-Runde'); }
+    if (i === 4) t(ds, 780, 960, 'Hausmesse', { frei:true });
+  });
+  return out;
+}
+function olpIcs(bloecke, wisB){
+  function z(ms){ var d = new Date(ms); return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + 'T' + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + '00Z'; }
+  function tx(s){ return String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+  function falten(l){ var o = '', i = 0; while (l.length - i > 74){ o += l.slice(i, i + 74) + '\r\n '; i += 74; } return o + l.slice(i); }
+  var l = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Werkbank//Zeiterfassung Einplanen//DE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'], st = z(Date.now());
+  bloecke.filter(function(k){ return k.wiId; }).forEach(function(k){ var w = wisB[k.wiId] || { titel:k.wiId };
+    l.push('BEGIN:VEVENT', 'UID:wbplan-' + String(k.wiId).replace(/[^A-Za-z0-9_-]/g, '') + '-' + k.von + '@zeiterfassung', 'DTSTAMP:' + st, 'DTSTART:' + z(k.von), 'DTEND:' + z(k.bis),
+      'SUMMARY:' + tx('Fokus: ' + w.titel), 'DESCRIPTION:' + tx('Eingeplant mit der Zeiterfassung. Workitem ' + k.wiId + ' ' + OLP_MARKE + k.wiId + ']'),
+      'CATEGORIES:Fokuszeit', 'TRANSP:OPAQUE', 'X-MICROSOFT-CDO-BUSYSTATUS:BUSY', 'END:VEVENT'); });
+  l.push('END:VCALENDAR');
+  return l.map(falten).join('\r\n') + '\r\n';
+}
+/* Was laut Plan gerade dran ist (für die Uhr) */
+function olpJetzt(){ var p = lies(OL.PLAN, null), t = Date.now(); if (!p || !Array.isArray(p.bloecke)) return null;
+  var k = p.bloecke.filter(function(x){ return x.wiId && x.von <= t && x.bis > t; })[0]; return k && WIB[k.wiId] ? { k:k, w:WIB[k.wiId] } : null; }
+
+function olPlanFenster(){
+  var r = olpRegeln(), mo = olpStartWoche(r), evs = [], quelle = '', ics = '', laedt = false, bloecke = [], wisB = {}, wis = [], warn = [], sicher = 0, auswahl = -1;
+  var alt = lies(OL.PLAN, null); if (alt && alt.mo === mo && Array.isArray(alt.bloecke)) bloecke = alt.bloecke.filter(function(k){ return k.fest || k.frei; });
+  var d = dlg('ztOlDlg', '<div class="zt-dk"><h2>Termine aus Outlook</h2>' + olReiter('plan') + '<span style="flex:1"></span><button type="button" class="zt-knopf" data-ol-einst-plan>⚙ Verbindung</button><button type="button" class="zt-knopf rund" data-zu aria-label="Schließen">✕</button></div>'
+    + '<div class="zt-di olp-di"><div class="ol-leiste"><div class="zt-filter" role="group" aria-label="Woche"><button type="button" class="zt-knopf" data-olp-wo="-1" aria-label="Woche zurück">‹</button><b data-olp-kw></b><button type="button" class="zt-knopf" data-olp-wo="1" aria-label="Woche vor">›</button><button type="button" class="zt-knopf" data-olp-wo="0">Diese Woche</button></div>'
+    + '<div class="ol-quelle"><button type="button" class="zt-knopf tuerkis" data-olp-laden>Aus Outlook laden</button><button type="button" class="zt-knopf" data-olp-ics>ICS-Datei …</button><input type="file" accept=".ics,text/calendar" data-olp-datei hidden></div></div>'
+    + '<p class="zt-fehler" data-fehler></p><div class="olp-body"><aside class="olp-links" data-olp-links></aside><div class="olp-kal" data-olp-kal></div></div></div>'
+    + '<div class="zt-df ol-fuss"><small data-olp-summe></small><button type="button" class="zt-knopf" data-olp-neu>Neu verteilen</button><button type="button" class="zt-knopf" data-olp-icsx>Als ICS speichern</button><button type="button" class="zt-knopf tuerkis" data-olp-ol>In Outlook eintragen</button></div>');
+  d.classList.add('ol-dlg', 'olp-dlg');
+  var fe = $('[data-fehler]', d);
+  function fehler(t){ fe.textContent = t || ''; }
+  function tage(){ return olpTage(mo); }
+  function bereich(){ var t = tage(), b = lokal(t[4]); b.setDate(b.getDate() + 1); return { von:lokal(t[0]).getTime(), bis:b.getTime() }; }
+  function speichern(){ schreib(OL.PLAN, { mo:mo, bloecke:bloecke.map(function(k){ return { wiId:k.wiId || '', von:k.von, bis:k.bis, fest:!!k.fest, frei:!!k.frei }; }) }); }
+  function rechnen(){
+    wis = olpWis(); wisB = {}; wis.forEach(function(w){ wisB[w.id] = w; });
+    bloecke = olpRechnen(tage(), evs, r, bloecke); auswahl = -1; speichern(); zeichnen(); }
+  function geplant(id, bisTag){ var s = 0; bloecke.forEach(function(k){ if (k.wiId === id && (!bisTag || dstr(new Date(k.von)) <= bisTag)) s += (k.bis - k.von) / 1000; }); return s; }
+  function hDez(sec){ return (Math.round(sec / 360) / 10).toString().replace('.', ','); }
+  function zeit(ms){ var x = new Date(ms); return pad(x.getHours()) + ':' + pad(x.getMinutes()); }
+  function links(){
+    var h = '<div class="olp-lt"><span>Meine offenen Workitems</span><span>eingeplant / Rest</span></div>';
+    if (!wis.length) h += '<p class="zt-leer">Keine offenen Workitems mit Rest – im KapazitätenPlaner anmelden bzw. Planung laden.</p>';
+    var hd = heute();
+    h += wis.map(function(w){ var g = geplant(w.id), q = Math.min(1, g / Math.max(1, w.rest)), knapp = w.ende && w.ende <= dstr(new Date(lokal(hd).getTime() + 3 * 864e5)), weg = w.ende && w.ende < hd;
+      return '<div class="olp-wi" style="--f:' + esc(w.farbe) + '"><b title="' + esc(w.titel + ' · ' + w.id) + '">' + esc(w.titel) + '</b>'
+        + '<small><span>' + hDez(w.rest) + ' h Rest</span>' + (w.ende ? '<span class="' + (weg ? 'weg' : knapp ? 'knapp' : '') + '">Ende ' + esc(lokal(w.ende).toLocaleDateString('de-DE', { weekday:'short', day:'2-digit', month:'2-digit' })) + '</span>' : '<span>ohne Ende</span>')
+        + '<span class="r">' + hDez(g) + ' / ' + hDez(w.rest) + ' h' + (g >= w.rest - 60 ? ' ✓' : '') + '</span></small><i class="olp-bar"><i style="width:' + Math.round(q * 100) + '%"></i></i></div>'; }).join('');
+    h += '<div class="olp-lt" style="margin-top:6px"><span>Regeln</span></div><div class="olp-regeln">'
+      + '<label>Arbeitszeit<span><input data-olp-r="ab" value="' + esc(r.ab) + '" inputmode="numeric">–<input data-olp-r="bis" value="' + esc(r.bis) + '" inputmode="numeric"></span></label>'
+      + '<label>Mittag<span><input data-olp-r="mAb" value="' + esc(r.mAb) + '" inputmode="numeric">–<input data-olp-r="mBis" value="' + esc(r.mBis) + '" inputmode="numeric"></span></label>'
+      + '<label>Kürzester Block<span><input data-olp-r="min" value="' + r.min + '" inputmode="numeric"> min</span></label>'
+      + '<label>Puffer nach Terminen<span><input data-olp-r="puffer" value="' + r.puffer + '" inputmode="numeric"> min</span></label>'
+      + '<label>„Mit Vorbehalt“ blockt<span><input type="checkbox" data-olp-r="vorbehalt"' + (r.vorbehalt ? ' checked' : '') + '></span></label></div>'
+      + '<p class="olp-hin">Reihenfolge: frühestes Ende zuerst. Block ziehen zum Verschieben (dann fest 📌), anklicken für Festhalten, Länge und Freihalten. Feiertage und Abwesenheiten kommen aus dem Planer.</p>';
+    $('[data-olp-links]', d).innerHTML = h;
+  }
+  function kal(){
+    var t = tage(), a0 = olpMin(r.ab), b0 = olpMin(r.bis), hd = heute();
+    evs.forEach(function(e){ if (e.ganztags || e.abgesagt) return; var x = new Date(e.von), y = new Date(e.bis);
+      if (x.getHours() >= 6) a0 = Math.min(a0, x.getHours() * 60); if (y.getHours() <= 20) b0 = Math.max(b0, y.getHours() * 60 + y.getMinutes()); });
+    a0 = Math.floor(a0 / 60) * 60; b0 = Math.ceil(b0 / 60) * 60; var PX = 0.9, H = (b0 - a0) * PX;
+    var h = '<div class="olp-kopf"><div></div>' + t.map(function(ds){
+      var g = olpTagGesperrt(ds), bel = 0, frei = 0;
+      if (!g && ds < hd) g = 'vorbei';
+      if (!g){ var wa = olpUm(ds, olpMin(r.ab)), wb = olpUm(ds, olpMin(r.bis)), ma = olpUm(ds, olpMin(r.mAb)), mb = olpUm(ds, olpMin(r.mBis)), lst = [];
+        evs.forEach(function(e){ if (e.abgesagt || e.frei || e.ganztags || olpEigen(e) || (e.vorbehalt && !r.vorbehalt)) return;
+          var x0 = Math.max(e.von, wa), x1 = Math.min(e.bis, wb); if (x1 <= x0) return;
+          /* Mittag nicht doppelt zählen */
+          if (x0 < mb && x1 > ma){ if (x0 < ma) lst.push([x0, ma]); if (x1 > mb) lst.push([mb, x1]); } else lst.push([x0, x1]); });
+        lst.sort(function(x, y){ return x[0] - y[0]; }); var bis0 = 0; lst.forEach(function(x){ var a1 = Math.max(x[0], bis0); if (x[1] > a1) bel += x[1] - a1; bis0 = Math.max(bis0, x[1]); });
+        frei = Math.max(0, (olpMin(r.bis) - olpMin(r.ab) - (olpMin(r.mBis) - olpMin(r.mAb))) * 6e4 - bel); }
+      return '<div class="' + (ds === hd ? 'heute' : '') + '"><b>' + esc(lokal(ds).toLocaleDateString('de-DE', { weekday:'short', day:'2-digit', month:'2-digit' })) + '</b><small>'
+        + (g === 'vorbei' ? 'vorbei' : g ? esc(g === 'feiertag' ? 'Feiertag' : g === 'urlaub' ? 'Urlaub' : 'abwesend') + ' (Planer)' : hDez(bel / 1000) + ' h Termine · ' + hDez(frei / 1000) + ' h frei') + '</small></div>'; }).join('') + '</div>';
+    h += '<div class="olp-raster" style="height:' + H + 'px"><div class="olp-std">';
+    for (var m = a0; m <= b0; m += 60) h += '<span style="top:' + ((m - a0) * PX) + 'px">' + pad(m / 60) + ':00</span>';
+    h += '</div>';
+    t.forEach(function(ds, di){
+      var g = olpTagGesperrt(ds), y0 = olpUm(ds, a0);
+      function top(ms){ return Math.max(0, (ms - y0) / 6e4 * PX); }
+      function hoch(a, b){ return Math.max(14, (Math.min(b, olpUm(ds, b0)) - Math.max(a, y0)) / 6e4 * PX - 2); }
+      h += '<div class="olp-sp' + (ds === hd ? ' heute' : '') + (g || ds < hd ? ' zu' : '') + '" data-olp-tag="' + ds + '" style="background-size:100% ' + (60 * PX) + 'px">';
+      if (g) h += '<div class="olp-fei">' + esc(g === 'feiertag' ? 'Feiertag' : g === 'urlaub' ? 'Urlaub' : 'abwesend') + '</div>';
+      else h += '<div class="olp-b olp-mt" style="top:' + top(olpUm(ds, olpMin(r.mAb))) + 'px;height:' + hoch(olpUm(ds, olpMin(r.mAb)), olpUm(ds, olpMin(r.mBis))) + 'px">Mittag</div>';
+      evs.forEach(function(e){ if (e.abgesagt || olpEigen(e) || dstr(new Date(e.von)) !== ds) return;
+        if (e.ganztags){ h += '<div class="olp-ganz" title="' + esc(e.titel) + '">' + esc(e.titel) + (e.frei ? ' · frei' : '') + '</div>'; return; }
+        h += '<div class="olp-b olp-ol' + (e.vorbehalt ? ' vb' : '') + (e.frei ? ' fr' : '') + '" style="top:' + top(e.von) + 'px;height:' + hoch(e.von, e.bis) + 'px" title="' + esc(zeit(e.von) + '–' + zeit(e.bis) + ' ' + e.titel + (e.vorbehalt ? ' (mit Vorbehalt)' : '') + (e.frei ? ' (frei)' : '')) + '"><b>' + esc(e.titel) + '</b>' + (e.ort ? '<small>' + esc(e.ort) + '</small>' : '') + '</div>'; });
+      bloecke.forEach(function(k, i){ if (dstr(new Date(k.von)) !== ds) return;
+        if (k.frei){ h += '<div class="olp-b olp-frei' + (auswahl === i ? ' an' : '') + '" data-olp-b="' + i + '" style="top:' + top(k.von) + 'px;height:' + hoch(k.von, k.bis) + 'px">frei gehalten</div>'; return; }
+        var w = wisB[k.wiId] || { titel:(WIB[k.wiId] && WIB[k.wiId].title) || k.wiId, farbe:'var(--text-3)' };
+        h += '<div class="olp-b olp-w' + (k.fest ? ' fest' : '') + (auswahl === i ? ' an' : '') + '" data-olp-b="' + i + '" style="--f:' + esc(w.farbe) + ';top:' + top(k.von) + 'px;height:' + hoch(k.von, k.bis) + 'px" title="' + esc(zeit(k.von) + '–' + zeit(k.bis) + ' ' + w.titel) + '">'
+          + (k.fest ? '📌 ' : '') + '<b>' + esc(w.titel) + '</b><small>' + zeit(k.von) + '–' + zeit(k.bis) + ' · ' + hDez((k.bis - k.von) / 1000) + ' h</small></div>'; });
+      if (ds === hd){ var j = Date.now(); if (j > y0 && j < olpUm(ds, b0)) h += '<div class="olp-jetzt" style="top:' + top(j) + 'px"></div>'; }
+      h += '</div>';
+    });
+    h += '</div>';
+    if (auswahl >= 0 && bloecke[auswahl]){ var k = bloecke[auswahl];
+      h += '<div class="olp-wahl"><span>' + esc(k.frei ? 'Frei gehalten' : (wisB[k.wiId] || {}).titel || k.wiId) + ' · ' + zeit(k.von) + '–' + zeit(k.bis) + '</span>'
+        + (k.frei ? '' : '<button type="button" class="zt-knopf" data-olp-tun="fest">' + (k.fest ? 'Lösen' : '📌 Festhalten') + '</button><button type="button" class="zt-knopf" data-olp-tun="minus">−15 min</button><button type="button" class="zt-knopf" data-olp-tun="plus">+15 min</button><button type="button" class="zt-knopf" data-olp-tun="frei">Frei halten</button>')
+        + '<button type="button" class="zt-knopf" data-olp-tun="weg">' + (k.frei ? 'Wieder verplanen' : 'Entfernen') + '</button></div>'; }
+    $('[data-olp-kal]', d).innerHTML = h;
+    kal.PX = PX; kal.a0 = a0; kal.b0 = b0;
+  }
+  function summe(){
+    var g = 0, rest = 0, msg = [];
+    bloecke.forEach(function(k){ if (k.wiId) g += (k.bis - k.von) / 1000; }); wis.forEach(function(w){ rest += w.rest; });
+    var bisKw = tage()[4];
+    wis.forEach(function(w){ if (w.ende && w.ende <= bisKw && w.ende >= heute()){ var x = geplant(w.id, w.ende); if (x < w.rest - 60) msg.push('„' + w.titel + '“ schafft bis ' + lokal(w.ende).toLocaleDateString('de-DE', { weekday:'short', day:'2-digit', month:'2-digit' }) + ' nur ' + hDez(x) + ' von ' + hDez(w.rest) + ' h'); } });
+    var s = $('[data-olp-summe]', d);
+    s.innerHTML = (quelle ? 'Eingeplant <b>' + hDez(g) + ' h</b> von ' + hDez(rest) + ' h Rest · Quelle: ' + esc(quelle) : 'Noch keine Termine geladen – geplant wird nur um die Arbeitszeit herum.')
+      + (msg.length ? '<br><span class="olp-warn">⚠ ' + esc(msg[0]) + (msg.length > 1 ? ' (+' + (msg.length - 1) + ' weitere)' : '') + '</span>' : '');
+    var n = bloecke.filter(function(k){ return k.wiId; }).length, o = $('[data-olp-ol]', d);
+    $('[data-olp-icsx]', d).disabled = !n;
+    o.disabled = !n || BSP || laedt; o.title = BSP ? 'Im Beispiel wird nichts eingetragen' : '';
+    o.textContent = sicher ? n + ' Blöcke wirklich eintragen?' : 'In Outlook eintragen';
+  }
+  function zeichnen(){ $('[data-olp-kw]', d).textContent = 'KW ' + kw(lokal(mo)) + ' · ' + lokal(mo).toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit' }) + '–' + lokal(tage()[4]).toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit', year:'numeric' });
+    links(); kal(); summe(); }
+  function laden(){
+    var c = olCfg(); fehler('');
+    if (!c.clientId){ fehler('Für das direkte Laden fehlt die Client-ID (⚙ Verbindung) – oder eine ICS-Datei aus Outlook öffnen.'); return; }
+    var b = bereich(); laedt = true; summe();
+    return olGraphLaden(b.von, b.bis).then(function(l){ laedt = false; quelle = 'Outlook'; evs = l; rechnen(); })
+      .catch(function(e){ laedt = false; summe(); fehler(e && e.message ? e.message : String(e)); });
+  }
+  function icsNeu(){ var b = bereich(); evs = icsTermine(ics, b.von, b.bis); rechnen(); }
+  function woche(n){ mo = n ? olpMontag(dstr(new Date(lokal(mo).getTime() + n * 7 * 864e5 + 3600e3))) : olpStartWoche(r); bloecke = []; sicher = 0;
+    var p = lies(OL.PLAN, null); if (p && p.mo === mo && Array.isArray(p.bloecke)) bloecke = p.bloecke.filter(function(k){ return k.fest || k.frei; });
+    if (quelle === 'Outlook') laden(); else if (ics) icsNeu(); else { if (BSP){ evs = olpBeispiel(tage()); quelle = 'Beispiel'; } rechnen(); } }
+  function eintragen(){
+    var c = olCfg(); if (!c.clientId){ fehler('Für das Eintragen fehlt die Client-ID (⚙ Verbindung).'); return; }
+    var neu = bloecke.filter(function(k){ return k.wiId; }), b = bereich(), weg = [];
+    laedt = true; sicher = 0; summe(); fehler('');
+    /* alte eigene Blöcke der Woche frisch aus Outlook holen und ersetzen */
+    olGraphLaden(b.von, b.bis).then(function(l){
+      weg = l.filter(olpEigen).filter(function(e){ return e.bis > Date.now(); });
+      return weg.reduce(function(p, e){ return p.then(function(){ return olGraphSchreib('DELETE', OL.GRAPH + '/me/events/' + encodeURIComponent(e.key.slice(2))); }); }, Promise.resolve());
+    }).then(function(){
+      return neu.reduce(function(p, k){ return p.then(function(){ var w = wisB[k.wiId] || { titel:k.wiId };
+        return olGraphSchreib('POST', OL.GRAPH + '/me/events', { subject:'Fokus: ' + w.titel, showAs:'busy', categories:['Fokuszeit'], isReminderOn:false,
+          start:{ dateTime:new Date(k.von).toISOString().slice(0, 19), timeZone:'UTC' }, end:{ dateTime:new Date(k.bis).toISOString().slice(0, 19), timeZone:'UTC' },
+          body:{ contentType:'text', content:'Eingeplant mit der Zeiterfassung. Workitem ' + k.wiId + ' ' + OLP_MARKE + k.wiId + ']' } }); }); }, Promise.resolve());
+    }).then(function(){ laedt = false; toast(neu.length + ' Blöcke in Outlook eingetragen' + (weg.length ? ', ' + weg.length + ' alte ersetzt' : ''));
+      quelle = 'Outlook'; return laden(); })
+      .catch(function(e){ laedt = false; summe(); fehler(e && e.message ? e.message : String(e)); });
+  }
+  /* Ziehen: Block in eine andere Zeit oder an einen anderen Tag, Raster 15 min; danach fest */
+  var zug = null;
+  d.addEventListener('pointerdown', function(e){
+    var el = e.target.closest('[data-olp-b]'); if (!el || e.button) return;
+    var i = +el.dataset.olpB, k = bloecke[i]; zug = { i:i, el:el, y:e.clientY, x:e.clientX, von:k.von, bis:k.bis, weit:false };
+    try { el.setPointerCapture(e.pointerId); } catch (x) {}
+  });
+  d.addEventListener('pointermove', function(e){ if (!zug) return; var dy = e.clientY - zug.y, dx = e.clientX - zug.x;
+    if (!zug.weit && Math.abs(dy) + Math.abs(dx) < 5) return; zug.weit = true; zug.el.classList.add('zieht'); zug.el.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; });
+  d.addEventListener('pointerup', function(e){ if (!zug) return; var z = zug; zug = null; z.el.classList.remove('zieht'); z.el.style.transform = '';
+    if (!z.weit){ auswahl = auswahl === z.i ? -1 : z.i; kal(); return; }
+    var sp = document.elementsFromPoint(e.clientX, e.clientY).filter(function(x){ return x.dataset && x.dataset.olpTag; })[0], k = bloecke[z.i];
+    var ds = sp ? sp.dataset.olpTag : dstr(new Date(k.von)), dauer = k.bis - k.von, alt = dstr(new Date(k.von));
+    var von = k.von - olpUm(alt, 0) + Math.round((e.clientY - z.y) / kal.PX / 15) * 15 * 6e4;
+    von = Math.max(kal.a0 * 6e4, Math.min(kal.b0 * 6e4 - dauer, von));
+    k.von = olpUm(ds, 0) + von; k.bis = k.von + dauer; if (!k.frei) k.fest = true; sicher = 0;
+    rechnen(); });
+  d.onclick = function(e){
+    var t = e.target;
+    if (t === d || t.closest('[data-zu]')){ d.close(); return; }
+    if ((t = e.target.closest('[data-ol-reiter]'))){ if (t.dataset.olReiter === 'zu') olFenster(); return; }
+    if (e.target.closest('[data-ol-einst-plan]')){ olFenster({ einst:true }); return; }
+    if ((t = e.target.closest('[data-olp-wo]'))){ woche(+t.dataset.olpWo); return; }
+    if (e.target.closest('[data-olp-laden]')){ laden(); return; }
+    if (e.target.closest('[data-olp-ics]')){ $('[data-olp-datei]', d).click(); return; }
+    if (e.target.closest('[data-olp-neu]')){ bloecke = bloecke.filter(function(k){ return k.frei || k.fest; }); sicher = 0; rechnen(); return; }
+    if (e.target.closest('[data-olp-icsx]')){ laden2(new Blob([olpIcs(bloecke, wisB)], { type:'text/calendar;charset=utf-8' }), 'Fokuszeit_KW' + kw(lokal(mo)) + '_' + mo + '.ics');
+      toast('ICS gespeichert – in Outlook öffnen bzw. importieren'); return; }
+    if (e.target.closest('[data-olp-ol]')){ if (!sicher){ sicher = 1; summe(); return; } eintragen(); return; }
+    if ((t = e.target.closest('[data-olp-tun]'))){ var k = bloecke[auswahl]; if (!k) return; var a = t.dataset.olpTun;
+      if (a === 'fest') k.fest = !k.fest;
+      else if (a === 'minus'){ if (k.bis - k.von > 15 * 6e4) k.bis -= 15 * 6e4; k.fest = true; }
+      else if (a === 'plus'){ k.bis += 15 * 6e4; k.fest = true; }
+      else if (a === 'frei'){ k.frei = true; k.fest = false; k.wiId = ''; }
+      else if (a === 'weg'){ if (k.frei) bloecke.splice(auswahl, 1); else { k.frei = true; k.fest = false; k.wiId = ''; } }
+      sicher = 0; var j = auswahl; rechnen(); if (a !== 'weg' && a !== 'frei') { auswahl = bloecke.indexOf(k); kal(); } return; }
+  };
+  d.onchange = function(e){
+    var t = e.target;
+    if (t.matches('[data-olp-r]')){ var n = Object.assign({}, r), key = t.dataset.olpR;
+      if (key === 'vorbehalt') n.vorbehalt = t.checked;
+      else if (key === 'min' || key === 'puffer') n[key] = +t.value;
+      else { var v = normTime(t.value); if (!v){ fehler('Zeit als HH:MM.'); return; } n[key] = v.slice(0, 5); }
+      if (olpMin(n.bis) <= olpMin(n.ab)){ fehler('Arbeitsende muss nach dem Beginn liegen.'); return; }
+      fehler(''); schreib(OL.REGELN, n); r = olpRegeln(); sicher = 0; rechnen(); return; }
+    if (t.matches('[data-olp-datei]') && t.files && t.files[0]){ var f = t.files[0]; t.value = '';
+      f.text().then(function(x){ if (!/BEGIN:VCALENDAR/i.test(x)) { fehler('Das ist keine Kalenderdatei (.ics).'); return; } ics = x; quelle = 'ICS · ' + f.name; fehler(''); icsNeu(); }); }
+  };
+  if (BSP){ evs = olpBeispiel(tage()); quelle = 'Beispiel'; }
+  rechnen();
+  if (!BSP && olCfg().clientId && olTokLesen()) laden();
+}
+function olReiter(an){ return '<div class="olp-reiter" role="tablist"><button type="button" role="tab" data-ol-reiter="zu" aria-selected="' + (an !== 'plan') + '">Zuordnen (Ist)</button><button type="button" role="tab" data-ol-reiter="plan" aria-selected="' + (an === 'plan') + '">Einplanen (Plan)</button></div>'; }
 
 /* Takt: Uhr jede Sekunde, Kopf jede Minute */
 function takt(){

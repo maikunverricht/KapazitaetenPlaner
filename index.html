@@ -2785,7 +2785,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.68.0";
+var APP_VERSION="3.69.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -7577,7 +7577,7 @@ function Planungstool(){
       try{
         var zw=[],nm={};(employees||[]).forEach(function(e){if(e)nm[e.id]=e.name;});
         function zp(r,c,p){if(p)zw.push({id:p.id,t:p.title||"",bc:r.name,fc:c?c.name:"",c:getBcColor(r),h:p.hours||0,
-          s:p.start||"",e:p.end||"",ma:nm[p.employee]||"",lcs:p.lcs||""});}
+          r:(p.remainingHours!=null&&p.remainingHours>=0)?p.remainingHours:null,s:p.start||"",e:p.end||"",ma:nm[p.employee]||"",lcs:p.lcs||""});}
         (releases||[]).forEach(function(r){if(!r)return;(r.directPackages||[]).forEach(function(p){zp(r,null,p);});
           (r.components||[]).forEach(function(c){(c.packages||[]).forEach(function(p){zp(r,c,p);});});});
         var von=dateStr(new Date(Date.now()-400*864e5)),bis=dateStr(new Date(Date.now()+200*864e5)),abw={},ft=[];
