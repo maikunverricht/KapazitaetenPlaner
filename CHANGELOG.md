@@ -2,6 +2,14 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.69.0
+
+- Zeiterfassung, Outlook: Neuer Reiter „Einplanen (Plan)“ neben „Zuordnen (Ist)“. Er liest die Termine einer Woche (aus Outlook oder einer ICS-Datei) und füllt die freien Lücken der Arbeitszeit mit den eigenen offenen Workitems: frühestes Ende zuerst, je Workitem höchstens bis zum Rest, nicht vor dem Workitem-Start. Mittag, Puffer nach Terminen, kürzester Block und ob Termine „mit Vorbehalt“ blocken, sind einstellbar (`ptool_outlook_regeln`); Feiertage und Abwesenheiten kommen aus dem Planer. Blöcke lassen sich ziehen (dann fest 📌), festhalten, um 15 min kürzen/verlängern oder frei halten; „Neu verteilen“ plant den Rest um feste Blöcke herum. Eine Warnung zeigt, wenn ein Workitem bis zu seinem Ende nicht mehr in die Woche passt (Maik).
+- Ausgabe: „Als ICS speichern“ (ohne neue Rechte, in Outlook öffnen bzw. importieren) und „In Outlook eintragen“. Das Eintragen meldet sich eigens mit Calendars.ReadWrite an (Lesen bleibt bei Calendars.Read) und ersetzt dabei die eigenen kommenden Blöcke der Woche. Blöcke heißen „Fokus: …“, tragen die Kategorie „Fokuszeit“ und im Text `[wb-plan:<Workitem>]`; beim Laden zählen sie nicht als belegt (Maik).
+- Uhr: Liegt gerade ein eingeplanter Block, steht oben „Laut Plan jetzt: …“ mit „▶ Starten“. Gebucht wird weiter erst beim Stoppen (Maik).
+- Lesekopie für die Zeiterfassung: Workitems tragen jetzt auch den Rest (`r`); ohne ihn rechnet die Zeiterfassung Plan minus Gebuchtes.
+- Im Beispielbetrieb zeigt „Einplanen“ eine erfundene Terminwoche und trägt nichts in Outlook ein.
+
 ## v3.68.0
 
 - Im Arbeitsplatz eingebettet: Der Inhalt von „Daten“ steht jetzt im Arbeitsplatz-Kopf im Menü „Plandaten“ (Pfeil neben „Planungsdatei laden“): Sicherung speichern/laden, Urlaube exportieren/importieren, Feiertage, Planungsstand merken, Planungsstand vs. heute, Link zur Quelldatei und der Einlese-Dialog. Dafür bietet `window.wbUnterpunkte` zusätzlich `daten()` und `datenTun(key)`. Die Tafel heißt dort „Zoom, Suche, Mehr“, der Knopf „Daten“ ist in ihr ausgeblendet. Für sich aufgerufen bleibt „Daten“ unverändert (Maik).
