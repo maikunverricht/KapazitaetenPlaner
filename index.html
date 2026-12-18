@@ -527,6 +527,8 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
     html.kp-im-rahmen #main-scroll{padding-bottom:0;}
     /* v3.68.0: Eingebettet liegt "Daten" im Plandaten-Kopf des Arbeitsplatzes, nicht in der Tafel. */
     html.kp-im-rahmen [data-foot-import]{display:none !important;}
+    /* v3.68.0: Rohdaten, Architektur, Anforderungen, Testfaelle stehen eingebettet im Wasserfeld; "\u22ef" behaelt Effekte, Thema, Drucken. */
+    html.kp-im-rahmen [data-more-view]{display:none !important;}
     html.kp-im-rahmen.kp-tafel #sidebar{display:flex !important;position:fixed !important;left:12px;top:12px;bottom:12px;z-index:400;
       width:min(280px,calc(100vw - 24px)) !important;border-radius:22px;border:1px solid var(--glass-edge);
       background:var(--glass-strong) !important;box-shadow:0 24px 60px rgb(var(--c-ink-rgb) / .28),0 0 0 200vmax rgb(var(--c-ink-rgb) / .22);
@@ -2815,6 +2817,9 @@ var APP_VERSION="3.68.0";
 var MODULES_ON=["kapa","releases","report","vision"];
 var VIEW_LS="ptool_view";
 // v3.63.0: im Arbeitsplatz eingebettet (Klasse setzt das Fruehskript im Kopf)
+// v3.68.0: Info-Ansichten im Mehr-Menue "\u22ef"; eingebettet stehen sie im Wasserfeld des Arbeitsplatzes.
+var KP_MEHR_ANSICHTEN=[{key:"rohdaten",label:"\uD83D\uDCCB Rohdaten"},{key:"architektur",label:"\uD83E\uDDE9 Architektur"},
+  {key:"anforderungen",label:"\uD83D\uDCD0 Anforderungen"},{key:"testfaelle",label:"\u2705 Testf\u00e4lle"}];
 var IM_RAHMEN=(function(){try{return document.documentElement.classList.contains("kp-im-rahmen");}catch(e){return false;}})();
 function modOn(k){return MODULES_ON.indexOf(k)>=0;}
 
@@ -10490,7 +10495,9 @@ function Planungstool(){
     document.addEventListener("keydown",taste);document.addEventListener("pointerdown",daneben,true);
     window.wbUnterpunkte={
       liste:function(){var r=kpRahmenRef.current;return r.gruppen().map(function(g){return {titel:g.title||"",
-        punkte:g.items.map(function(it){return {key:it.key,name:navName(it.label),zahl:it.badge||0,an:r.akt(it.key)};})};});},
+        punkte:g.items.map(function(it){return {key:it.key,name:navName(it.label),zahl:it.badge||0,an:r.akt(it.key)};})};})
+        // v3.68.0 (Maik): die Info-Ansichten aus "\u22ef" stehen eingebettet mit im Wasserfeld
+        .concat([{titel:"Mehr",punkte:KP_MEHR_ANSICHTEN.map(function(it){return {key:it.key,name:navName(it.label),zahl:0,an:r.akt(it.key)};})}]);},
       zeige:function(k){var r=kpRahmenRef.current;tafel(false);r.setView(k);},
       tafel:function(an){tafel(an==null?!root.classList.contains("kp-tafel"):an);},
       // v3.68.0: Daten-Handgriffe fuer den Plandaten-Kopf des Arbeitsplatzes
@@ -17027,9 +17034,7 @@ function Planungstool(){
                 style:{position:"absolute",left:12,right:12,bottom:56,zIndex:70,background:A.surface,
                   border:"1px solid "+A.border,borderRadius:"var(--r-lg)",padding:6,
                   boxShadow:"0 -8px 30px rgb(var(--c-ink-rgb) / 0.16)",display:"flex",flexDirection:"column",gap:2}},
-                [{key:"rohdaten",label:"\uD83D\uDCCB Rohdaten"},{key:"architektur",label:"\uD83E\uDDE9 Architektur"},
-                 {key:"anforderungen",label:"\uD83D\uDCD0 Anforderungen"},{key:"testfaelle",label:"\u2705 Testf\u00e4lle"}]
-                .map(function(it){
+                KP_MEHR_ANSICHTEN.map(function(it){
                   return React.createElement("button",{key:it.key,"data-more-view":it.key,
                     onClick:function(){setView(it.key);setMoreOpen(false);},
                     style:{width:"100%",padding:"7px 10px",borderRadius:"var(--r-md)",cursor:"pointer",fontSize:"var(--fs-sm)",

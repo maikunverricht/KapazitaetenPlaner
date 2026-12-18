@@ -5,6 +5,7 @@ Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.h
 ## v3.68.0
 
 - Im Arbeitsplatz eingebettet: Der Inhalt von „Daten“ steht jetzt im Arbeitsplatz-Kopf im Menü „Plandaten“ (Pfeil neben „Planungsdatei laden“): Sicherung speichern/laden, Urlaube exportieren/importieren, Feiertage, Planungsstand merken, Planungsstand vs. heute, Link zur Quelldatei und der Einlese-Dialog. Dafür bietet `window.wbUnterpunkte` zusätzlich `daten()` und `datenTun(key)`. Die Tafel heißt dort „Zoom, Suche, Mehr“, der Knopf „Daten“ ist in ihr ausgeblendet. Für sich aufgerufen bleibt „Daten“ unverändert (Maik).
+- Im Arbeitsplatz eingebettet: Rohdaten, Architektur, Anforderungen und Testfälle stehen jetzt mit im Wasserfeld am Dock (Gruppe „Mehr“, `wbUnterpunkte.liste()`); im Menü „⋯“ der Tafel bleiben Effekte, Thema und Drucken. Für sich aufgerufen bleibt „⋯“ unverändert (Maik).
 - Dialog „Daten importieren“: Die zwei gleich beschrifteten Knöpfe „Stand sichern“ heißen jetzt „Sicherung speichern“ (JSON-Datei, daneben „Sicherung laden“) und „Planungsstand merken“ (Vergleich in Plan/Ist) (Maik).
 
 ## v3.67.0
