@@ -2,6 +2,10 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.70.1
+
+- Zeiterfassung, „Zeitbuchung bearbeiten“ / „Zeit nachbuchen“: Die Trefferliste der Workitems wurde gestaucht, Einträge überlappten sich und der letzte war abgeschnitten. Die Einträge behalten jetzt ihre Höhe, die Liste scrollt, und auf niedrigen Fenstern ist sie höchstens 38 % der Fensterhöhe hoch. Gilt auch für die Schnellsuche (Maik).
+
 ## v3.70.0
 
 - Zeiterfassung, Eingang: Ein Stopp aus der Uhr des Arbeitsplatzes kann jetzt ein Workitem mitbringen (`{stop:true, wiId, zeit}` in `wb-zeit-eingang`). Dann wird die laufende Zeit bis zur Klickzeit auf dieses Workitem gebucht (Titel, BC, FC aus der Lesekopie), auch wenn vorher ein anderes lief. So lässt sich nachträglich wählen, woran man gearbeitet hat. Ohne `wiId` bleibt der Stopp wie bisher (Maik).
