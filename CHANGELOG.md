@@ -2,6 +2,10 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.73.0
+
+- Zeiterfassung im Arbeitsplatz (`zeit.html?im=arbeitsplatz`): keine eigene Kopfzeile mehr. Marke, Uhrzeit und Hell/Dunkel führt der Arbeitsplatz; Nachbuchen, Suchen, Outlook, Export und Einstellungen bleiben als schmale Leiste rechts oben. Hell/Dunkel folgt dem Arbeitsplatz. Allein geöffnet bleibt alles wie bisher (Maik).
+
 ## v3.72.0
 
 - Zeiterfassung, Einplanen: Der Plan (`ptool_outlook_plan`) trägt jetzt auch Titel und Farbe der Blöcke, die Termine der Woche, die Arbeitszeit und die Warnungen. Daraus zeigt das Produktiv-Dashboard des Arbeitsplatzes die Kachel „Meine Woche“ und den Tagesring an der Uhr (Maik).
