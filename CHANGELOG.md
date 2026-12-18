@@ -2,6 +2,10 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.75.0
+
+- Beispieldaten im Arbeitsplatz: Planer und Zeiterfassung zeigen ihr gelbes Band nicht mehr unten links über dem Inhalt. Sie melden den Beispielmodus an den Arbeitsplatz, der ihn schmal im Kopf des Reiters zeigt („Eigene Daten laden“, „Ausblenden“). Allein geöffnet bleibt das Band; es schneidet seine Knöpfe nicht mehr ab (Maik, Review Priorität 2).
+
 ## v3.74.0
 
 - Prozessleiste (WBMarke): Nummern und Namen wie die Schritte 1–11 im Produktiv-Dashboard des Arbeitsplatzes (③ System L1·L2 … ⑪ Qualifikation); „Einplanen“ ohne Nummer. Im Arbeitsplatz heißt der Hinweis ohne aktives Issue „an der Uhr im Produktiv-Dashboard wählen“ statt „im Kontor …“ (Maik, Review).
