@@ -1332,8 +1332,24 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
     }
     return a;
   }
+  /* Seit 18.12.2026 (Review): Mit gültiger Lizenz steht kein Knopf „Lizenz“ mehr in der Leiste (wie im
+     Arbeitsplatz). Die Zeile „Lizenziert für …“ unten öffnet dann den Dialog zum Ändern. */
+  var bandKlick = false;
+  function lizenzBandKlick() {
+    if (bandKlick) return; bandKlick = true;
+    var st = document.createElement('style');
+    st.textContent = '.wbl-band.wbl-ok{cursor:pointer}.wbl-band.wbl-ok:hover{text-decoration:underline;text-underline-offset:3px}';
+    (document.head || document.documentElement).appendChild(st);
+    document.addEventListener('click', function (e) {
+      var z = e.target.closest && e.target.closest('.wbl-band.wbl-ok'); if (z) dialogAuf();
+    });
+    var titel = function () { var z = document.querySelector('.wbl-band.wbl-ok'); if (z && !z.title) { z.title = 'Lizenz ansehen oder ändern'; z.setAttribute('role', 'button'); z.tabIndex = 0;
+      z.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dialogAuf(); } }); } };
+    setTimeout(titel, 300); setTimeout(titel, 1500); setTimeout(titel, 4000);
+  }
   function fussknopf() {
     if (!cfg.fuss) return;
+    if (lage && lage.status === 'frei' && !offenOhnePruefung) { lizenzBandKlick(); return; }
     var f = document.querySelector(cfg.fuss);
     if (!f) {
       /* Manche Werkzeuge rufen start() beim Parsen auf – dann steht die
@@ -2801,7 +2817,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.75.0";
+var APP_VERSION="3.76.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG

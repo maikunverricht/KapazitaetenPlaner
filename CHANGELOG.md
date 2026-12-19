@@ -2,6 +2,10 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.76.0
+
+- Lizenz: Mit gültiger Lizenz steht allein geöffnet kein Knopf „Lizenz“ mehr in der Leiste (wie im Arbeitsplatz). Die Zeile „Lizenziert für …“ unten öffnet den Dialog zum Ansehen oder Ändern. Ohne Lizenz bleibt „Freischalten“ (Maik, Review Priorität 3).
+
 ## v3.75.0
 
 - Beispieldaten im Arbeitsplatz: Planer und Zeiterfassung zeigen ihr gelbes Band nicht mehr unten links über dem Inhalt. Sie melden den Beispielmodus an den Arbeitsplatz, der ihn schmal im Kopf des Reiters zeigt („Eigene Daten laden“, „Ausblenden“). Allein geöffnet bleibt das Band; es schneidet seine Knöpfe nicht mehr ab (Maik, Review Priorität 2).
