@@ -2,6 +2,11 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.77.0
+
+- Befund als Workitem: Anforderungsbuch und TestcaseManager haben am Befund (Lücke, fehlgeschlagener Test) den Knopf „⚑“ mit „Als Notiz“ oder „Als Workitem“. „Als Workitem“ merkt in `wb-produktiv-zuordnung` einen Eintrag mit `befund` vor; der Planer legt daraus ein eigenes Workitem „Befund SWE.x: …“ am Issue an (fester Aufwand 2 h, verteilt den Schritt nicht um, Verweis auf die Stelle in `befund`). ClearQuest-Workitems ersetzen Befund-Workitems nicht (Maik).
+- Prozessleiste (WBMarke): folgt dem aktiven Issue. Steht es in einem anderen Schritt, zeigt die Leiste diesen Schritt, „weiter“ führt zum Werkzeug des nächsten Schritts dieses Issues, das eigene Werkzeug steht klein als „hier: … nachschlagen“ (Maik).
+
 ## v3.76.0
 
 - Lizenz: Mit gültiger Lizenz steht allein geöffnet kein Knopf „Lizenz“ mehr in der Leiste (wie im Arbeitsplatz). Die Zeile „Lizenziert für …“ unten öffnet den Dialog zum Ansehen oder Ändern. Ohne Lizenz bleibt „Freischalten“ (Maik, Review Priorität 3).
