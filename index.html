@@ -2817,7 +2817,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.76.0";
+var APP_VERSION="3.77.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -14148,6 +14148,16 @@ function Planungstool(){
     });
     setVlWahl(null);
   }
+  // v3.77.0 (Maik): Befund als Workitem (aus der Vormerkung, siehe vlVormerkRef)
+  function vlBefundWi(iid,k,ma,b){
+    vlAendern(function(n){
+      var a=vlAnlegen(n,iid),titel=(issueIdxRaw&&issueIdxRaw[iid]&&issueIdxRaw[iid].t)||iid;
+      var id=vlWid(n,iid,k+"-B",ma),txt=String(b.text||"Befund").replace(/\s+/g," ").slice(0,120);
+      a.wis[id]={id:id,iid:iid,k:k,ma:ma,titel:"Befund "+k+": "+txt+" \u00b7 "+titel,h:2,rest:2,hFix:true,start:"",end:"",deps:[],lcs:"new",
+        befund:{id:String(b.id||""),text:String(b.text||"").slice(0,200),w:String(b.w||""),ref:String(b.ref||""),link:String(b.link||"")}};
+      vlPlanenIn(n,iid,false);
+    });
+  }
   // v3.4.0 (Maik): vorhandene ClearQuest-Workitems des Issues einem Schritt
   // zuordnen; ihre Termine bleiben unangetastet.
   // v3.20.0 (Maik): "Solange es kein Workitem aus CQ gibt, gelten die vom Planer.
@@ -14163,7 +14173,7 @@ function Planungstool(){
       if(!k){delete a.cq[wid];a.cqAus[wid]=1;}else{a.cq[wid]=k;delete a.cqAus[wid];}
       if(k){
         var cw=vlCqVon(a,k).find(function(w){return w.id===wid;});
-        vlWisVon(a,k).forEach(function(w){if(w.lcs!=="closed"&&cw&&vlIstReview(w)===vlIstReview(cw))delete a.wis[w.id];});
+        vlWisVon(a,k).forEach(function(w){if(w.lcs!=="closed"&&!w.befund&&cw&&vlIstReview(w)===vlIstReview(cw))delete a.wis[w.id];});
         Object.keys(a.wis).forEach(function(id){var w=a.wis[id];w.deps=(w.deps||[]).filter(function(d){return a.wis[d]||a.cq[d];});});
         vlVerteilen(n,a,k);
       }
@@ -14218,6 +14228,15 @@ function Planungstool(){
             vlAendern(function(n){var b=n.auftraege[iid];if(!b)return;b.cqTeil=b.cqTeil||{};if(tw)b.cqTeil[wid]=tw;else delete b.cqTeil[wid];});
           }else return;
           neu++;txt.push(wid+" \u2192 "+(x.pn||tw||x.k)+(rw?" Review":""));return;
+        }
+        // v3.77.0 (Maik): x.befund = Befund aus Anforderungsbuch oder TestcaseManager ("Als Workitem").
+        // Eigenes Workitem "Befund <Schritt>: <Text>" mit festem Aufwand (2 h, verteilt nichts um), Verweis auf die Stelle.
+        if(x.befund&&typeof x.befund==="object"){
+          var eb=(employees||[]).find(function(m){return m&&gleich(m.name,x.ma);});
+          if(!bekannt||!eb){bleibt.push(x);return;}
+          var ab=vlRef.current.vl&&vlRef.current.vl.auftraege&&vlRef.current.vl.auftraege[iid];
+          if(ab&&vlWisVon(ab).some(function(w){return w.befund&&w.befund.id===x.befund.id;}))return;
+          vlBefundWi(iid,x.k,eb.name,x.befund);neu++;txt.push("Befund "+x.k+" \u2192 "+iid);return;
         }
         var e=(employees||[]).find(function(m){return m&&gleich(m.name,x.ma);});
         if(!bekannt||!e){bleibt.push(x);return;}
@@ -17773,6 +17792,9 @@ setTimeout(function(){ var l=document.getElementById("loading"); if(l)l.remove()
    Eine schmale Kopfzeile: welcher Schritt im V, welches Issue aktiv ist (wb-aktiver-auftrag),
    Status des Schritts aus der Lesekopie des KapazitätenPlaners, Link zum nächsten Schritt.
    Nummern und Namen wie die Schritte im Produktiv-Dashboard des Arbeitsplatzes. Liest nur, schreibt nur die Reiter-Vorwahl des Ziels.
+   Seit 19.12.2026 (Maik): Die Leiste folgt dem Issue. Ist ein Issue aktiv und steht es laut Planer (stand.k) in einem
+   anderen Schritt, zeigt sie diesen Schritt; „weiter“ führt zum Werkzeug des nächsten Schritts dieses Issues.
+   Das eigene Werkzeug steht dann klein als „hier: … nachschlagen“ mit Sprung zum Werkzeug des Issue-Schritts.
    Aufruf: WBMarke.start({ werkzeug:'schaltplan', ziel:'main', schritt:function(){ return '2'; } }) */
 (function(){
   'use strict';
@@ -17793,6 +17815,16 @@ setTimeout(function(){ var l=document.getElementById("loading"); if(l)l.remove()
     ist:  { nr:'',  name:'Projektführung · Ist', swe:'',      wz:'Auswertung' }
   };
   var WEITER = { kp:'1', '1':'2', '2':'3', '3':'4', '4':'5', '5':'5r', '5r':'swe4', swe4:'swe5', swe5:'swe6', swe6:'abs' };
+  /* Planer-Schritt (stand.k) -> Schritt der Leiste. SWE.1 und SWE.2 haben je zwei Ablaufpunkte: dort zählt der eigene. */
+  var AUS_KP = { EIN:'kp', 'SWE.1':'1', 'SWE.2':'2', 'SWE.3':'5', 'SWE.4':'swe4', 'SWE.5':'swe5', 'SWE.6':'swe6', ABS:'abs' };
+  function issueSchritt(au, k){
+    var st = au && au.stand; if (!st || !st.k) return '';
+    if (st.phase === 'fertig') return 'abs';
+    var eigen = S[k];
+    if (eigen && eigen.kp && eigen.kp === st.k) return st.k === 'SWE.3' && st.phase === 'review' ? '5r' : (st.k === 'SWE.3' && k === '5r' ? '5' : k);
+    if (st.k === 'SWE.3' && st.phase === 'review') return '5r';
+    return AUS_KP[st.k] || '';
+  }
   var REPO = { anforderungsbuch:'Anforderungsbuch', schaltplan:'Schaltplan', funktionsentwurf:'Funktionsentwurf', codecompare:'CodeCompare',
                testcasemanager:'TestcaseManager', kapazitaetenplaner:'KapazitaetenPlaner' };
   var FARBE = { closed:['#2FA894','erledigt'], started:['#E0A21F','in Arbeit'], blocked:['#D2484F','blockiert'], new:['#8A94A3','offen'] };
@@ -17809,6 +17841,9 @@ setTimeout(function(){ var l=document.getElementById("loading"); if(l)l.remove()
     + '.wbm .wbm-k{color:var(--text-2,inherit)}'
     + '.wbm a{color:inherit;text-decoration:none;border:1px solid var(--line-strong,rgba(128,128,128,.35));border-radius:999px;padding:3px 10px;white-space:nowrap;font-weight:600}'
     + '.wbm a:hover,.wbm a:focus-visible{border-color:var(--amber,#E0A21F)}'
+    + '.wbm .wbm-hier{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:12px;color:var(--text-2,inherit)}'
+    + '.wbm .wbm-hier a{font-size:12px;padding:2px 8px;font-weight:600}'
+    + '.wbm .wbm-is{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text-2,inherit)}'
     + '.wbm.fix{position:relative;margin:8px 12px 0}'
     + '@media print{.wbm{display:none}}';
 
@@ -17841,21 +17876,29 @@ setTimeout(function(){ var l=document.getElementById("loading"); if(l)l.remove()
       if (er.top - mt < hr.bottom + 6) el.style.marginTop = Math.ceil(hr.bottom + 8 - (er.top - mt)) + 'px'; }
     setTimeout(luft, 50); setTimeout(luft, 600);
     var letzt = '';
+    function href(z){ return z && z.id && REPO[z.id] ? '../' + REPO[z.id] + '/' + (z.id === 'anforderungsbuch' && z.tab ? '#' + z.tab : '') : ''; }
     function zeichnen(){
       var k = ''; try { k = o.schritt ? o.schritt() : (o.werkzeug || ''); } catch (e) {}
-      var s = S[k]; if (!s) { el.hidden = true; return; } el.hidden = false;
       var ak = lies('wb-aktiver-auftrag'), kp = lies('wb-kapazitaetenplaner-auftraege'), st = '', au = null;
       if (ak && ak.id && kp && Array.isArray(kp.auftraege)) au = kp.auftraege.filter(function(a){ return a.id === ak.id; })[0] || null;
+      /* Leiste folgt dem Issue: dessen Schritt statt des eigenen */
+      var ik = issueSchritt(au, k), sk = S[ik] ? ik : k;
+      var s = S[sk]; if (!s) { el.hidden = true; return; } el.hidden = false;
+      var folgt = sk !== k && !!S[k];
       if (au && s.kp && au.schritte && au.schritte[s.kp]) st = au.schritte[s.kp].status || '';
-      var w = WEITER[k] && S[WEITER[k]], f = FARBE[st];
-      el.setAttribute('aria-label', 'Prozessschritt ' + marke(s));
-      var key = [k, ak && ak.id, ak && ak.titel, st, w && w.name].join('|'); if (key === letzt) return; letzt = key;
-      var href = w && w.id && REPO[w.id] ? '../' + REPO[w.id] + '/' + (w.id === 'anforderungsbuch' && w.tab ? '#' + w.tab : '') : '';
+      var w = WEITER[sk] && S[WEITER[sk]], f = FARBE[st], h = folgt ? S[k] : null, zu = folgt && s.id ? s : null;
+      el.setAttribute('aria-label', (folgt ? 'Issue steht in ' : 'Prozessschritt ') + marke(s));
+      var key = [k, sk, ak && ak.id, ak && ak.titel, st, w && w.name].join('|'); if (key === letzt) return; letzt = key;
+      var wh = href(w), zh = href(zu);
       el.innerHTML =
-        '<span class="wbm-s"' + (f ? ' title="Schritt ' + esc(f[1]) + ' (KapazitätenPlaner)"' : '') + '><span class="wbm-d" style="background:' + (f ? f[0] : 'transparent') + ';' + (f ? '' : 'border:1px solid currentColor;opacity:.5') + '"></span><b>' + esc(marke(s)) + '</b></span>'
+        (folgt ? '<span class="wbm-is">Issue in</span>' : '')
+        + '<span class="wbm-s"' + (f ? ' title="Schritt ' + esc(f[1]) + ' (KapazitätenPlaner)"' : '') + '><span class="wbm-d" style="background:' + (f ? f[0] : 'transparent') + ';' + (f ? '' : 'border:1px solid currentColor;opacity:.5') + '"></span><b>' + esc(marke(s)) + '</b></span>'
         + '<span class="wbm-i">' + (ak && ak.id ? '<code>' + esc(ak.id) + '</code> ' + esc(ak.titel || '') + (f ? ' · ' + esc(f[1]) : '') : '<span class="wbm-k">kein aktives Issue – ' + (/[?&]im=arbeitsplatz(&|$)/.test(location.search) ? 'an der Uhr im Produktiv-Dashboard wählen' : 'im Kontor oder KapazitätenPlaner wählen') + '</span>') + '</span>'
-        + (w ? (href ? '<a href="' + esc(href) + '" data-wbm-weiter="' + esc(WEITER[k]) + '">weiter: ' + esc(marke(w)) + ' →</a>' : '<span class="wbm-k">weiter: ' + esc(marke(w)) + '</span>') : '');
+        + (h ? '<span class="wbm-hier" title="Dieses Werkzeug gehört zu ' + esc(marke(h)) + '. Das Issue steht schon bzw. noch in ' + esc(marke(s)) + '.">hier: ' + esc(marke(h)) + ' · nachschlagen'
+            + (zu ? (zh ? ' <a href="' + esc(zh) + '" data-wbm-zu="1">zu ' + esc(h.id && h.id === zu.id ? (zu.nr ? zu.nr + ' ' : '') + zu.name : zu.wz) + ' ↩</a>' : '') : '') + '</span>' : '')
+        + (w ? (wh ? '<a href="' + esc(wh) + '" data-wbm-weiter="' + esc(WEITER[sk]) + '">weiter: ' + esc(marke(w)) + ' →</a>' : '<span class="wbm-k">weiter: ' + esc(marke(w)) + '</span>') : '');
       var a = el.querySelector('a[data-wbm-weiter]'); if (a) a.addEventListener('click', function(e){ oeffnen(w, e); });
+      var b = el.querySelector('a[data-wbm-zu]'); if (b) b.addEventListener('click', function(e){ oeffnen(zu, e); });
     }
     zeichnen();
     window.addEventListener('storage', zeichnen);
