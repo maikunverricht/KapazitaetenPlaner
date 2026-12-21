@@ -21,6 +21,9 @@ button{min-width:24px}
 /* Design-Check 19.11.2026: Akzentfarben als Text im hellen Modus dunkler */
 html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
 
+/* ── Im Arbeitsplatz ohne eigenen Hintergrund (seit 21.12.2026, Maik: „hat immer noch einen Rahmen“): Verlauf und Lichtfelder
+   malt dort der Arbeitsplatz. Malt das Werkzeug sie selbst, zeichnet sich der Fensterrand als Rahmen ab. ── */
+html.im-ap,html.im-ap body{background:transparent!important}html.im-ap body::before{display:none!important}
 /* ── Im Arbeitsplatz (html.im-ap, seit 18.12.2026): schmale Leiste nur mit den eigenen Knöpfen ── */
 html.im-ap .zt-marke,html.im-ap .zt-uhrzeit,html.im-ap .zt-bar #themeBtn{display:none!important}
 /* v3.74.0 (Maik, Review): neben dem Zahnrad des Arbeitsplatzes stand ein zweites – hier steht deshalb Text statt Zeichen */
@@ -28,7 +31,10 @@ html.im-ap #ztEinst{width:auto;padding:0 14px}html.im-ap #ztEinst svg{display:no
 html.im-ap .zt-bar{width:max-content;max-width:calc(100% - 24px);left:auto;right:12px;transform:none;padding-left:6px}
 </style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script>try{var _t=localStorage.getItem("ptool_theme");document.documentElement.setAttribute("data-theme",_t==="dark"?"dark":"light");}catch(e){}</script>
+  <script>try{var _t=localStorage.getItem("ptool_theme");
+    /* Seit 21.12.2026: im Arbeitsplatz (html.im-ap) fuehrt dessen Hell/Dunkel, ptool_theme bleibt fuer den Alleinbetrieb */
+    if(document.documentElement.classList.contains("im-ap")){var _a=localStorage.getItem("wb-cockpit-theme")||localStorage.getItem("wb-theme");if(_a==="dark"||_a==="light")_t=_a;}
+    document.documentElement.setAttribute("data-theme",_t==="dark"?"dark":"light");}catch(e){}</script>
   <script>/* Outlook-Anmeldung (v3.47.0): kommt diese Seite im Anmelde-Popup mit ?code=…&state=… zurück, die Antwort
      an das Hauptfenster weitergeben (gleiche Herkunft, localStorage) und schließen. Die Zeiterfassung startet dann nicht. */
   (function(){try{var q=new URLSearchParams(location.search),st=q.get('state');if(!st||!(q.get('code')||q.get('error')))return;

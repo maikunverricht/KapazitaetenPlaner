@@ -2,6 +2,10 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.81.0
+
+- Im Arbeitsplatz ohne Rahmen: Planer und Zeiterfassung malen dort keinen eigenen Hintergrund mehr (Verlauf, Lichtfelder, Körnung), der Arbeitsplatz scheint durch. Vorher zeichnete sich der Fensterrand als Kante ab. Hell/Dunkel folgt im Arbeitsplatz dessen Einstellung (`wb-cockpit-theme`/`wb-theme`), auch beim Umschalten; `ptool_theme` bleibt für den Alleinbetrieb unberührt (Maik).
+
 ## v3.80.0
 
 - Kann starten: Sind alle Vorgänger eines Workitems closed (erst bei closed, nicht schon im Review), steht im Briefing oben eine grüne Zeile „Kann starten: … — Vorgänger … ist closed seit …“ mit „Auf die Uhr“. Gemeldet wird nur der Wechsel (das Workitem hat vorher gewartet), Zustand in `ptool_frei`. Die Zeile bleibt, bis Zeit auf dem Workitem läuft oder gebucht ist, es started/closed ist oder wieder wartet. Eigene Workitems sieht jeder, der Product Owner (Rolle „po“) alle mit Namen, damit er mit den Kollegen sprechen kann. Die Lesekopie `wb-kapazitaetenplaner-auftraege` trägt die Liste als `frei` (`[{id,titel,ma,issue,k,seit,vorg:[{id,titel,ma}]}]`) für den Arbeitsplatz. Beispieldaten: „E-Mail Service“ ist closed, „Push UI“ kann starten (Maik).
