@@ -2,6 +2,10 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.79.0
+
+- Ketten-Review: Prozessleiste (WBMarke) zeigt „weiter“ nicht mehr auf das Werkzeug, in dem man gerade ist, und sagt ohne aktives Issue „im Arbeitsplatz oder KapazitätenPlaner wählen“ statt „im Kontor …“. Fenstertitel „… · Arbeitsplatz“. Gemeinsame Blöcke wie in allen Werkzeugen: WBBeispiel kennt die Beispiel-Kette des Arbeitsplatzes (der Planer selbst bleibt davon ausgenommen), WBTor/WBLizenz, WBAblage und WBGedaechtnis tragen Start/Ende-Marker; die Zeiterfassung bekommt den aktuellen WBTor-Stand („Lizenziert für …“ öffnet den Dialog) (Maik).
+
 ## v3.78.0
 
 - Testschritte je Issue: SWE.4, SWE.5 und SWE.6 zählen jetzt auch die L4, L3 und L2 des Issues ohne Test ihrer Ebene („· 2 L4 ohne Test“). Solange eine fehlt, bleibt der Schritt offen, auch wenn alle vorhandenen Tests bestanden sind. Der TestcaseManager wählt dazu das aktive Issue als Auswahl und belegt neue Testfälle aus Anforderung und Datenblatt vor (Maik).

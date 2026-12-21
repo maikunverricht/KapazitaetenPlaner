@@ -35,7 +35,7 @@ html.im-ap .zt-bar{width:max-content;max-width:calc(100% - 24px);left:auto;right
   var p=JSON.parse(localStorage.getItem('ptool_outlook_pkce')||'null');if(!p||p.state!==st)return;window.__olRueck=true;
   localStorage.setItem('ptool_outlook_antwort',JSON.stringify({state:st,code:q.get('code')||'',error:q.get('error')||'',beschr:q.get('error_description')||'',t:Date.now()}));
   try{history.replaceState(null,'',location.pathname);}catch(e){}setTimeout(function(){window.close();},80);}catch(e){}})();</script>
-  <title>Zeiterfassung · Kontor</title>
+  <title>Zeiterfassung · Arbeitsplatz</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232FA894' stroke-width='2.4' stroke-linecap='round'><circle cx='12' cy='13' r='8'/><path d='M12 9v4l2.5 2.5M9.5 2.5h5'/></svg>">
 <style>
 /* ═══ Zeiterfassung · eigenes Werkzeug (seit 07.12.2026), Design wie „Meine Firma“ im Kontor ═══ */
@@ -541,12 +541,51 @@ dialog.zt-dlg.acc-dlg{width:min(980px,96vw)}
      ruft über WBBeispiel.tun('laden'|'leeren') zurück. So verdeckt nichts den Inhalt. */
   var imAp = false, an0 = false, t0 = '';
   try { imAp = /[?&]im=arbeitsplatz(&|$)/.test(location.search) && window.parent !== window && !!window.parent.document; } catch (e) { imAp = false; }
+  /* Seit 21.12.2026 (Ketten-Review, Maik): eine Beispiel-Kette für alle Werkzeuge im Arbeitsplatz.
+     Steht der Arbeitsplatz im Beispiel (Gerät ohne echte Lesekopien der Kette), legt er die Beispiel-Lesekopien
+     (Issues mit L1, aktives Issue, Anforderungsbuch mit L1–L4, Schaltplan) in sessionStorage „wb-ap-beispiel“.
+     Im Reiter liest das Werkzeug sie, solange der echte Wert fehlt. Schreiben in fremde Lesekopien und Eingänge
+     bleibt im Arbeitsspeicher; die eigene Lesekopie schreibt das Werkzeug echt (erster echter Import beendet das
+     Beispiel). Nicht in KapazitätenPlaner/Zeiterfassung (Quelle der Issues), NoteOS, IdeaHub, Belegungsplan. */
+  var kette = null;
+  (function () {
+    var wz = (location.pathname.split('/')[1] || '').toLowerCase();
+    if (!imAp || /^(kapazitaetenplaner|noteos|ideahub|belegungsplan)$/.test(wz)) return;
+    var P = window.Storage && Storage.prototype; if (!P) return;
+    var oGet = P.getItem, oSet = P.setItem, oDel = P.removeItem, schatten = {}, cache = null;
+    var EIGEN = { anforderungsbuch:'wb-anforderungsbuch-data', schaltplan:'wb-schaltplan-data' }[wz] || '';
+    var EINGANG = { 'wb-anf-fn':1, 'wb-anf-neu':1, 'wb-sif-neu':1, 'wb-produktiv-zuordnung':1, 'wb-zeit-eingang':1, 'wb-wirkkette-ergebnis':1 };
+    function demo() {
+      try { var r = sessionStorage.getItem('wb-ap-beispiel'); if (!r) return null;
+        if (!cache || cache.r !== r) cache = { r:r, d:JSON.parse(r) }; return cache.d; } catch (e) { return null; }
+    }
+    function hat(d, k) { return !!d && Object.prototype.hasOwnProperty.call(d, k); }
+    function fremd(k) { var d = demo(); return !!d && k !== EIGEN && (hat(d, k) || EINGANG[k]); }
+    P.getItem = function (k) {
+      if (this === localStorage) {
+        if (Object.prototype.hasOwnProperty.call(schatten, k) && demo()) return schatten[k];
+        var echt = oGet.call(this, k), d = demo();
+        if (echt === null && hat(d, k)) return d[k];
+        return echt;
+      }
+      return oGet.call(this, k);
+    };
+    P.setItem = function (k, v) { if (this === localStorage && fremd(k)) { schatten[k] = String(v); return; } return oSet.call(this, k, v); };
+    P.removeItem = function (k) { if (this === localStorage && fremd(k)) { schatten[k] = null; return; } return oDel.call(this, k); };
+    kette = function () { return !!demo(); };
+  })();
   function melden() {
     try { window.parent.postMessage({ typ:'wb-beispiel', an:an0, text:t0, laden:typeof o.laden === 'function', leeren:typeof o.leeren === 'function' }, location.origin); } catch (e) {}
   }
   function setzen(an, opt) {
     o = opt || o || {};
     if (an && schaufenster()) an = false;
+    /* Beispiel-Kette aus dem Arbeitsplatz: immer als Beispiel kennzeichnen; „Ausblenden“ beendet sie für die Sitzung */
+    if (imAp && kette && kette() && !schaufenster()) {
+      var eig = o; an = true;
+      o = { text:'Beispiel-Issue aus dem Arbeitsplatz · ' + (eig.text || 'wird nicht gespeichert'), laden:eig.laden,
+        leeren:function () { try { sessionStorage.setItem('wb-beispiel-aus', '1'); sessionStorage.removeItem('wb-ap-beispiel'); } catch (e) {} location.reload(); } };
+    }
     if (imAp) {
       var t = an ? (o.text || '') : '';
       if (an !== an0 || t !== t0) { an0 = !!an; t0 = t; melden(); }
@@ -655,6 +694,7 @@ dialog.zt-dlg.acc-dlg{width:min(980px,96vw)}
      Prüfschlüssel der Lizenzstelle ist eingetragen.
      ══════════════════════════════════════════════════════════════ -->
 <script>
+/* ═══ WBTor-Start: WBLizenz und WBTor (Lizenzprüfung) – gleich in allen Werkzeugen ═══ */
 /* ============================================================
    WBLizenz — Lizenzbaustein für das Kontor
    ------------------------------------------------------------
@@ -1203,8 +1243,24 @@ dialog.zt-dlg.acc-dlg{width:min(980px,96vw)}
     }
     return a;
   }
+  /* Seit 18.12.2026 (Review): Mit gültiger Lizenz steht kein Knopf „Lizenz“ mehr in der Leiste (wie im
+     Arbeitsplatz). Die Zeile „Lizenziert für …“ unten öffnet dann den Dialog zum Ändern. */
+  var bandKlick = false;
+  function lizenzBandKlick() {
+    if (bandKlick) return; bandKlick = true;
+    var st = document.createElement('style');
+    st.textContent = '.wbl-band.wbl-ok{cursor:pointer}.wbl-band.wbl-ok:hover{text-decoration:underline;text-underline-offset:3px}';
+    (document.head || document.documentElement).appendChild(st);
+    document.addEventListener('click', function (e) {
+      var z = e.target.closest && e.target.closest('.wbl-band.wbl-ok'); if (z) dialogAuf();
+    });
+    var titel = function () { var z = document.querySelector('.wbl-band.wbl-ok'); if (z && !z.title) { z.title = 'Lizenz ansehen oder ändern'; z.setAttribute('role', 'button'); z.tabIndex = 0;
+      z.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dialogAuf(); } }); } };
+    setTimeout(titel, 300); setTimeout(titel, 1500); setTimeout(titel, 4000);
+  }
   function fussknopf() {
     if (!cfg.fuss) return;
+    if (lage && lage.status === 'frei' && !offenOhnePruefung) { lizenzBandKlick(); return; }
     var f = document.querySelector(cfg.fuss);
     if (!f) {
       /* Manche Werkzeuge rufen start() beim Parsen auf – dann steht die
@@ -1304,6 +1360,7 @@ dialog.zt-dlg.acc-dlg{width:min(980px,96vw)}
 
   global.WBTor = WBTor;
 })(window);
+/* ═══ WBTor-Ende */
 </script>
 
 <script>

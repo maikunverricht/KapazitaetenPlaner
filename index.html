@@ -26,7 +26,7 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
     var _t=localStorage.getItem("ptool_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}
     /* v3.63.0: Im Arbeitsplatz eingebettet (?im=arbeitsplatz) fuehrt dessen Dock die Ansichten -- die eigene Leiste ruht. */
     try{if(/[?&]im=arbeitsplatz(&|$)/.test(location.search)&&window.parent!==window)document.documentElement.classList.add("kp-im-rahmen");}catch(e){}</script>
-  <title>KapazitätenPlaner · Kontor</title>
+  <title>KapazitätenPlaner · Arbeitsplatz</title>
   <!-- v2.56.0: Signet als Inline-SVG-Favicon, damit die Datei eigenstaendig bleibt -->
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='2' y='3' width='11' height='2.6' rx='1.3' fill='%23111923'/><rect x='2' y='6.7' width='6' height='2.6' rx='1.3' fill='%232FA894'/><rect x='2' y='10.4' width='9.5' height='2.6' rx='1.3' fill='%234A5563'/></svg>">
   <style>
@@ -741,12 +741,51 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
      ruft über WBBeispiel.tun('laden'|'leeren') zurück. So verdeckt nichts den Inhalt. */
   var imAp = false, an0 = false, t0 = '';
   try { imAp = /[?&]im=arbeitsplatz(&|$)/.test(location.search) && window.parent !== window && !!window.parent.document; } catch (e) { imAp = false; }
+  /* Seit 21.12.2026 (Ketten-Review, Maik): eine Beispiel-Kette für alle Werkzeuge im Arbeitsplatz.
+     Steht der Arbeitsplatz im Beispiel (Gerät ohne echte Lesekopien der Kette), legt er die Beispiel-Lesekopien
+     (Issues mit L1, aktives Issue, Anforderungsbuch mit L1–L4, Schaltplan) in sessionStorage „wb-ap-beispiel“.
+     Im Reiter liest das Werkzeug sie, solange der echte Wert fehlt. Schreiben in fremde Lesekopien und Eingänge
+     bleibt im Arbeitsspeicher; die eigene Lesekopie schreibt das Werkzeug echt (erster echter Import beendet das
+     Beispiel). Nicht in KapazitätenPlaner/Zeiterfassung (Quelle der Issues), NoteOS, IdeaHub, Belegungsplan. */
+  var kette = null;
+  (function () {
+    var wz = (location.pathname.split('/')[1] || '').toLowerCase();
+    if (!imAp || /^(kapazitaetenplaner|noteos|ideahub|belegungsplan)$/.test(wz)) return;
+    var P = window.Storage && Storage.prototype; if (!P) return;
+    var oGet = P.getItem, oSet = P.setItem, oDel = P.removeItem, schatten = {}, cache = null;
+    var EIGEN = { anforderungsbuch:'wb-anforderungsbuch-data', schaltplan:'wb-schaltplan-data' }[wz] || '';
+    var EINGANG = { 'wb-anf-fn':1, 'wb-anf-neu':1, 'wb-sif-neu':1, 'wb-produktiv-zuordnung':1, 'wb-zeit-eingang':1, 'wb-wirkkette-ergebnis':1 };
+    function demo() {
+      try { var r = sessionStorage.getItem('wb-ap-beispiel'); if (!r) return null;
+        if (!cache || cache.r !== r) cache = { r:r, d:JSON.parse(r) }; return cache.d; } catch (e) { return null; }
+    }
+    function hat(d, k) { return !!d && Object.prototype.hasOwnProperty.call(d, k); }
+    function fremd(k) { var d = demo(); return !!d && k !== EIGEN && (hat(d, k) || EINGANG[k]); }
+    P.getItem = function (k) {
+      if (this === localStorage) {
+        if (Object.prototype.hasOwnProperty.call(schatten, k) && demo()) return schatten[k];
+        var echt = oGet.call(this, k), d = demo();
+        if (echt === null && hat(d, k)) return d[k];
+        return echt;
+      }
+      return oGet.call(this, k);
+    };
+    P.setItem = function (k, v) { if (this === localStorage && fremd(k)) { schatten[k] = String(v); return; } return oSet.call(this, k, v); };
+    P.removeItem = function (k) { if (this === localStorage && fremd(k)) { schatten[k] = null; return; } return oDel.call(this, k); };
+    kette = function () { return !!demo(); };
+  })();
   function melden() {
     try { window.parent.postMessage({ typ:'wb-beispiel', an:an0, text:t0, laden:typeof o.laden === 'function', leeren:typeof o.leeren === 'function' }, location.origin); } catch (e) {}
   }
   function setzen(an, opt) {
     o = opt || o || {};
     if (an && schaufenster()) an = false;
+    /* Beispiel-Kette aus dem Arbeitsplatz: immer als Beispiel kennzeichnen; „Ausblenden“ beendet sie für die Sitzung */
+    if (imAp && kette && kette() && !schaufenster()) {
+      var eig = o; an = true;
+      o = { text:'Beispiel-Issue aus dem Arbeitsplatz · ' + (eig.text || 'wird nicht gespeichert'), laden:eig.laden,
+        leeren:function () { try { sessionStorage.setItem('wb-beispiel-aus', '1'); sessionStorage.removeItem('wb-ap-beispiel'); } catch (e) {} location.reload(); } };
+    }
     if (imAp) {
       var t = an ? (o.text || '') : '';
       if (an !== an0 || t !== t0) { an0 = !!an; t0 = t; melden(); }
@@ -784,6 +823,7 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
      Prüfschlüssel der Lizenzstelle ist eingetragen.
      ══════════════════════════════════════════════════════════════ -->
 <script>
+/* ═══ WBTor-Start: WBLizenz und WBTor (Lizenzprüfung) – gleich in allen Werkzeugen ═══ */
 /* ============================================================
    WBLizenz — Lizenzbaustein für das Kontor
    ------------------------------------------------------------
@@ -1363,6 +1403,7 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
     b.type = 'button';
     b.className = cfg.fussKlasse || 'pill sm';
     b.textContent = lage && lage.status === 'frei' ? 'Lizenz' : 'Freischalten';
+    b.setAttribute('data-wb-lizenz', '');   /* im Arbeitsplatz ausgeblendet (html.im-ap) */
     b.addEventListener('click', dialogAuf);
     /* Vor den letzten Eintrag – der ist in allen Werkzeugen der Verweis
        nach draußen, und davor gehört der Lizenzknopf hin. */
@@ -1448,6 +1489,7 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
 
   global.WBTor = WBTor;
 })(window);
+/* ═══ WBTor-Ende */
 </script>
 
 <script>
@@ -1617,7 +1659,7 @@ WBTor({
 </script>
 <!-- React 18 (eingebettet) -->
 <script>
-/* ═══ WBGedaechtnis · Issue-Archiv (gemeinsam für KapazitätenPlaner und Anforderungsbuch, seit 15.12.2026) ═══
+/* ═══ WBGedaechtnis-Start · Issue-Archiv (gemeinsam für KapazitätenPlaner und Anforderungsbuch, seit 15.12.2026) ═══
    Jedes Issue, das einmal in der Planungsdatei stand, bleibt hier mit seinem
    Freitext erhalten – auch wenn es später aus dem Export fällt. IndexedDB
    „wb-gedaechtnis“, Store kv, Schlüssel issues. Nur auf diesem Gerät.
@@ -2817,7 +2859,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.78.0";
+var APP_VERSION="3.79.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -4529,7 +4571,7 @@ if(typeof window!=="undefined"){window.buildIssueIndex=buildIssueIndex;window.is
 // ein neuer ClearQuest-Import ersetzt releases und darf sie nicht verwerfen.
 // Lesekopie fuer die V-Werkzeuge: wb-kapazitaetenplaner-auftraege.
 // ════════════════════════════════════════════════════════════════════
-/* ═══ WBAblage · Auftragsordner (gemeinsam für alle Werkzeuge, seit 18.11.2026) ═══
+/* ═══ WBAblage-Start · Auftragsordner (gemeinsam für alle Werkzeuge, seit 18.11.2026) ═══
    Alle Werkzeuge liegen unter maikunverricht.github.io und teilen damit IndexedDB
    und localStorage. Die Wurzel (Netzlaufwerk oder per OneDrive synchronisierter
    SharePoint-Ordner) wird einmal gewählt; der Ordner-Zugriff liegt in der
@@ -4669,6 +4711,7 @@ if(typeof window!=="undefined"){window.buildIssueIndex=buildIssueIndex;window.is
   }
   window.WBAblage = { UNTER, kann, cfg, cfgSetzen, ordnerName, linkFuer, wurzelWaehlen, wurzel, finde, pruefen, anlegen, ablegen, geruestZip, aktiv, aktivSetzen, ordnerVon, sichern };
 })();
+/* ═══ WBAblage-Ende */
 
 var VL_KEY="ptool_vlauf";
 var VL_LESEKOPIE="wb-kapazitaetenplaner-auftraege";
@@ -17888,17 +17931,18 @@ setTimeout(function(){ var l=document.getElementById("loading"); if(l)l.remove()
       var s = S[sk]; if (!s) { el.hidden = true; return; } el.hidden = false;
       var folgt = sk !== k && !!S[k];
       if (au && s.kp && au.schritte && au.schritte[s.kp]) st = au.schritte[s.kp].status || '';
-      var w = WEITER[sk] && S[WEITER[sk]], f = FARBE[st], h = folgt ? S[k] : null, zu = folgt && s.id ? s : null;
+      /* seit 21.12.2026: ist der nächste Schritt dieses Werkzeug selbst, zeigt „weiter“ den danach */
+      var wk = WEITER[sk] === k ? WEITER[k] : WEITER[sk], w = wk && S[wk], f = FARBE[st], h = folgt ? S[k] : null, zu = folgt && s.id ? s : null;
       el.setAttribute('aria-label', (folgt ? 'Issue steht in ' : 'Prozessschritt ') + marke(s));
       var key = [k, sk, ak && ak.id, ak && ak.titel, st, w && w.name].join('|'); if (key === letzt) return; letzt = key;
       var wh = href(w), zh = href(zu);
       el.innerHTML =
         (folgt ? '<span class="wbm-is">Issue in</span>' : '')
         + '<span class="wbm-s"' + (f ? ' title="Schritt ' + esc(f[1]) + ' (KapazitätenPlaner)"' : '') + '><span class="wbm-d" style="background:' + (f ? f[0] : 'transparent') + ';' + (f ? '' : 'border:1px solid currentColor;opacity:.5') + '"></span><b>' + esc(marke(s)) + '</b></span>'
-        + '<span class="wbm-i">' + (ak && ak.id ? '<code>' + esc(ak.id) + '</code> ' + esc(ak.titel || '') + (f ? ' · ' + esc(f[1]) : '') : '<span class="wbm-k">kein aktives Issue – ' + (/[?&]im=arbeitsplatz(&|$)/.test(location.search) ? 'an der Uhr im Produktiv-Dashboard wählen' : 'im Kontor oder KapazitätenPlaner wählen') + '</span>') + '</span>'
+        + '<span class="wbm-i">' + (ak && ak.id ? '<code>' + esc(ak.id) + '</code> ' + esc(ak.titel || '') + (f ? ' · ' + esc(f[1]) : '') : '<span class="wbm-k">kein aktives Issue – ' + (/[?&]im=arbeitsplatz(&|$)/.test(location.search) ? 'an der Uhr im Produktiv-Dashboard wählen' : 'im Arbeitsplatz oder KapazitätenPlaner wählen') + '</span>') + '</span>'
         + (h ? '<span class="wbm-hier" title="Dieses Werkzeug gehört zu ' + esc(marke(h)) + '. Das Issue steht schon bzw. noch in ' + esc(marke(s)) + '.">hier: ' + esc(marke(h)) + ' · nachschlagen'
             + (zu ? (zh ? ' <a href="' + esc(zh) + '" data-wbm-zu="1">zu ' + esc(h.id && h.id === zu.id ? (zu.nr ? zu.nr + ' ' : '') + zu.name : zu.wz) + ' ↩</a>' : '') : '') + '</span>' : '')
-        + (w ? (wh ? '<a href="' + esc(wh) + '" data-wbm-weiter="' + esc(WEITER[sk]) + '">weiter: ' + esc(marke(w)) + ' →</a>' : '<span class="wbm-k">weiter: ' + esc(marke(w)) + '</span>') : '');
+        + (w ? (wh ? '<a href="' + esc(wh) + '" data-wbm-weiter="' + esc(wk) + '">weiter: ' + esc(marke(w)) + ' →</a>' : '<span class="wbm-k">weiter: ' + esc(marke(w)) + '</span>') : '');
       var a = el.querySelector('a[data-wbm-weiter]'); if (a) a.addEventListener('click', function(e){ oeffnen(w, e); });
       var b = el.querySelector('a[data-wbm-zu]'); if (b) b.addEventListener('click', function(e){ oeffnen(zu, e); });
     }
