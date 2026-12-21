@@ -13,6 +13,7 @@
 - Beispielmodus: Skript `KPB` sperrt Schreiben auf `ptool_*`/`wb-kapa*` (frei: `ptool_login_tag`, `recent_names`, `view`, `zoom`).
 - Lizenzsperre blockiert Speichern ohne Lizenz. CSP-Meta im Kopf (`connect-src`) bei neuen Zielen erweitern.
 - Workitem-Namen: „Präfix - Issue-Titel“; angezeigt wird nur das Präfix (`issueGliedern`, `issueAnzeigeTitel`, `wiPraefix`). Maik nutzt meist die Gruppierung nach Mitarbeiter.
+- „Kann starten“: `freiPruefen` merkt in `ptool_frei`, welche Workitems auf offene Vorgänger warten; sind alle closed, Briefing-Zeile und Lesekopie-Feld `frei`. Product Owner (Rolle `po`) sieht alle.
 - Vormerkungen aus `wb-produktiv-zuordnung` werden zu Workitems; Befund-Workitems „Befund SWE.x: …“ mit festen 2 h.
 - SWE.4–6 bleiben offen, solange L4/L3/L2 des Issues ohne Test sind (liest `wb-testcasemanager-data`).
 - Globale Regel `button{min-height:24px}` in `zeit.html`: Knöpfe in Flex-Spalten brauchen `flex-shrink:0`.
