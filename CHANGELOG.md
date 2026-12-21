@@ -2,6 +2,10 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.78.0
+
+- Testschritte je Issue: SWE.4, SWE.5 und SWE.6 zählen jetzt auch die L4, L3 und L2 des Issues ohne Test ihrer Ebene („· 2 L4 ohne Test“). Solange eine fehlt, bleibt der Schritt offen, auch wenn alle vorhandenen Tests bestanden sind. Der TestcaseManager wählt dazu das aktive Issue als Auswahl und belegt neue Testfälle aus Anforderung und Datenblatt vor (Maik).
+
 ## v3.77.0
 
 - Befund als Workitem: Anforderungsbuch und TestcaseManager haben am Befund (Lücke, fehlgeschlagener Test) den Knopf „⚑“ mit „Als Notiz“ oder „Als Workitem“. „Als Workitem“ merkt in `wb-produktiv-zuordnung` einen Eintrag mit `befund` vor; der Planer legt daraus ein eigenes Workitem „Befund SWE.x: …“ am Issue an (fester Aufwand 2 h, verteilt den Schritt nicht um, Verweis auf die Stelle in `befund`). ClearQuest-Workitems ersetzen Befund-Workitems nicht (Maik).

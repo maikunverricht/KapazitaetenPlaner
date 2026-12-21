@@ -2817,7 +2817,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.77.0";
+var APP_VERSION="3.78.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -4972,10 +4972,12 @@ function vlErgebnisse(iid){
   if(tc&&Array.isArray(tc.tests)&&Object.keys(ids).length){
     [["SWE.4","kom"],["SWE.5","cl"],["SWE.6","sys"]].forEach(function(z){
       var t=tc.tests.filter(function(x){return x.ebene===z[1]&&(x.reqs||[]).some(function(r){return ids[r];});});
-      if(!t.length)return;
+      // v3.78.0 (Maik): jede L4/L3/L2 des Issues braucht einen Test ihrer Ebene, sonst bleibt SWE.4/5/6 offen
+      var eb={kom:4,cl:3,sys:2}[z[1]],ohne=au?(au.reqs||[]).filter(function(r){return r.ebene===eb&&!tc.tests.some(function(x){return x.ebene===z[1]&&(x.reqs||[]).indexOf(r.id)>=0;});}).length:0;
+      if(!t.length&&!ohne)return;
       var ok=t.filter(function(x){return x.res==="pass";}).length,f=t.filter(function(x){return x.res==="fail";}).length;
-      out[z[0]]="Tests "+ok+"/"+t.length+(f?" \u00b7 "+f+" \u2717":"");
-      (out._t=out._t||{})[z[0]]={n:t.length,ok:ok,f:f}; // v3.16.0
+      out[z[0]]=[t.length?"Tests "+ok+"/"+t.length+(f?" \u00b7 "+f+" \u2717":""):"",ohne?ohne+" L"+eb+" ohne Test":""].filter(Boolean).join(" \u00b7 ");
+      (out._t=out._t||{})[z[0]]={n:t.length,ok:ok,f:f,ohne:ohne}; // v3.16.0, ohne seit v3.78.0
     });
   }
   return out;
@@ -5028,9 +5030,9 @@ function vlLesekopie(vl,idx,rels,emps,angemeldet,rollen){
       var erg=vlErgebnisse(iid),sp=erg._s,z1=sch["SWE.1"];
       if(sp&&z1){z1.testfaelle={n:sp.n,mit:sp.mit};if(z1.status==="closed"&&sp.mit<sp.n)z1.status="started";}
       ["SWE.4","SWE.5","SWE.6"].forEach(function(k){var t=tst[k],z=sch[k];if(!t||!z)return;
-        z.tests={n:t.n,bestanden:t.ok,fehler:t.f};
+        z.tests={n:t.n,bestanden:t.ok,fehler:t.f,ohne:t.ohne||0};
         if(t.f>0)z.status="blocked";
-        else if(z.status==="closed"&&t.ok<t.n)z.status="started";});
+        else if(z.status==="closed"&&(t.ok<t.n||t.ohne))z.status="started";});
       // ClearQuest-Workitems des Issues (ohne die eigenen V-Workitems)
       var cq=(x.wis||[]).filter(function(id){return !(a.wis&&a.wis[id]);}).map(function(id){return pk[id];}).filter(Boolean);
       cq.forEach(function(p){dabei(nameById[p.employee]);});
