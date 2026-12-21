@@ -2,6 +2,10 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.80.0
+
+- Kann starten: Sind alle Vorgänger eines Workitems closed (erst bei closed, nicht schon im Review), steht im Briefing oben eine grüne Zeile „Kann starten: … — Vorgänger … ist closed seit …“ mit „Auf die Uhr“. Gemeldet wird nur der Wechsel (das Workitem hat vorher gewartet), Zustand in `ptool_frei`. Die Zeile bleibt, bis Zeit auf dem Workitem läuft oder gebucht ist, es started/closed ist oder wieder wartet. Eigene Workitems sieht jeder, der Product Owner (Rolle „po“) alle mit Namen, damit er mit den Kollegen sprechen kann. Die Lesekopie `wb-kapazitaetenplaner-auftraege` trägt die Liste als `frei` (`[{id,titel,ma,issue,k,seit,vorg:[{id,titel,ma}]}]`) für den Arbeitsplatz. Beispieldaten: „E-Mail Service“ ist closed, „Push UI“ kann starten (Maik).
+
 ## v3.79.0
 
 - Ketten-Review: Prozessleiste (WBMarke) zeigt „weiter“ nicht mehr auf das Werkzeug, in dem man gerade ist, und sagt ohne aktives Issue „im Arbeitsplatz oder KapazitätenPlaner wählen“ statt „im Kontor …“. Fenstertitel „… · Arbeitsplatz“. Gemeinsame Blöcke wie in allen Werkzeugen: WBBeispiel kennt die Beispiel-Kette des Arbeitsplatzes (der Planer selbst bleibt davon ausgenommen), WBTor/WBLizenz, WBAblage und WBGedaechtnis tragen Start/Ende-Marker; die Zeiterfassung bekommt den aktuellen WBTor-Stand („Lizenziert für …“ öffnet den Dialog) (Maik).

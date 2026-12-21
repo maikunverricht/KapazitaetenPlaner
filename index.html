@@ -2595,7 +2595,7 @@ var DEMO_RELEASES = [
       { id:"p8",  title:"QA Reports",    employee:"e3", start:"2026-04-14", end:"2026-04-25", hours:80, remainingHours:80, dependencies:["p6","p7"] },
     ]},
     { id:"c4", name:"Benachrichtigungen", packages:[
-      { id:"p9",  title:"E-Mail Service",   employee:"e2", start:"2026-04-28", end:"2026-05-09", hours:80, remainingHours:80, dependencies:[] },
+      { id:"p9",  title:"E-Mail Service",   employee:"e2", start:"2026-04-28", end:"2026-05-09", hours:80, remainingHours:0, dependencies:[], lcs:"closed" }, // v3.80.0: Vorgaenger fertig -> Push UI "kann starten"
       { id:"p10", title:"Push UI",          employee:"e1", start:"2026-05-05", end:"2026-05-16", hours:80, remainingHours:80, dependencies:["p9"] },
       { id:"p11", title:"Integration Test", employee:"e3", start:"2026-05-12", end:"2026-05-23", hours:80, remainingHours:80, dependencies:["p8","p10"] },
     ]},
@@ -2859,7 +2859,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.79.0";
+var APP_VERSION="3.80.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -6065,6 +6065,24 @@ function buildBriefing(o){
   var open=all.filter(function(p){return p.employee===me.id&&p.lcs!=="closed";});
   open.forEach(function(p){out.pkgs[p.id]=p;});
   var mine=open.filter(function(p){return countsForEffort(p)&&rem(p)>0;});
+  // v3.80.0 (Maik): Kann starten -- eigene Workitems; der Product Owner sieht alle
+  // (mit Namen), damit er mit den Kollegen sprechen kann. Eigene zuerst.
+  if(o.frei){
+    var geb=o.gebucht||function(){return false;},nmE={};
+    (o.employees||[]).forEach(function(e){if(e)nmE[e.id]=e.name;});
+    Object.keys(o.frei).map(function(id){return {p:byId[id],f:o.frei[id]};})
+      .filter(function(x){return x.p&&(x.p.employee===me.id||o.po)&&!geb(x.p.id,x.f.seit);})
+      .sort(function(a,b){return ((b.p.employee===me.id)-(a.p.employee===me.id))||(String(a.p.start)<String(b.p.start)?-1:1);})
+      .slice(0,8).forEach(function(x){
+        var eigen=x.p.employee===me.id,v=(x.f.vorg||[]).map(function(d){return byId[d];}).filter(Boolean);
+        out.pkgs[x.p.id]=x.p;
+        I.push({k:"frei-"+x.p.id,sev:"ok",go:{t:"wi",id:String(x.p.id)},text:"Kann starten:",wis:[ref(x.p,"")],
+          uhr:eigen?{id:String(x.p.id),titel:x.p.title||String(x.p.id),iid:x.p._vIss||""}:null,
+          after:(eigen?"":" ("+(nmE[x.p.employee]||"ohne Bearbeiter")+")")+" — Vorgänger "+
+            (v.length?v.map(function(d){return d.id+(d.employee&&d.employee!==me.id?" ("+(nmE[d.employee]||"Kollege")+")":"");}).join(", "):"")+
+            (v.length>1?" sind":" ist")+" closed"+(x.f.seit?" seit "+brWdDay(x.f.seit):"")+"."});
+      });
+  }
   var hpd=dailyCapacity(me),absMe=(o.absMap&&o.absMap[me.id])||{};
   function netH(from,to){
     var d=localDay(from),e=localDay(to),h=0,g=0;
@@ -6257,6 +6275,11 @@ function BriefingList(p){
         it.text?React.createElement("span",{style:{marginRight:6}},it.text):null,
         (it.wis||[]).map(chip),
         it.after?React.createElement("span",null,it.after):null,
+        it.uhr&&p.onUhr?React.createElement("div",{style:{marginTop:6}},
+          React.createElement("button",{type:"button","data-frei-uhr":it.uhr.id,
+            onClick:function(e){e.stopPropagation();p.onUhr(it.uhr);},
+            style:{padding:"5px 12px",borderRadius:"var(--r-md)",border:"none",background:A.green,color:"#062317",
+              fontSize:"var(--fs-sm)",fontWeight:700,cursor:"pointer"}},"Auf die Uhr")):null,
         isData?React.createElement("div",{style:{marginTop:6}},
           React.createElement("button",{type:"button","data-import-now":"1",
             onClick:function(e){e.stopPropagation();go({t:"import"});},
@@ -6331,7 +6354,7 @@ function BriefingOverlay(p){
         React.createElement("div",{style:{fontSize:"var(--fs-md)",color:A.textMid,marginTop:2}},
           b.me?"Das steht an — ein Tipp auf eine Zeile führt hin.":"Bevor es losgeht:")),
       React.createElement("div",{style:{flex:1,minHeight:0,overflowY:"auto",padding:"4px 22px 6px"}},
-        React.createElement(BriefingList,{b:b,onGo:p.onGo,canGo:p.canGo})),
+        React.createElement(BriefingList,{b:b,onGo:p.onGo,canGo:p.canGo,onUhr:p.onUhr})),
       React.createElement("div",{style:{flexShrink:0,display:"flex",alignItems:"center",gap:10,flexWrap:"wrap",
         padding:"12px 22px 18px",borderTop:"1px solid "+A.border}},
         React.createElement("div",{style:{flex:"1 1 160px",minWidth:0,fontSize:"var(--fs-xs)",color:A.textLight}},
@@ -6362,6 +6385,52 @@ function BriefingOverlay(p){
 //   Alle Daten    -> alle eingeblendeten Mitarbeiter (Filter "ausgeblendet"
 //                    wirkt), mit Namen.
 // ══════════════════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════════════════
+// v3.80.0 (Maik) — KANN STARTEN: Nachfolge-Workitem meldet sich
+// Ein Workitem ist "frei", sobald ALLE seine Vorgaenger closed sind (erst bei
+// closed, nicht schon im Review) und es selbst noch nicht begonnen ist. Gemeldet
+// wird nur der Wechsel: Das Workitem muss vorher auf einen offenen Vorgaenger
+// gewartet haben (w). So meldet der erste Start nach dem Update nichts Altes.
+// Zustand ptool_frei = {w:{id:1} wartet, r:{id:{seit,vorg:[ids]}} frei}.
+// Die Meldung bleibt, bis das Workitem started/closed ist, wieder wartet oder
+// Zeit darauf laeuft bzw. seit dem Tag gebucht ist (freiGebucht).
+// seed=true (nur Beispielbetrieb): jedes Workitem mit Vorgaengern gilt als
+// vorher wartend, damit die Meldung ohne zweiten Import zu sehen ist.
+// ══════════════════════════════════════════════════════════════════════
+var FREI_KEY="ptool_frei";
+function freiPruefen(rels,alt,heute,seed){
+  alt=alt||{};var w0=alt.w||{},r0=alt.r||{},P={},n=0;
+  function lc(p){return String(p&&p.lcs||"").toLowerCase();}
+  (rels||[]).forEach(function(r){if(!r)return;
+    (r.directPackages||[]).forEach(function(p){if(p&&p.id!=null){P[String(p.id)]=p;n++;}});
+    (r.components||[]).forEach(function(c){(c&&c.packages||[]).forEach(function(p){if(p&&p.id!=null){P[String(p.id)]=p;n++;}});});});
+  if(!n)return alt; // leerer Stand (Laden, Leeren): nichts vergessen
+  var w={},r={};
+  Object.keys(P).forEach(function(id){
+    var p=P[id],l=lc(p);
+    if(l==="closed"||l==="canceled")return;
+    var deps=(p.dependencies||[]).map(String).filter(function(d){return d!==id&&P[d];});
+    if(!deps.length)return;
+    if(deps.some(function(d){return lc(P[d])!=="closed";})){w[id]=1;return;}
+    if(l==="started")return;
+    if(r0[id])r[id]=r0[id];
+    else if(w0[id]||seed)r[id]={seit:heute,vorg:deps};
+  });
+  return {w:w,r:r};
+}
+// Laeuft oder lief seit dem Freiwerden Zeit auf dem Workitem? Dann ist es begonnen.
+function freiGebucht(){
+  var e=[],act=null,ein=[];
+  try{e=JSON.parse(localStorage.getItem("ptool_time_entries")||"[]")||[];}catch(x){}
+  try{act=JSON.parse(localStorage.getItem("ptool_time_active")||"null");}catch(x){}
+  try{ein=JSON.parse(localStorage.getItem("wb-zeit-eingang")||"[]")||[];}catch(x){}
+  return function(id,seit){
+    id=String(id);seit=String(seit||"");
+    if(act&&act.wiId!=null&&String(act.wiId)===id)return true;
+    if(Array.isArray(e)&&e.some(function(x){return x&&x.wiId!=null&&String(x.wiId)===id&&String(x.date||"")>=seit;}))return true;
+    return Array.isArray(ein)&&ein.some(function(x){return x&&x.start&&x.wiId!=null&&String(x.wiId)===id&&String(x.zeit||"").slice(0,10)>=seit;});
+  };
+}
 var IMPORT_DIFF_KEY="ptool_import_diff";
 function idFlat(rels,emps){
   var nm={},out=[];
@@ -7386,6 +7455,22 @@ function Planungstool(){
   // Vergleichs; gefiltert wird bei der Anzeige (impView).
   var s_impDiff=useState(function(){var v=lsLoad(IMPORT_DIFF_KEY,null);return (v&&typeof v==="object"&&Array.isArray(v.rows))?v:null;});
   var impDiff=s_impDiff[0],setImpDiff=s_impDiff[1];
+  // v3.80.0 (Maik): Kann starten -- Zustand der Nachfolge-Workitems (freiPruefen).
+  // Im Beispielbetrieb sperrt KPB das Schreiben; der Zustand lebt dann nur im Speicher.
+  var s_frei=useState(function(){var v=lsLoad(FREI_KEY,null);return (v&&typeof v==="object"&&v.w)?v:null;});
+  var freiSt=s_frei[0],setFreiSt=s_frei[1];
+  useEffect(function(){
+    var demo=!!(window.KPB&&KPB.an());
+    var n=freiPruefen(releases,freiSt||{},dateStr(new Date()),demo&&!freiSt);
+    if(JSON.stringify(n)===JSON.stringify(freiSt))return;
+    setFreiSt(n);
+    if(!demo){try{localStorage.setItem(FREI_KEY,JSON.stringify(n));}catch(e){}}
+  },[releases]);
+  var s_zeitTick=useState(0),zeitTick=s_zeitTick[0];
+  useEffect(function(){
+    function h(e){if(!e.key||/^ptool_time_|^wb-zeit-eingang$/.test(e.key))s_zeitTick[1](function(x){return x+1;});}
+    window.addEventListener("storage",h);return function(){window.removeEventListener("storage",h);};
+  },[]);
   var s_impOpen=useState(false); var impOpen=s_impOpen[0],setImpOpen=s_impOpen[1];
 
 
@@ -7663,10 +7748,24 @@ function Planungstool(){
           Object.keys(m).forEach(function(k){if(k>=von&&k<=bis&&m[k]!=="feiertag")o[k]=m[k];});abw[e.name]=o;});
         lk.zeit={wis:zw,abw:abw,ft:ft.sort(),land:((BUNDESLAENDER.filter(function(b){return b.key===holCfg.land;})[0]||{}).name)||""};
       }catch(e){}
+      // v3.80.0 (Maik): Kann starten -- frei gewordene Nachfolge-Workitems fuer den Arbeitsplatz
+      // [{id,titel,ma,issue,k,seit,vorg:[{id,titel,ma}]}]; gefiltert (eigene / Product Owner) wird dort.
+      try{
+        var fr=(freiSt&&freiSt.r)||{},nmF={},pF={},geb=freiGebucht();(employees||[]).forEach(function(e){if(e)nmF[e.id]=e.name;});
+        (releases||[]).forEach(function(r){if(!r)return;(r.directPackages||[]).forEach(function(p){if(p)pF[String(p.id)]=p;});
+          (r.components||[]).forEach(function(c){(c&&c.packages||[]).forEach(function(p){if(p)pF[String(p.id)]=p;});});});
+        var issOf={},kOf={};
+        Object.keys(issueIdxRaw||{}).forEach(function(iid){((issueIdxRaw[iid]||{}).wis||[]).forEach(function(w){var k=String(typeof w==="string"?w:(w&&w.id));if(!issOf[k])issOf[k]=iid;});});
+        Object.keys((vlauf&&vlauf.auftraege)||{}).forEach(function(iid){var a=vlauf.auftraege[iid]||{};
+          Object.keys(a.cq||{}).forEach(function(id){kOf[id]=a.cq[id];issOf[id]=issOf[id]||iid;});});
+        lk.frei=Object.keys(fr).filter(function(id){return pF[id]&&!geb(id,fr[id].seit);}).map(function(id){var p=pF[id];
+          return {id:id,titel:p.title||id,ma:nmF[p.employee]||"",issue:p._vIss||issOf[id]||"",k:p._vStep||kOf[id]||"",seit:fr[id].seit||"",
+            vorg:(fr[id].vorg||[]).map(function(d){var q=pF[d];return q?{id:String(q.id),titel:q.title||"",ma:nmF[q.employee]||""}:null;}).filter(Boolean)};});
+      }catch(e){}
       try{localStorage.setItem(VL_LESEKOPIE,JSON.stringify(lk));}catch(e){}
     },400);
     return function(){clearTimeout(t);};
-  },[vlauf,issueIdxRaw,releases,employees,selfEmp,flowAus,rollenMa,absences,holidayMap,holCfg,customColors]);
+  },[vlauf,issueIdxRaw,releases,employees,selfEmp,flowAus,rollenMa,absences,holidayMap,holCfg,customColors,freiSt,zeitTick]);
   // v2.75.1: NUR die erweiterte Ansicht oeffnet fremde Daten. Ohne erkannten
   // Mitarbeiter bleibt die personenbezogene Sicht leer -- vorher war sie
   // vollstaendig, was den Schutz mit einem Klick aushebelte.
@@ -8094,8 +8193,33 @@ function Planungstool(){
     return buildBriefing({today:briefToday,me:selfEmp,named:!!dashUser,releases:activeReleases,
       analysis:analysis,loadMap:loadMap,absMap:absenceMap,absences:absences,holidayMap:holidayMap,
       lastImport:lastImport,canSeeAll:canSeeAll,employees:employees,issueIdx:issueIdx,
-      scenName:activeScen?(activeScen.name||"Szenario"):""});
-  },[briefToday,dashUser,selfEmp,activeReleases,analysis,loadMap,absenceMap,absences,holidayMap,lastImport,canSeeAll,employees,activeScen,issueIdx]);
+      scenName:activeScen?(activeScen.name||"Szenario"):"",
+      // v3.80.0: Kann starten; Product Owner (Rolle "po") sieht alle
+      frei:freiSt&&freiSt.r,gebucht:freiGebucht(),
+      po:!!(selfEmp&&(rollenMa[selfEmp.name]||[]).indexOf("po")>=0)});
+  },[briefToday,dashUser,selfEmp,activeReleases,analysis,loadMap,absenceMap,absences,holidayMap,lastImport,canSeeAll,employees,activeScen,issueIdx,freiSt,zeitTick,rollenMa]);
+  // v3.80.0: "Auf die Uhr" -- startet die Zeit auf dem Workitem (im Arbeitsplatz ueber dessen Uhr)
+  function freiUhr(u){
+    var iid=u.iid;
+    if(!iid)Object.keys(issueIdx||{}).some(function(k){var x=issueIdx[k];
+      if((x&&x.wis||[]).some(function(w){return String(typeof w==="string"?w:(w&&w.id))===u.id;})){iid=k;return true;}return false;});
+    var Z=null;
+    try{Z=(window.parent&&window.parent!==window&&window.parent.WBZeit&&window.parent.WBZeit.starten)?window.parent.WBZeit:null;}catch(e){}
+    if(!Z&&window.WBZeit&&WBZeit.starten)Z=WBZeit;
+    if(Z){try{Z.starten({id:iid||"",wi:u.id,titel:u.titel},"KapazitätenPlaner");}catch(e){}}
+    else{ // allein geoeffnet: wie WBZeit.starten direkt in den Eingang der Zeiterfassung
+      try{
+        var L=JSON.parse(localStorage.getItem("wb-zeit-eingang")||"[]");if(!Array.isArray(L))L=[];
+        var act=JSON.parse(localStorage.getItem("ptool_time_active")||"null"),sg=act&&Array.isArray(act.segments)?act.segments:[];
+        var mk=function(x){return Object.assign({id:"zl"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),w:"KapazitätenPlaner",von:"KapazitätenPlaner",zeit:new Date().toISOString()},x);};
+        if(sg.length&&sg[sg.length-1].to==null)L.push(mk({art:"Arbeit",stop:true}));
+        L.push(mk({art:"Arbeit",auftrag:iid||"",wiId:u.id,start:true}));
+        localStorage.setItem("wb-zeit-eingang",JSON.stringify(L.slice(-80)));
+        try{var bc=new BroadcastChannel("werkbank");bc.postMessage({thema:"zeit",von:"zeit",zeit:Date.now()});bc.close();}catch(e2){}
+      }catch(e){}
+    }
+    s_zeitTick[1](function(x){return x+1;});
+  }
   function briefCanGo(g){return !!g&&(g.t!=="view"||viewAllowed(g.v));}
   function briefGo(g){
     if(!briefCanGo(g))return;
@@ -12643,7 +12767,7 @@ function Planungstool(){
         // v2.98.0: Briefing -- dieselbe Liste wie das Fenster nach der Anmeldung.
         Card({tag:"M0",title:"Heute · "+brWdDay(todayStr),wide:true},
           briefing&&briefing.board?React.createElement(HeuteBoard,{b:briefing,onGo:briefGo,ohne:{faellig:1}}):null,
-          React.createElement(BriefingList,{b:briefing,onGo:briefGo,canGo:briefCanGo,
+          React.createElement(BriefingList,{b:briefing,onGo:briefGo,canGo:briefCanGo,onUhr:freiUhr,
             ohne:briefing&&briefing.board?{ueber:1,start:1,faellig:1,bc:1,block:1,bald:1}:{bc:1,block:1,faellig:1,bald:1},ohneStats:!!(briefing&&briefing.board)}),  /* v3.21.1: BC-Status nur in M6 */
           // v2.99.0: Aenderungen des letzten Imports, bis zum naechsten Import
           impView&&React.createElement("div",{"data-imp-tile":"1",style:{marginTop:12,paddingTop:10,borderTop:"1px solid "+A.border}},
@@ -17568,7 +17692,7 @@ function Planungstool(){
     // v2.98.0: Briefing-Fenster (ersetzt die Import-Erinnerung).
     briefOpen&&briefing&&React.createElement(BriefingOverlay,{b:briefing,
       greet:"Moin, "+String(selfEmp?selfEmp.name:(dashUser||"")).split(" ")[0],
-      onGo:briefGo,canGo:briefCanGo,onClose:function(){setBriefOpen(false);}}),
+      onGo:briefGo,canGo:briefCanGo,onUhr:function(u){setBriefOpen(false);freiUhr(u);},onClose:function(){setBriefOpen(false);}}),
     // v2.99.0: Import-Briefing direkt nach dem Laden neuer Daten.
     impOpen&&impView&&React.createElement(ImportBriefOverlay,{v:impView,onWi:impGo,canWi:impCanWi,
       onClose:function(){setImpOpen(false);}}),
