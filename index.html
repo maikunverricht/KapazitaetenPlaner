@@ -25,7 +25,11 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
   <script>try{if(localStorage.getItem("ptool_fx")==="off")document.documentElement.setAttribute("data-fx","off");
     var _t=localStorage.getItem("ptool_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}
     /* v3.63.0: Im Arbeitsplatz eingebettet (?im=arbeitsplatz) fuehrt dessen Dock die Ansichten -- die eigene Leiste ruht. */
-    try{if(/[?&]im=arbeitsplatz(&|$)/.test(location.search)&&window.parent!==window)document.documentElement.classList.add("kp-im-rahmen");}catch(e){}</script>
+    try{if(/[?&]im=arbeitsplatz(&|$)/.test(location.search)&&window.parent!==window){document.documentElement.classList.add("kp-im-rahmen");
+      /* v3.81.0: Im Arbeitsplatz fuehrt dessen Hell/Dunkel (wb-cockpit-theme/wb-theme) -- sonst stuende ein heller Kasten im dunklen Arbeitsplatz.
+         Nur anzeigen, ptool_theme bleibt fuer den Alleinbetrieb unberuehrt. */
+      var _a=localStorage.getItem("wb-cockpit-theme")||localStorage.getItem("wb-theme");if(_a==="dark"||_a==="light")document.documentElement.setAttribute("data-theme",_a);
+      addEventListener("storage",function(e){if((e.key==="wb-theme"||e.key==="wb-cockpit-theme")&&(e.newValue==="light"||e.newValue==="dark"))document.documentElement.setAttribute("data-theme",e.newValue);});}}catch(e){}</script>
   <title>KapazitätenPlaner · Arbeitsplatz</title>
   <!-- v2.56.0: Signet als Inline-SVG-Favicon, damit die Datei eigenstaendig bleibt -->
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='2' y='3' width='11' height='2.6' rx='1.3' fill='%23111923'/><rect x='2' y='6.7' width='6' height='2.6' rx='1.3' fill='%232FA894'/><rect x='2' y='10.4' width='9.5' height='2.6' rx='1.3' fill='%234A5563'/></svg>">
@@ -525,6 +529,10 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
        Mehr bleiben erreichbar: die Blase "Filter & Daten" holt die Leiste als Tafel herein. */
     html.kp-im-rahmen #sidebar,html.kp-im-rahmen .wb-scrim,html.kp-im-rahmen .wb-dock,html.kp-im-rahmen [data-side-toggle]{display:none !important;}
     html.kp-im-rahmen #main-scroll{padding-bottom:0;}
+    /* Seit 21.12.2026 (Maik: „immer noch ein Rahmen“): im Arbeitsplatz kein eigener Hintergrund -- Verlauf, Lichtfelder und Koernung
+       malt dort der Arbeitsplatz, sonst zeichnet sich der Fensterrand als Rahmen ab. */
+    html.kp-im-rahmen,html.kp-im-rahmen body{background:transparent !important;}
+    html.kp-im-rahmen .wb-bg,html.kp-im-rahmen .wb-grain{display:none !important;}
     /* v3.68.0: Eingebettet liegt "Daten" im Plandaten-Kopf des Arbeitsplatzes, nicht in der Tafel. */
     html.kp-im-rahmen [data-foot-import]{display:none !important;}
     /* v3.68.0: Rohdaten, Architektur, Anforderungen, Testfaelle stehen eingebettet im Wasserfeld; "\u22ef" behaelt Effekte, Thema, Drucken. */
@@ -2859,7 +2867,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.80.0";
+var APP_VERSION="3.81.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
