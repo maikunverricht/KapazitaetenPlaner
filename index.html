@@ -1593,6 +1593,7 @@ WBTor({
     "ptool_flow_lanes",
     "ptool_flow_wip",
     "ptool_flow_wunsch",
+    "ptool_flow_wistatus",
     "ptool_employees",
     "ptool_releases",
     "ptool_absences",
@@ -2251,6 +2252,23 @@ var FLOW_COL_MIN=60,FLOW_COL_MAX=600;
 // sie ist nicht ausblendbar und nicht verschiebbar. Ihre Breite wird
 // trotzdem gemerkt, deshalb ein eigenes Feld statt eines Eintrags in w.
 var FLOW_LABEL_W_DEF=240;
+// v3.82.0 (Maik): Workitems eines Issues als Kanban. Spalten = Workitem-Status.
+var FLOW_KB=[{k:"new",n:"Offen"},{k:"started",n:"In Arbeit"},{k:"blocked",n:"Blockiert"},{k:"closed",n:"Erledigt"}];
+function flowKbSpalte(lcs){
+  var l=String(lcs||"").toLowerCase().trim();
+  if(l==="closed"||l==="canceled"||l==="cancelled"||l==="done"||l==="resolved")return "closed";
+  if(/block|hold|wait|warte/.test(l))return "blocked";
+  if(l==="started"||/progress|arbeit|active|work/.test(l))return "started";
+  return "new";
+}
+// Schritt eines Workitems: V-Workitem (_vStep), im Ablauf zugeordnet (a.cq) oder aus dem Namen ("SWE1_…", "SWE.3 - …").
+function flowWiSchritt(p,a){
+  if(!p)return "";
+  if(p._vStep)return p._vStep;
+  if(a&&a.cq&&a.cq[p.id])return a.cq[p.id];
+  var m=String(p.title||"").match(/SWE[\s._-]*([1-6])/i);
+  return m?"SWE."+m[1]:"";
+}
 var FLOW_OTHERS="Kollegen"; // v2.93.0: Sammelname fuer fremde Entwickler im Flow (gesperrt)
 // Robust gegen alte/kaputte Stände: unbekannte Keys fliegen raus, neue
 // Spalten werden hinten angehaengt, Breiten werden geklemmt.
@@ -2587,12 +2605,12 @@ var DEMO_ABSENCES = [
 var DEMO_RELEASES = [
   { id:"r1", name:"Release 1.0", dueDate:"2026-04-30", color:PKG_COLORS[0], components:[
     { id:"c1", name:"Login Modul", packages:[
-      { id:"p1", title:"UI Design",    employee:"e1", start:"2026-03-03", end:"2026-03-14", hours:80, remainingHours:24,  dependencies:[] },
+      { id:"p1", title:"UI Design",    employee:"e1", start:"2026-03-03", end:"2026-03-14", hours:80, remainingHours:24,  dependencies:[], lcs:"started" }, // v3.82.0: Flow-Kanban "In Arbeit"
       { id:"p2", title:"Auth Backend", employee:"e2", start:"2026-03-10", end:"2026-03-24", hours:88, remainingHours:88, dependencies:[] },
       { id:"p3", title:"Testing",      employee:"e3", start:"2026-03-24", end:"2026-04-04", hours:80, remainingHours:80, dependencies:["p1","p2"] },
     ]},
     { id:"c2", name:"Dashboard", packages:[
-      { id:"p4", title:"Charts UI", employee:"e1", start:"2026-03-17", end:"2026-03-28", hours:80, remainingHours:56,  dependencies:[] },
+      { id:"p4", title:"Charts UI", employee:"e1", start:"2026-03-17", end:"2026-03-28", hours:80, remainingHours:56,  dependencies:[], lcs:"started" }, // v3.82.0: Flow-Kanban "In Arbeit"
       { id:"p5", title:"Data API",  employee:"e2", start:"2026-03-24", end:"2026-04-07", hours:88, remainingHours:88, dependencies:[] },
     ]},
   ]},
@@ -2867,7 +2885,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.81.0";
+var APP_VERSION="3.82.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -6908,6 +6926,11 @@ function Planungstool(){
   },[]);
   var releases=useMemo(function(){return vlMerge(releasesRaw,vlauf,issueIdxRaw,employees);},[releasesRaw,vlauf,issueIdxRaw,employees]);
   var issueIdx=useMemo(function(){return vlIndex(issueIdxRaw,vlauf);},[issueIdxRaw,vlauf]);
+  // v3.82.0: Flow mit Beispieldaten -- derselbe kleine Issue-Index wie im Konsistenz-Check.
+  var flowIdx=useMemo(function(){
+    var leer=!(issueIdx&&Object.keys(issueIdx).length);
+    return leer&&window.KPB&&KPB.an()?vlIndex(kcDemoIndex(releasesRaw),vlauf):issueIdx;
+  },[issueIdx,releasesRaw,vlauf]);
   var vlRef=useRef({});
   vlRef.current={raw:releasesRaw,vl:vlauf,idx:issueIdxRaw,emps:employees};
   // v3.4.3: gibt es die Auftragsordner noch? (nur mit freigegebener Wurzel, fragt nicht nach Rechten)
@@ -7353,6 +7376,28 @@ function Planungstool(){
   useEffect(function(){try{localStorage.setItem("ptool_flow_lanes",JSON.stringify(laneOverrides));}catch(e){}},[laneOverrides]);
   useEffect(function(){try{localStorage.setItem("ptool_flow_wip",JSON.stringify(wipLimits));}catch(e){}},[wipLimits]);
   useEffect(function(){try{localStorage.setItem("ptool_flow_wunsch",JSON.stringify(flowWunsch));}catch(e){}},[flowWunsch]);
+  // v3.82.0 (Maik): Workitem-Status im Flow-Kanban per Ziehen. Gilt nur im Planer, bis
+  // ClearQuest denselben Status meldet -- dann faellt der Eintrag beim Import von selbst weg.
+  // Form: {wid:{lcs:"started",cq:"new",zeit:ISO}}; cq = Status laut ClearQuest beim Ziehen.
+  // Rueckmeldung an ClearQuest gibt es noch nicht; die Liste ist dafuer vorgesehen (Kopieren).
+  var s_flowWiSt=useState(function(){
+    var v=flowStore("ptool_flow_wistatus","Flow-Workitemstatus");
+    if(window.KPB&&KPB.an()&&!Object.keys(v).length)v={p5:{lcs:"blocked",cq:"new",zeit:""}}; // Beispiel, nie gespeichert
+    return v;
+  }); var flowWiSt=s_flowWiSt[0],setFlowWiSt=s_flowWiSt[1];
+  useEffect(function(){try{localStorage.setItem("ptool_flow_wistatus",JSON.stringify(flowWiSt));}catch(e){}},[flowWiSt]);
+  // Nach jedem Import: meldet ClearQuest den Status aus dem Planer, ist er angekommen.
+  useEffect(function(){
+    var ids=Object.keys(flowWiSt||{});if(!ids.length)return;
+    var P={},n=0;
+    (releasesRaw||[]).forEach(function(r){if(!r)return;
+      (r.directPackages||[]).forEach(function(p){if(p&&p.id!=null){P[String(p.id)]=p;n++;}});
+      (r.components||[]).forEach(function(c){(c&&c.packages||[]).forEach(function(p){if(p&&p.id!=null){P[String(p.id)]=p;n++;}});});});
+    if(!n)return; // leerer Stand (Laden, Leeren): nichts vergessen
+    var weg=ids.filter(function(id){var p=P[id];return !p||flowKbSpalte(p.lcs)===flowWiSt[id].lcs;});
+    if(!weg.length)return;
+    setFlowWiSt(function(prev){var x=Object.assign({},prev);weg.forEach(function(id){delete x[id];});return x;});
+  },[releasesRaw]);
   var s_wipEdit=useState(null); var wipEdit=s_wipEdit[0],setWipEdit=s_wipEdit[1];
   var s_umplMode=useState("karten"); var umplMode=s_umplMode[0],setUmplMode=s_umplMode[1];
   // v2.43.0: eigener MA-Filter der Umplanung, unabhaengig vom Team-Filter links
@@ -7493,7 +7538,7 @@ function Planungstool(){
   stateRef.current={view:view,zoom:zoom,hiddenRel:hiddenRel,hiddenEmp:hiddenEmp,
     rangeStart:rangeStart,rangeEnd:rangeEnd,releases:releases,employees:employees,
     rawData:rawData,absences:absences,customColors:customColors,manualBlockers:manualBlockers,prioOrder:prioOrder,laneOverrides:laneOverrides,wipLimits:wipLimits,
-    cqUrl:cqUrl,timeEntries:timeEntries,accounts:accounts,holCfg:holCfg,scenarios:scenarios,issueIdx:issueIdx,flowWunsch:flowWunsch};
+    cqUrl:cqUrl,timeEntries:timeEntries,accounts:accounts,holCfg:holCfg,scenarios:scenarios,issueIdx:issueIdx,flowWunsch:flowWunsch,flowWiSt:flowWiSt};
 
   // ── v2.39.0: Persistenz mit Nutzer-Feedback bei Fehlschlag (Quota etc.) ──
   // setTimeout(…,0) verhindert setState während der Render-Phase, falls der
@@ -14845,6 +14890,124 @@ function Planungstool(){
     }
     // Mischt eine Hex-Farbe mit weiß zu einer SOLIDEN hellen Variante (für sticky-Spalten)
     function solidTint(hex,a){return tint(hex,a);} // v2.89.0: versteht auch var(...)
+    // v3.82.0: im Beispielbetrieb ohne echte Issue-Ebene der Beispiel-Index (nie gespeichert)
+    var issueIdx=flowIdx;
+
+    // ── v3.82.0 (Maik): Workitems eines Issues als Kanban ─────────────
+    var s_kbArt=useState(function(){try{return localStorage.getItem("ptool_flow_aufklapp")==="ablauf"?"ablauf":"kanban";}catch(e){return "kanban";}});
+    var kbArt=s_kbArt[0],setKbArt=s_kbArt[1];
+    function kbArtSetzen(v){setKbArt(v);try{localStorage.setItem("ptool_flow_aufklapp",v);}catch(e){}}
+    var s_kbWahl=useState(null);var kbWahl=s_kbWahl[0],setKbWahl=s_kbWahl[1];   // angetippte Karte (Handy, Tastatur)
+    var s_kbKop=useState("");var kbKop=s_kbKop[0],setKbKop=s_kbKop[1];
+    // sichtbare Breite der Tabelle: das aufgeklappte Kanban bleibt darin stehen
+    var flowBoxRef=useRef(null);var s_fbw=useState(0);var flowBoxW=s_fbw[0],setFlowBoxW=s_fbw[1];
+    useEffect(function(){
+      var el=flowBoxRef.current;if(!el)return;
+      function miss(){setFlowBoxW(el.clientWidth||0);}miss();
+      if(!window.ResizeObserver)return;var ro=new ResizeObserver(miss);ro.observe(el);return function(){ro.disconnect();};
+    },[flowViewMode]);
+    var KB_FARBE={"new":A.borderMid,"started":A.sky,"blocked":A.coral,"closed":A.green};
+    var KB_TEXT={"new":"offen","started":"in Arbeit","blocked":"blockiert","closed":"erledigt"};
+    var KB_REIHE={};VL_SCHRITTE.forEach(function(x,i){KB_REIHE[x.k]=i;});
+    function kbDarf(p){return !!canSeeAll||!!(selfEmp&&p&&p.employee===selfEmp.id);}
+    function kbStatus(p){var o=flowWiSt[p.id];return o&&o.lcs?o.lcs:flowKbSpalte(p.lcs);}
+    function kbSetzen(p,k){
+      var cq=flowKbSpalte(p.lcs);
+      setFlowWiSt(function(prev){var n=Object.assign({},prev);
+        if(k===cq)delete n[p.id];else n[p.id]={lcs:k,cq:cq,zeit:new Date().toISOString()};return n;});
+      setKbWahl(null);
+    }
+    function kbKopieren(iss,liste){
+      var txt=["Issue\tWorkitem\tTitel\tClearQuest\tPlaner"].concat(liste.map(function(p){var o=flowWiSt[p.id]||{};
+        return [iss.id,p.id,String(p.title||"").replace(/\s+/g," "),KB_TEXT[o.cq||flowKbSpalte(p.lcs)],KB_TEXT[o.lcs]].join("\t");})).join("\n");
+      function ok(){setKbKop(iss.id);setTimeout(function(){setKbKop("");},1600);}
+      try{navigator.clipboard.writeText(txt).then(ok,function(){});}catch(e){}
+    }
+    function kbKarte(p,iss,a,k){
+      var o=flowWiSt[p.id],step=flowWiSchritt(p,a),rv=p.rolle==="review"||/review/i.test(String(p.title||""));
+      var fr=freiSt&&freiSt.r&&freiSt.r[p.id],wt=freiSt&&freiSt.w&&freiSt.w[p.id];
+      var e=employees.find(function(x){return x.id===p.employee;});
+      var titel=wiPraefix(p.title,iss.title)||wiLabel(p.title,iss.bcName,"")||p.id;
+      var darf=kbDarf(p),an=kbWahl===p.id;
+      var ende=capEndMap[p.id]||p.end||"";
+      function tag(d){return d?String(d).slice(8,10)+"."+String(d).slice(5,7)+".":"";}
+      var chip=function(t,f,bg,key){return React.createElement("span",{key:key,style:{fontWeight:800,color:f,background:bg,borderRadius:5,padding:"0 5px",whiteSpace:"nowrap"}},t);};
+      return React.createElement("div",{key:p.id,"data-kb-karte":p.id,draggable:darf,role:darf?"button":undefined,tabIndex:darf?0:undefined,
+        title:p.id+" \u00b7 "+(p.title||"")+(o?"\nIm Planer "+KB_TEXT[o.lcs]+", ClearQuest meldet "+KB_TEXT[o.cq]:"")+(darf?"\nIn eine andere Spalte ziehen oder antippen":""),
+        onDragStart:function(ev){if(!darf)return;ev.stopPropagation();ev.dataTransfer.effectAllowed="move";ev.dataTransfer.setData("text/plain","kb:"+JSON.stringify({iid:iss.id,wid:p.id}));},
+        onClick:function(ev){ev.stopPropagation();if(darf)setKbWahl(an?null:p.id);},
+        onKeyDown:function(ev){if(darf&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();ev.stopPropagation();setKbWahl(an?null:p.id);}},
+        style:{background:A.surface,border:"1px solid "+A.border,borderLeft:"3px solid "+KB_FARBE[k],borderRadius:"var(--r-md)",
+          padding:"6px 8px",marginBottom:6,cursor:darf?"grab":"default",opacity:k==="closed"?.62:1,
+          outline:an?"2px solid "+A.mint:"none",outlineOffset:1,boxShadow:"0 1px 2px rgb(var(--c-ink-rgb) / .06)"}},
+        (step||rv||fr||wt||o)?React.createElement("div",{style:{display:"flex",gap:5,alignItems:"center",flexWrap:"wrap",fontSize:"var(--fs-2xs)",color:A.textMid,marginBottom:3}},
+          step?chip(step,A.text,A.bg,"s"):null,
+          rv?chip("Review",A.violet,tint(A.violet,.14),"r"):null,
+          fr&&k==="new"?chip("kann starten",A.mint,tint(A.mint,.14),"f"):null,
+          wt&&k!=="closed"?chip("wartet auf Vorg\u00e4nger",A.textMid,A.bg,"w"):null,
+          o?React.createElement("span",{key:"o","data-kb-planer":p.id,style:{fontWeight:700,color:A.amber,whiteSpace:"nowrap"}},"nur im Planer",
+            darf?React.createElement("button",{type:"button","aria-label":"Zur\u00fcck auf ClearQuest-Status",title:"Zur\u00fcck auf "+KB_TEXT[o.cq]+" (ClearQuest)",
+              onClick:function(ev){ev.stopPropagation();kbSetzen(p,o.cq);},
+              style:{marginLeft:3,border:"none",background:"none",color:A.amber,cursor:"pointer",padding:0,font:"inherit"}},"\u21ba"):null):null):null,
+        React.createElement("div",{style:{fontSize:"var(--fs-sm)",fontWeight:600,lineHeight:1.3,color:A.text,overflowWrap:"anywhere"}},titel),
+        React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",gap:6,marginTop:4,fontSize:"var(--fs-2xs)",color:A.textMid}},
+          React.createElement("span",{style:{display:"inline-flex",alignItems:"center",gap:5,minWidth:0,overflow:"hidden"}},
+            e?vlAvatar(e.name,18,{}):null,
+            React.createElement("span",{style:{whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}},e?flowName(e):"nicht zugewiesen")),
+          React.createElement("span",{style:{whiteSpace:"nowrap",flexShrink:0}},
+            k==="closed"?("\u2713 "+tag(p.end)):((Math.round((p.remainingHours||0)*10)/10)+" h"+(ende?" \u00b7 bis "+tag(ende):"")))));
+    }
+    function kanbanPanel(iss){
+      var a=vlAuftrag(vlauf,iss.id),wis=iss.wis||[];
+      var sp={};FLOW_KB.forEach(function(x){sp[x.k]=[];});
+      wis.forEach(function(p){sp[kbStatus(p)].push(p);});
+      Object.keys(sp).forEach(function(k){sp[k].sort(function(x,y){
+        var rx=KB_REIHE[flowWiSchritt(x,a)],ry=KB_REIHE[flowWiSchritt(y,a)];rx=rx==null?99:rx;ry=ry==null?99:ry;
+        return rx-ry||String(capEndMap[x.id]||x.end||"").localeCompare(String(capEndMap[y.id]||y.end||""));});});
+      var geaendert=wis.filter(function(p){return flowWiSt[p.id];});
+      var wahlP=kbWahl?wis.find(function(p){return p.id===kbWahl;}):null;
+      return React.createElement("div",{"data-kb-issue":iss.id,onClick:function(ev){ev.stopPropagation();},
+        style:{cursor:"default"}},
+        !wis.length?React.createElement("div",{style:{fontSize:"var(--fs-sm)",color:A.textLight,padding:"6px 2px"}},"Noch keine Workitems."):
+        React.createElement("div",{style:{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(170px,1fr))",gap:10}},
+          FLOW_KB.map(function(col){
+            var ziel=!!wahlP&&kbStatus(wahlP)!==col.k;
+            return React.createElement("div",{key:col.k,"data-kb-spalte":col.k,
+              onDragOver:function(ev){ev.preventDefault();ev.dataTransfer.dropEffect="move";},
+              onDrop:function(ev){ev.preventDefault();ev.stopPropagation();var d=null;
+                try{var t=ev.dataTransfer.getData("text/plain");if(t&&t.indexOf("kb:")===0)d=JSON.parse(t.slice(3));}catch(x){}
+                if(!d||d.iid!==iss.id)return;var p=wis.find(function(w){return w.id===d.wid;});
+                if(p&&kbDarf(p)&&kbStatus(p)!==col.k)kbSetzen(p,col.k);},
+              onClick:function(ev){ev.stopPropagation();if(ziel)kbSetzen(wahlP,col.k);},
+              style:{background:A.bg,borderRadius:"var(--r-lg)",padding:"7px 7px 1px",minHeight:sp[col.k].length?0:44,
+                border:ziel?"1.5px dashed "+A.mint:"1.5px solid transparent",cursor:ziel?"copy":"default"}},
+              React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"0 3px 6px",
+                fontSize:"var(--fs-xs)",fontWeight:800,color:col.k==="new"?A.textMid:KB_FARBE[col.k]}},
+                React.createElement("span",null,col.n),
+                React.createElement("span",{style:{background:A.surface,border:"1px solid "+A.border,borderRadius:"var(--r-pill)",padding:"0 7px",fontWeight:700,color:A.textMid}},sp[col.k].length)),
+              sp[col.k].map(function(p){return kbKarte(p,iss,a,col.k);}));
+          })),
+        geaendert.length?React.createElement("div",{"data-kb-rueck":iss.id,style:{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap",marginTop:4,fontSize:"var(--fs-xs)",color:A.textMid}},
+          React.createElement("span",null,React.createElement("b",{style:{color:A.amber}},geaendert.length+" nur im Planer"),
+            " \u00b7 f\u00fcr ClearQuest vorgemerkt, f\u00e4llt weg, sobald der Import denselben Status bringt"),
+          React.createElement("button",{type:"button",onClick:function(ev){ev.stopPropagation();kbKopieren(iss,geaendert);},
+            style:{border:"1px solid "+A.border,background:A.surface,color:A.textMid,borderRadius:"var(--r-pill)",padding:"2px 10px",cursor:"pointer",fontSize:"var(--fs-xs)"}},
+            kbKop===iss.id?"\u2713 kopiert":"Liste kopieren")):null);
+    }
+    // Status-Darstellung: aufgeklappt steht der Umschalter Ablauf · Kanban ueber dem Inhalt.
+    // Bleibt beim waagerechten Scrollen der Tabelle stehen (sticky), wie der Ablauf.
+    function aufgeklappt(iss){
+      var art=React.createElement("div",{role:"tablist","aria-label":"Darstellung",onClick:function(ev){ev.stopPropagation();},
+          style:{display:"inline-flex",border:"1px solid "+A.border,borderRadius:"var(--r-pill)",overflow:"hidden",background:A.surface}},
+        [["ablauf","Ablauf"],["kanban","Kanban"]].map(function(m){var on=kbArt===m[0];
+          return React.createElement("button",{key:m[0],type:"button",role:"tab","aria-selected":on,"data-kb-art":m[0],onClick:function(ev){ev.stopPropagation();kbArtSetzen(m[0]);},
+            style:{border:"none",padding:"3px 12px",fontSize:"var(--fs-xs)",cursor:"pointer",fontWeight:on?700:500,
+              background:on?A.text:"transparent",color:on?A.surface:A.textMid}},m[1]);}));
+      var breit={position:"sticky",left:0,boxSizing:"border-box",width:flowBoxW?Math.min(1400,flowBoxW):1000};
+      return React.createElement(React.Fragment,null,
+        React.createElement("div",{style:Object.assign({},breit,{padding:"10px 14px 0 34px"})},art),
+        kbArt==="kanban"?React.createElement("div",{className:"kb-feld",style:Object.assign({},breit,{padding:"8px 14px 12px 34px"})},kanbanPanel(iss)):vlPanel(iss));
+    }
 
     var todayStr=dateStr(new Date());
 
@@ -15406,19 +15569,9 @@ function Planungstool(){
             whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}},
             Math.round(iss.remainingHours||0)+" h Rest \u00b7 "+(iss.wiCount||0)+" WI"
             +(Object.keys(iss.restByDev||{}).length?(" \u00b7 "+restSplit(iss)):"")),
-          // Aufgeklappt: die Workitems
-          exp[iss.id]&&React.createElement("div",{style:{marginTop:6,paddingTop:6,
-            borderTop:"1px solid "+A.border}},
-            (iss.wis||[]).map(function(p){
-              var e=employees.find(function(x){return x.id===p.employee;});
-              return React.createElement("div",{key:p.id,style:{fontSize:"var(--fs-2xs)",color:A.textMid,marginBottom:2,
-                whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}},
-                React.createElement("span",{style:{fontFamily:"var(--font-mono)",color:A.textLight,marginRight:4}},p.id),
-                wiLabel(p.title,iss.bcName,""),
-                React.createElement("span",{style:{color:A.textLight}},
-                  " \u00b7 "+(e?flowName(e):"?")+" \u00b7 "+kurz(capEndMap[p.id]||p.end)));
-            })
-          )
+          // Aufgeklappt: die Workitems als Kanban (v3.82.0, vorher eine Textliste)
+          exp[iss.id]&&React.createElement("div",{className:"kb-feld",style:{marginTop:6,paddingTop:8,borderTop:"1px solid "+A.border}},
+            kanbanPanel(iss))
         );
       }
 
@@ -15848,7 +16001,7 @@ function Planungstool(){
         ),
         // v3.0.0: V-Durchlauf des Auftrags
         isExp&&!iss.isWi&&React.createElement("tr",{key:"vl-"+iss.id,style:{background:A.bg,borderBottom:"1px solid "+A.border}},
-          React.createElement("td",{colSpan:visCols.length+1,style:{padding:0}},vlPanel(iss))),
+          React.createElement("td",{colSpan:visCols.length+1,style:{padding:0}},aufgeklappt(iss))),
         // WI-Detail-Zeilen -- v3.4.2: nur noch fuer PVER-Workitem-Zeilen; bei
         // Issues stehen alle Workitems im V-Bereich (sonst doppelt)
         isExp&&iss.isWi&&iss.wis.map(function(pkg){
@@ -16135,7 +16288,7 @@ function Planungstool(){
         ? React.createElement(ViewTeam,null)
         : flowViewMode==="timeline"
         ? React.createElement(ViewTimeline,null)
-        : React.createElement("div",{style:{flex:1,overflow:"auto"}},
+        : React.createElement("div",{ref:flowBoxRef,style:{flex:1,overflow:"auto"}},
         React.createElement("table",{style:{borderCollapse:"collapse",fontSize:"var(--fs-md)",tableLayout:"fixed",width:"auto",minWidth:"100%"}},
           // Sticky Header
           // v3.46.0: Spaltenbreiten fest ueber colgroup -- die Gruppenzeile mit colSpan
@@ -16704,7 +16857,7 @@ function Planungstool(){
       _exportedAt:new Date().toISOString(),
       releases:s.releases,employees:s.employees,rawData:s.rawData,issues:s.issueIdx||null, // v2.93.0
       absences:s.absences,customColors:s.customColors,
-      manualBlockers:s.manualBlockers,prioOrder:s.prioOrder,flowWunsch:s.flowWunsch||{}, // v2.95.1
+      manualBlockers:s.manualBlockers,prioOrder:s.prioOrder,flowWunsch:s.flowWunsch||{},flowWiSt:s.flowWiSt||{}, // v2.95.1, v3.82.0
       laneOverrides:s.laneOverrides,wipLimits:s.wipLimits,
       hiddenRel:s.hiddenRel,hiddenEmp:s.hiddenEmp,
       rangeStart:s.rangeStart,rangeEnd:s.rangeEnd,
@@ -16762,6 +16915,7 @@ function Planungstool(){
         if(p.laneOverrides)setLaneOverrides(p.laneOverrides);
         if(p.wipLimits)setWipLimits(p.wipLimits);
         if(p.flowWunsch&&typeof p.flowWunsch==="object")setFlowWunsch(p.flowWunsch); // v2.95.1
+        if(p.flowWiSt&&typeof p.flowWiSt==="object")setFlowWiSt(p.flowWiSt); // v3.82.0
         if(p.hiddenRel)setHiddenRel(p.hiddenRel);
         if(p.hiddenEmp)setHiddenEmp(p.hiddenEmp);
         if(p.rangeStart)setRangeStart(p.rangeStart);
