@@ -2,6 +2,12 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.82.0
+
+- Flow: Ein aufgeklapptes Issue zeigt seine Workitems als Kanban mit den Spalten Offen, In Arbeit, Blockiert und Erledigt. In der Darstellung „Status“ wechselt ein Umschalter „Ablauf · Kanban“ (gemerkt); in „Karten“ steht das Kanban in der aufgeklappten Karte statt der Textliste. Die Karte zeigt SWE.x (aus dem Ablauf oder dem Workitem-Namen), Review, „kann starten“ bzw. „wartet auf Vorgänger“, Person, Rest und Ende. Reihenfolge in der Spalte nach Ablauf. „Nur meine“ wie gewohnt: Fremde als „Kollegen“.
+- Status per Ziehen (oder Karte antippen, dann Spalte): gilt nur im Planer (`ptool_flow_wistatus` = `{wid:{lcs,cq,zeit}}`), Marke „nur im Planer“ mit ↺ zurück. Meldet der nächste Import denselben Status, fällt der Eintrag weg. Eine Rückmeldung an ClearQuest gibt es noch nicht; „Liste kopieren“ liefert die Änderungen als Tabelle dafür. Ziehen darf der Product Owner bzw. wer alles sieht, sonst nur die eigenen Workitems. In der Datensicherung enthalten.
+- Beispielmodus: Flow zeigt Beispiel-Issues (derselbe Index wie im Konsistenz-Check, nie gespeichert); zwei Beispiel-Workitems stehen auf „started“, eines im Planer auf „blockiert“. (Maik)
+
 ## v3.81.0
 
 - Im Arbeitsplatz ohne Rahmen: Planer und Zeiterfassung malen dort keinen eigenen Hintergrund mehr (Verlauf, Lichtfelder, Körnung), der Arbeitsplatz scheint durch. Vorher zeichnete sich der Fensterrand als Kante ab. Hell/Dunkel folgt im Arbeitsplatz dessen Einstellung (`wb-cockpit-theme`/`wb-theme`), auch beim Umschalten; `ptool_theme` bleibt für den Alleinbetrieb unberührt (Maik).
