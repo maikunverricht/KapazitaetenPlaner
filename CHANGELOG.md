@@ -2,6 +2,10 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.84.0
+
+- Weiche Übergänge bei jeder Aktion, auch in der Zeiterfassung: Ansichten blenden ineinander, Fenster und Menüs blenden beim Öffnen ein und beim Schließen aus, Verschobenes gleitet an seinen Platz. Die Aktion selbst wirkt sofort. Bei „Bewegung reduzieren“ entfällt das. (Maik)
+
 ## v3.83.0
 
 - Neuer Look wie im Arbeitsplatz: ruhende Kacheln und die Seitenleiste sind deckend mit heller Oberkante, drei Schattenhöhen, kühles Blau als Grund. Glas bleibt schwebenden Flächen wie Fenstern und Menüs. Gilt auch für die Zeiterfassung.
