@@ -2,6 +2,13 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.83.0
+
+- Neuer Look wie im Arbeitsplatz: ruhende Kacheln und die Seitenleiste sind deckend mit heller Oberkante, drei Schattenhöhen, kühles Blau als Grund. Glas bleibt schwebenden Flächen wie Fenstern und Menüs. Gilt auch für die Zeiterfassung.
+- Halten statt Rückfrage: Mitarbeiter, Abwesenheit (auch der Balken im Kalender), Sprint-Gruppe, Szenario und Planungsstand löscht man, indem man den Knopf 1 s gedrückt hält. Loslassen bricht ab. Geht auch mit Enter oder Leertaste.
+- Ruhiger Aufbau: Dashboard und Zeiterfassung bauen sich beim ersten Öffnen der Sitzung nacheinander auf; Tippen oder eine Taste zeigt sofort alles. Umschalter und Menüs bewegen sich ruhig. Bei „Bewegung reduzieren“ entfällt das.
+- Startbildschirm im Arbeitsplatz ohne den großen Schriftzug „KapazitätenPlaner“, der Name steht schon in der Kopfzeile. Allein geöffnet bleibt er. (Maik)
+
 ## v3.82.0
 
 - Flow: Ein aufgeklapptes Issue zeigt seine Workitems als Kanban mit den Spalten Offen, In Arbeit, Blockiert und Erledigt. In der Darstellung „Status“ wechselt ein Umschalter „Ablauf · Kanban“ (gemerkt); in „Karten“ steht das Kanban in der aufgeklappten Karte statt der Textliste. Die Karte zeigt SWE.x (aus dem Ablauf oder dem Workitem-Namen), Review, „kann starten“ bzw. „wartet auf Vorgänger“, Person, Rest und Ende. Reihenfolge in der Spalte nach Ablauf. „Nur meine“ wie gewohnt: Fremde als „Kollegen“.

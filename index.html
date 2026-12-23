@@ -18,7 +18,7 @@ button,[role="button"],select{min-height:24px}
 button{min-width:24px}
 
 /* Design-Check 19.11.2026: Akzentfarben als Text im hellen Modus dunkler */
-html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
+html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E;--rot-text:#B3261E;--over-text:#A23F1B}
 </style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- v2.90.0: Werkbank-Schriften. Ohne Netz greift die Ersatzkette in --font-body. -->
@@ -96,14 +96,14 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
       --font-body:'Archivo','Helvetica Neue',Arial,system-ui,sans-serif;
       --font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
       /* v2.90.0: Werkbank -- Grund, Glas und Hintergrundflaechen */
-      --bg-grad:linear-gradient(175deg,#F5F7FA 0%,#EAEEF4 38%,#E6EBF2 68%,#F2F4F8 100%);
+      --bg-grad:linear-gradient(165deg,#F4F7FD 0%,#E6EDFA 45%,#DCE6F7 75%,#EEF2FA 100%);
       --glass:rgba(255,255,255,.62);
       --glass-strong:rgba(255,255,255,.86);
       --glass-edge:rgba(255,255,255,.85);
       --glass-line:rgba(17,28,44,.10);
       --glass-blur:15px;
       --glass-sat:1.35;
-      --glass-shadow:0 20px 44px -24px rgba(20,36,60,.38);
+      --glass-shadow:0 1px 2px rgba(38,56,112,.14),0 12px 26px -14px rgba(38,56,112,.30);--pd-flaeche:#FCFDFF;--pd-kante:#fff;
       --blob-1:#9DD3DA; --blob-2:#AEC3E6; --blob-3:#E8D2A6;
       --grain-a:.035;
       --grain-blend:multiply;
@@ -164,7 +164,7 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
       --glass-strong:rgba(18,27,38,.88);
       --glass-edge:rgba(255,255,255,.10);
       --glass-line:rgba(255,255,255,.09);
-      --glass-shadow:0 18px 46px -22px rgba(0,0,0,.75);
+      --glass-shadow:0 1px 2px rgba(0,0,0,.45),0 14px 30px -16px rgba(0,0,0,.7);--pd-flaeche:#121A25;--pd-kante:rgba(255,255,255,.14);
       --blob-1:#15535C;
       --blob-2:#1D3E6B;
       --blob-3:#6B4A16;
@@ -222,7 +222,7 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
         --glass-strong:rgba(18,27,38,.88);
         --glass-edge:rgba(255,255,255,.10);
         --glass-line:rgba(255,255,255,.09);
-        --glass-shadow:0 18px 46px -22px rgba(0,0,0,.75);
+        --glass-shadow:0 1px 2px rgba(0,0,0,.45),0 14px 30px -16px rgba(0,0,0,.7);--pd-flaeche:#121A25;--pd-kante:rgba(255,255,255,.14);
         --blob-1:#15535C;
         --blob-2:#1D3E6B;
         --blob-3:#6B4A16;
@@ -255,6 +255,9 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
       box-shadow:var(--glass-shadow);
     }
     .cfg-panel,.glass-modal{background:var(--glass-strong) !important;}
+    /* Ruhende Kacheln sind deckend mit heller Oberkante (23.12.2026), Glas bleibt Schwebendem */
+    .glass{background:var(--pd-flaeche) !important;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:var(--glass-line) !important;
+      box-shadow:inset 0 1px 0 var(--pd-kante),var(--glass-shadow);}
     .glass-bar{border-bottom-color:var(--glass-line) !important;}
     /* Werkbank-Typografie: Ueberschriften breit und eng gesetzt, Abschnitts-
        labels in Mono mit Sperrung. font-stretch wirkt nur mit Archivo. */
@@ -569,9 +572,11 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
        Die Wortmarke entsteht aus Gantt-Balken: jeder Buchstabe startet als
        Balken (--gw breit) und zieht sich auf Buchstabenbreite (--lw) zusammen.
        Danach dehnt sich ein letzter Balken zum Eingabefeld auf. */
-    #bootscreen{position:fixed;inset:0;z-index:9000;background:var(--c-bg);
+    #bootscreen{position:fixed;inset:0;z-index:9000;background:var(--c-bg) var(--bg-grad);
       display:flex;flex-direction:column;align-items:center;justify-content:center;}
     #bootscreen.out{animation:bootout .45s ease forwards;}
+    /* Im Arbeitsplatz steht der Name schon in der Kopfzeile */
+    html.kp-im-rahmen #bootscreen :is(.bw,.bsub){display:none;}
     @keyframes bootout{to{opacity:0;visibility:hidden;}}
     .bw{display:flex;gap:3px;align-items:center;height:44px;}
     .bl{position:relative;height:34px;display:flex;align-items:center;justify-content:center;
@@ -813,6 +818,136 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
     tun: function (k) { var f = o[k]; if (typeof f === 'function') f(); } };
 })();
 /* ═══ WBBeispiel-Ende ═══ */
+</script>
+<script>
+/* ═══ WBHalten-Start ═══ Halten zum Bestätigen – gleich in allen Werkzeugen (seit 22.12.2026, Maik)
+   WBHalten(knopf, tun): 1 s halten (Zeiger, Enter, Leertaste) löst aus, Loslassen bricht ab und sagt es.
+   Ein Klick ohne Zeiger (Screenreader) fragt mit einem zweiten Auslösen nach. Mehrfach aufrufen schadet nicht.
+   WBHalten.in(bereich, auswahl, tun): dasselbe für Knöpfe, die immer wieder neu gezeichnet werden.
+   WBHalten.fragen({ titel, text, knoepfe:[{ text, wert, halten }] }): Dialog für große Folgen, liefert den Wert oder null. */
+function WBHalten(b, tun){
+  if (!b) return;
+  if (b._wbh) { b._wbh.tun = tun; return; }
+  const z = b._wbh = { tun };
+  let t = 0, zuletzt = 0, frage = 0;
+  WBHalten.stil();
+  const los = () => { frage = 0; WBHalten.hinweis(null); z.tun(b); };
+  const an = () => { if (t || b.disabled) return; b.classList.add('haelt'); t = setTimeout(() => { t = 0; zuletzt = Date.now(); b.classList.remove('haelt'); los(); }, 1000); };
+  const aus = () => { if (!t) return; clearTimeout(t); t = 0; zuletzt = Date.now(); b.classList.remove('haelt'); WBHalten.hinweis(b, '1 s gedrückt halten'); };
+  b.classList.add('halten');
+  b.addEventListener('pointerdown', e => { if (e.button === 0) { b.classList.add('halten'); an(); } });
+  ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach(x => b.addEventListener(x, aus));
+  b.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); e.stopPropagation(); if (!e.repeat) an(); });
+  b.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); aus(); } });
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (e.detail !== 0 || Date.now() - zuletzt < 400) return;
+    if (Date.now() - frage < 6000) los(); else { frage = Date.now(); WBHalten.hinweis(b, 'Zum Bestätigen noch einmal'); } });
+}
+WBHalten.stil = () => { if (document.getElementById('wbh-stil')) return; const s = document.createElement('style'); s.id = 'wbh-stil';
+  s.textContent = ':where(.halten){position:relative}.halten{isolation:isolate;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}'
+    + '.halten::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,#E5484D 55%,transparent);clip-path:inset(0 100% 0 0);transition:clip-path .25s ease}'
+    + '.halten.haelt::before{clip-path:inset(0);transition:clip-path 1s linear}'
+    + '.wbh-tipp,.wbh-dlg{--f:#17212E;--t:#EDF0F3;--t2:#A3AEBA;--l:rgba(255,255,255,.18);font-family:"Archivo","Helvetica Neue",Arial,sans-serif;color:var(--t);background:var(--f);border:1px solid var(--l)}'
+    + 'html[data-theme="light"] :is(.wbh-tipp,.wbh-dlg){--f:#FCFDFF;--t:#111923;--t2:#4A5563;--l:rgba(17,25,35,.16)}'
+    + '.wbh-tipp{position:fixed;inset:auto;margin:0;padding:6px 11px;border-radius:10px;font-size:13px;line-height:1.3;font-weight:600;pointer-events:none;box-shadow:0 2px 5px rgba(0,0,0,.2),0 14px 28px -12px rgba(0,0,0,.45)}'
+    + '.wbh-dlg{width:min(440px,calc(100vw - 32px));max-width:none;padding:20px;margin:auto;border-radius:18px;box-shadow:0 2px 5px rgba(0,0,0,.25),0 22px 44px -16px rgba(0,0,0,.6)}'
+    + '.wbh-dlg::backdrop{background:rgba(5,8,13,.55)}.wbh-dlg h2{margin:0 0 8px;font-size:18px;line-height:1.25;letter-spacing:-.01em;color:var(--t)}.wbh-dlg p{margin:0;font-size:14px;line-height:1.5;color:var(--t2);white-space:pre-line}'
+    + '.wbh-dlg div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:18px}.wbh-dlg button{min-height:40px;padding:0 16px;border-radius:100px;border:1px solid var(--l);background:transparent;color:var(--t);font:600 14px/1 inherit;font-family:inherit;cursor:pointer}'
+    + '.wbh-dlg button.rot{border-color:color-mix(in srgb,#E5484D 65%,transparent)}.wbh-dlg button:focus-visible{outline:2px solid #E0A21F;outline-offset:2px}';
+  document.head.appendChild(s); };
+WBHalten.hinweis = (b, text) => { let h = document.getElementById('wbh-tipp'); clearTimeout(WBHalten.hT);
+  if (!b) { if (h) h.remove(); return; }
+  if (h) h.remove();
+  h = document.createElement('div'); h.id = 'wbh-tipp'; h.className = 'wbh-tipp'; h.setAttribute('role', 'status');
+  (b.closest('dialog[open]') || document.body).appendChild(h); h.textContent = text;
+  if (h.showPopover) { h.popover = 'manual'; h.showPopover(); } else h.style.zIndex = 2147483600;
+  const r = b.getBoundingClientRect(), w = h.offsetWidth, o = r.top - h.offsetHeight - 6;
+  h.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; h.style.top = (o < 8 ? r.bottom + 6 : o) + 'px';
+  WBHalten.hT = setTimeout(() => h.remove(), 2500); };
+WBHalten.in = (bereich, auswahl, tun) => { if (!bereich) return;
+  const binden = e => { const b = e.target.closest && e.target.closest(auswahl); if (b && bereich.contains(b)) WBHalten(b, tun); };
+  ['pointerover', 'pointerdown', 'focusin', 'click'].forEach(x => bereich.addEventListener(x, binden, true)); };
+WBHalten.fragen = o => new Promise(fertig => { WBHalten.stil();
+  const d = document.createElement('dialog'), zu = w => { if (d.isConnected) { d.close(); d.remove(); } fertig(w); };
+  const h = document.createElement('h2'), p = document.createElement('p'), k = document.createElement('div');
+  d.className = 'wbh-dlg'; h.id = 'wbh-titel'; h.textContent = o.titel; p.textContent = o.text || ''; d.setAttribute('aria-labelledby', 'wbh-titel');
+  const nein = document.createElement('button'); nein.type = 'button'; nein.textContent = 'Abbrechen'; nein.onclick = () => zu(null); k.append(nein);
+  o.knoepfe.forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x.text; if (x.halten) { b.className = 'rot'; b.title = '1 s gedrückt halten'; WBHalten(b, () => zu(x.wert)); } else b.onclick = () => zu(x.wert); k.append(b); });
+  d.append(h, p, k); d.addEventListener('cancel', e => { e.preventDefault(); zu(null); }); d.addEventListener('keydown', e => e.stopPropagation());
+  document.body.appendChild(d); d.showModal(); nein.focus(); });
+/* ═══ WBHalten-Ende ═══ */
+/* ═══ WBAufbau-Start ═══ Ruhiger Aufbau und Bewegung – gleich in allen Werkzeugen (seit 23.12.2026, Maik; Regeln: Skill „usability“)
+   WBAufbau({ id, flaeche, stufen, balken, gleiten, menues, spaeter }) – im <head> aufrufen.
+   stufen: Auswahlen in der Reihenfolge des Erfassens, sie erscheinen nacheinander, einmal je Sitzung (sessionStorage wb-aufbau-<id>).
+   flaeche: bleibt leer, bis die Daten gezeichnet sind (höchstens 2,5 s). balken: wachsen von 0. spaeter: Ansicht kommt erst nach einer Eingabe.
+   gleiten: Umschalter, deren Markierung wandert. menues: Menüs, die aus ihrem Knopf wachsen.
+   Tippen oder eine Taste zeigt sofort alles; bei „Bewegung reduzieren“ geschieht nichts davon. */
+function WBAufbau(o){
+  const ruhe = matchMedia('(prefers-reduced-motion:reduce)'), html = document.documentElement, LS = 'wb-aufbau-' + o.id;
+  const EASE = 'cubic-bezier(.22,.61,.36,1)', $$ = s => s ? [...document.querySelectorAll(s)] : [];
+  const da = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+  const imBild = e => { const r = e.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0 && r.left < innerWidth && r.right > 0; };
+  if (!Element.prototype.animate) return;
+
+  /* ── Aufbau ── */
+  let gesehen = true; try { gesehen = !!sessionStorage.getItem(LS); } catch (e) {}
+  if (!gesehen && !ruhe.matches) {
+    const stil = document.createElement('style'); stil.textContent = o.flaeche ? o.flaeche + '{opacity:0!important}' : ''; document.head.appendChild(stil);
+    let anis = [], io = null, sichtbar = !window.IntersectionObserver;
+    const zeigen = () => stil.remove();
+    const rein = (e, ms) => anis.push(e.animate([{ opacity:0, translate:'0 12px' }, { opacity:1, translate:'0 0' }], { duration:600, delay:ms, easing:EASE, fill:'backwards' }));
+    const wachsen = (e, ms) => { e.style.transformOrigin = 'left center'; anis.push(e.animate([{ scale:'0 1' }, { scale:'1 1' }], { duration:900, delay:ms, easing:EASE, fill:'backwards' })); };
+    const ende = () => { anis.forEach(a => { try { a.finish(); } catch (e) {} }); anis = []; if (io) io.disconnect(); io = null;
+      removeEventListener('pointerdown', ende, true); removeEventListener('keydown', ende, true); };
+    const los = () => {
+      try { sessionStorage.setItem(LS, '1'); } catch (e) {}
+      const alle = [...new Set(o.stufen.flatMap(s => $$(s).filter(da)))], jetzt = alle.filter(imBild), unten = alle.filter(e => !imBild(e));
+      const takt = Math.min(220, 2200 / Math.max(1, jetzt.length)), wann = new Map(jetzt.map((e, i) => [e, i * takt]));
+      jetzt.forEach((e, i) => rein(e, i * takt));
+      $$(o.balken).filter(b => da(b) && imBild(b)).forEach((b, i) => { const k = jetzt.find(e => e.contains(b)); wachsen(b, (k ? wann.get(k) : 0) + 200 + Math.min(i, 12) * 40); });
+      if (window.IntersectionObserver && unten.length) { io = new IntersectionObserver(es => es.filter(x => x.isIntersecting).forEach((x, i) => { io && io.unobserve(x.target); rein(x.target, i * 120); })); unten.forEach(e => io.observe(e)); }
+      zeigen(); addEventListener('pointerdown', ende, true); addEventListener('keydown', ende, true);
+    };
+    if (!sichtbar) { const s = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { sichtbar = true; s.disconnect(); } }); s.observe(html); }
+    let t0 = 0;
+    const warten = () => { const bereit = document.readyState === 'complete' && o.stufen.some(s => $$(s).some(da));
+      if (document.readyState === 'complete' && !t0) t0 = Date.now();
+      if (bereit && sichtbar) { setTimeout(los, 120); return; }
+      if (t0 && sichtbar && Date.now() - t0 > 2500) { zeigen(); if (!o.spaeter || Date.now() - t0 > 600000) return; }
+      setTimeout(warten, t0 && Date.now() - t0 > 2500 ? 300 : 60); };
+    if (o.spaeter) zeigen();
+    warten(); setTimeout(zeigen, 8000);
+  }
+
+  /* ── Markierung gleitet: ein Streifen wandert vom alten zum neuen Knopf und verschwindet wieder ── */
+  const AN = ':is(.an,.on,.active,.akt,[aria-pressed="true"],[aria-selected="true"])';
+  const gewaehlt = k => k && [...k.querySelectorAll('button' + AN + ',[role="tab"]' + AN)].find(da);
+  /* ── Menü wächst aus dem Knopf ── */
+  document.addEventListener('click', e => { if (ruhe.matches || !e.target.closest) return;
+    const k = o.gleiten && e.target.closest(o.gleiten), alt = gewaehlt(k), i = k ? $$(o.gleiten).indexOf(k) : -1;
+    const r0 = alt && alt.getBoundingClientRect(), farbe = alt && getComputedStyle(alt).backgroundColor, knopf = e.target.closest('button,summary,[role="button"]');
+    const offen = new Set($$(o.menues).filter(da));
+    setTimeout(() => requestAnimationFrame(() => {
+      if (r0) { const k2 = k.isConnected ? k : $$(o.gleiten)[i], neu = gewaehlt(k2);
+        if (neu) { const r1 = neu.getBoundingClientRect(), rk = k2.getBoundingClientRect(), cs = getComputedStyle(neu), ziel = cs.backgroundColor;
+          if (Math.abs(r1.left - r0.left) > 2 && Math.abs(r1.top - r0.top) < 2 && !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(ziel)) {
+            const p = document.createElement('i'), ks = getComputedStyle(k2); p.setAttribute('aria-hidden', 'true');
+            if (ks.position === 'static') { k2.style.position = 'relative'; }
+            k2.style.isolation = 'isolate';
+            p.style.cssText = `position:absolute;z-index:-1;pointer-events:none;margin:0;padding:0;border:0;border-radius:${cs.borderRadius};top:${r1.top - rk.top - k2.clientTop + k2.scrollTop}px;height:${r1.height}px;left:0;width:${r1.width}px;background:${ziel}`;
+            k2.appendChild(p);
+            const x = r => r.left - rk.left - k2.clientLeft + k2.scrollLeft, zeit = { duration:380, easing:EASE };
+            neu.animate([{ backgroundColor:'transparent' }, { backgroundColor:'transparent' }], { duration:380 });
+            p.animate([{ translate:x(r0) + 'px 0', width:r0.width + 'px', backgroundColor:farbe }, { translate:x(r1) + 'px 0', width:r1.width + 'px', backgroundColor:ziel }], zeit).finished.catch(() => {}).then(() => p.remove());
+          } } }
+      if (knopf) $$(o.menues).filter(m => da(m) && !offen.has(m)).forEach(m => { const a = knopf.getBoundingClientRect(), b = m.getBoundingClientRect();
+        m.style.transformOrigin = `${a.left + a.width / 2 - b.left}px ${a.top > b.top ? '100%' : '0'}`;
+        m.animate([{ opacity:0, scale:.85 }, { opacity:1, scale:1 }], { duration:280, easing:EASE }); });
+    }), 0);
+  }, true);
+}
+/* ═══ WBAufbau-Ende ═══ */
+WBAufbau({ id:'kp', spaeter:true, stufen:['.kp-orb-wrap', '.kp-seit', '.kp-aktionen', '.glass.kp-k'], gleiten:'[role="tablist"]' });
 </script>
 </head>
 <body>
@@ -2885,7 +3020,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.82.0";
+var APP_VERSION="3.83.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -5912,7 +6047,7 @@ function BootScreenOverlay(p){
         );
       })
     ),
-    React.createElement("div",{style:{fontSize:"var(--fs-xs)",color:"var(--c-text-light)",letterSpacing:1.4,
+    React.createElement("div",{className:"bsub",style:{fontSize:"var(--fs-xs)",color:"var(--c-text-light)",letterSpacing:1.4,
       marginTop:10,fontWeight:700}},"CAPACITY PLANNING"),
     React.createElement("div",{className:"bq"},"Wer plant heute?"),
     React.createElement("div",{className:"bmorph done"},
@@ -9747,10 +9882,10 @@ function Planungstool(){
                   style:{padding:"5px 10px",borderRadius:"var(--r-md)",cursor:"pointer",fontSize:"var(--fs-sm)",fontWeight:700,
                     border:"1px solid "+A.border,background:"transparent",color:A.textMid}},"\u270E"),
                 React.createElement("button",{"data-scen-del":sc.id,
-                  onClick:function(){
-                    if(!window.confirm("Szenario \""+sc.name+"\" l\u00f6schen?"))return;
+                  title:"Szenario l\u00f6schen: 1 s gedr\u00fcckt halten","aria-label":"Szenario "+sc.name+" l\u00f6schen",
+                  ref:function(b){WBHalten(b,function(){
                     if(scenActive===sc.id)setScenActive("");
-                    setScenarios((scenarios||[]).filter(function(x){return x.id!==sc.id;}));},
+                    setScenarios((scenarios||[]).filter(function(x){return x.id!==sc.id;}));});},
                   style:{padding:"5px 10px",borderRadius:"var(--r-md)",cursor:"pointer",fontSize:"var(--fs-sm)",
                     border:"1px solid "+alpha(A.coral,"55"),background:A.coralLight,color:A.coral}},"\u2715")
               ),
@@ -9968,8 +10103,8 @@ function Planungstool(){
               return React.createElement("span",{key:t,"data-spr-gruppe-team":g+"|"+t,style:Object.assign({},ein,farbe,rund(false,false),{display:"inline-flex",gap:4,alignItems:"center",padding:"3px 8px",fontWeight:500,borderRight:"none"})},t,
                 React.createElement("button",{type:"button","data-spr-gruppe-raus":g+"|"+t,"aria-label":t+" aus Gruppe "+g+" nehmen",title:"aus der Gruppe nehmen",
                   onClick:function(){teamAusGruppe(g,t);},style:{border:"none",background:"none",color:A.textLight,cursor:"pointer",padding:0,font:"inherit",minHeight:20}},"\u00d7"));}):null,
-            offen?React.createElement("button",{type:"button","data-spr-gruppe-weg":g,"aria-label":"Gruppe "+g+" l\u00f6schen",title:"Gruppe l\u00f6schen (Teams bleiben)",
-              onClick:function(){if(confirm("Gruppe \u201e"+g+"\u201c mit ihren eigenen Sprints l\u00f6schen? Die Teams bleiben und planen wieder im gemeinsamen Takt."))gruppeLoeschen(g);},
+            offen?React.createElement("button",{type:"button","data-spr-gruppe-weg":g,"aria-label":"Gruppe "+g+" l\u00f6schen",title:"1 s gedr\u00fcckt halten. L\u00f6scht die Gruppe mit ihren eigenen Sprints; die Teams bleiben und planen wieder im gemeinsamen Takt.",
+              ref:function(b){WBHalten(b,function(){gruppeLoeschen(g);});},
               style:Object.assign({},ein,farbe,rund(false,true),{cursor:"pointer",padding:"3px 8px",color:A.textLight})},"Gruppe l\u00f6schen"):null);}),
         teams.filter(function(t){return !Object.keys(gruppen).some(function(g){return (gruppen[g]||[]).indexOf(t)>=0;});}).map(function(t){var an=wahlT.indexOf(t)>=0;
           return React.createElement("button",{key:t,type:"button","data-spr-team-wahl":t,"aria-pressed":an?"true":"false",
@@ -11821,14 +11956,12 @@ function Planungstool(){
     if(!canSeeAll&&!selfEmp)return React.createElement(LockedHint,null);
     var sortedAbs=absences.slice().sort(function(a,b){return a.start<b.start?-1:a.start>b.start?1:0;});
     function dateStr2(s){return s?isoD(s):"";} // v3.45.0
-    function delAbs(id){if(window.confirm("Abwesenheit löschen?"))setAbsences(function(prev){var nx=prev.filter(function(a){return a.id!==id;});lsPersist("ptool_absences",nx);return nx;});}
+    function delAbs(id){setAbsences(function(prev){var nx=prev.filter(function(a){return a.id!==id;});lsPersist("ptool_absences",nx);return nx;});}
     function setHours(empId,h){
       setEmployees(function(prev){var nx=prev.map(function(e){return e.id===empId?{...e,weeklyHours:h}:e;});lsPersist("ptool_employees",nx);return nx;});
     }
-    function delEmp(empId,name){
-      if(window.confirm("Mitarbeiter \""+name+"\" entfernen?")){
-        setEmployees(function(prev){var nx=prev.filter(function(e){return e.id!==empId;});lsPersist("ptool_employees",nx);return nx;});
-      }
+    function delEmp(empId){
+      setEmployees(function(prev){var nx=prev.filter(function(e){return e.id!==empId;});lsPersist("ptool_employees",nx);return nx;});
     }
 
     // ── Umschalter ────────────────────────────────────────────
@@ -11939,7 +12072,7 @@ function Planungstool(){
                         title:"Mitarbeiter ausblenden \u2013 erscheint unten als Chip zum Wiedereinblenden",
                         style:{padding:"3px 9px",borderRadius:"var(--r-sm)",cursor:"pointer",fontSize:"var(--fs-sm)",fontWeight:700,
                           border:"1px solid "+A.border,background:A.surface,color:A.textMid}},"\u2296 Ausblenden"),
-                      React.createElement("button",{onClick:function(){delEmp(emp.id,emp.name);},title:"Mitarbeiter entfernen",
+                      React.createElement("button",{ref:function(b){WBHalten(b,function(){delEmp(emp.id);});},title:"Mitarbeiter entfernen: 1 s gedrückt halten","aria-label":emp.name+" entfernen",
                         style:{padding:"3px 9px",borderRadius:"var(--r-sm)",cursor:"pointer",fontSize:"var(--fs-sm)",border:"1px solid "+alpha(A.coral,"44"),background:A.coralLight,color:A.coral,fontWeight:700}},"\u2715")
                     )
                   ),
@@ -11974,7 +12107,7 @@ function Planungstool(){
                         return React.createElement("div",{key:ab.id||(ab.employee+"|"+ab.start+"|"+ab.end),style:{display:"flex",alignItems:"center",gap:8,padding:"4px 8px",background:A.bg,borderRadius:"var(--r-sm)"}},
                           React.createElement("span",{style:{padding:"1px 8px",borderRadius:"var(--r-pill)",background:alpha(t.color,"22"),color:t.color,fontWeight:700,fontSize:"var(--fs-xs)",minWidth:64,textAlign:"center"}},t.label),
                           React.createElement("span",{style:{fontSize:"var(--fs-sm)",color:A.text,flex:1}},dateStr2(ab.start)+" – "+dateStr2(ab.end)),
-                          React.createElement("button",{onClick:function(){delAbs(ab.id);},style:{padding:"1px 7px",borderRadius:"var(--r-sm)",cursor:"pointer",fontSize:"var(--fs-xs)",border:"1px solid "+alpha(A.coral,"44"),background:A.coralLight,color:A.coral,fontWeight:700}},"✕")
+                          React.createElement("button",{ref:function(b){WBHalten(b,function(){delAbs(ab.id);});},title:"Abwesenheit löschen: 1 s gedrückt halten","aria-label":"Abwesenheit löschen",style:{padding:"1px 7px",borderRadius:"var(--r-sm)",cursor:"pointer",fontSize:"var(--fs-xs)",border:"1px solid "+alpha(A.coral,"44"),background:A.coralLight,color:A.coral,fontWeight:700}},"✕")
                         );
                       })
                     )
@@ -12089,8 +12222,8 @@ function Planungstool(){
                   if(ds>=ab.start&&ds<=ab.end){if(si<0)si=k;ei=k;}
                 }
                 if(si<0)return null;
-                return React.createElement("div",{key:ab.id||(ab.employee+"|"+ab.start+"|"+ab.end),title:t.label+" "+dateStr2(ab.start)+"–"+dateStr2(ab.end)+" (klick zum Löschen)",
-                  onClick:function(){delAbs(ab.id);},
+                return React.createElement("div",{key:ab.id||(ab.employee+"|"+ab.start+"|"+ab.end),title:t.label+" "+dateStr2(ab.start)+"–"+dateStr2(ab.end)+" (zum Löschen 1 s gedrückt halten)",
+                  ref:function(b){WBHalten(b,function(){delAbs(ab.id);});},
                   style:{position:"absolute",left:si*ccw+1,top:6,height:20,width:(ei-si+1)*ccw-2,background:t.color,borderRadius:"var(--r-sm)",cursor:"pointer",
                     display:"flex",alignItems:"center",justifyContent:"center",fontSize:"var(--fs-2xs)",color:"var(--c-on-accent)",fontWeight:700,opacity:0.9,overflow:"hidden"}},
                   (ei-si+1)*ccw>30?t.label:t.icon);
@@ -14119,8 +14252,8 @@ function Planungstool(){
                       ((sn.counts&&sn.counts.wi)||0)+" WI \u00b7 "+((sn.counts&&sn.counts.bc)||0)+" BC"+
                       (sn.legacy?" \u00b7 \u26A0 aus altem Snapshot \u00fcbernommen (ohne BC-Termine)":""))
                   ),
-                  React.createElement("button",{onClick:function(){if(window.confirm("Planungsstand \u201E"+sn.name+"\u201C l\u00f6schen?"))deleteSnapshot(sn.id);},
-                    title:"l\u00f6schen",
+                  React.createElement("button",{ref:function(b){WBHalten(b,function(){deleteSnapshot(sn.id);});},
+                    title:"L\u00f6schen: 1 s gedr\u00fcckt halten","aria-label":"Planungsstand "+sn.name+" l\u00f6schen",
                     style:{padding:"2px 8px",borderRadius:"var(--r-sm)",cursor:"pointer",fontSize:"var(--fs-sm)",fontWeight:700,
                       border:"1px solid "+alpha(A.coral,"44"),background:A.coralLight,color:A.coral,flexShrink:0}},"\u2715")
                 );
@@ -17548,7 +17681,7 @@ function Planungstool(){
               border:"1.5px solid "+(auslMode!=="bc"?A.mint:A.border),borderRadius:"var(--r-pill)",overflow:"hidden",
               background:auslMode!=="bc"?A.mintLight:"transparent"}},
               React.createElement("span",{style:{padding:"5px 8px 5px 12px",fontSize:"var(--fs-sm)",fontWeight:800,
-                color:auslMode!=="bc"?A.mint:A.textMid,whiteSpace:"nowrap"}},"\uD83D\uDC64 Mitarbeiter"),
+                color:auslMode!=="bc"?"var(--teal-text,var(--c-mint-ink))":A.textMid,whiteSpace:"nowrap"}},"\uD83D\uDC64 Mitarbeiter"),
               [["ma","Gantt"],["matrix","Matrix"]].map(function(m){
                 var on=auslMode===m[0];
                 return React.createElement("button",{key:m[0],"data-mode-btn":m[0],
