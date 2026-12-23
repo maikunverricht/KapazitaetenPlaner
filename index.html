@@ -575,6 +575,8 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E;--rot-text:#B3
     #bootscreen{position:fixed;inset:0;z-index:9000;background:var(--c-bg) var(--bg-grad);
       display:flex;flex-direction:column;align-items:center;justify-content:center;}
     #bootscreen.out{animation:bootout .45s ease forwards;}
+    /* Im Arbeitsplatz steht der Name schon in der Kopfzeile */
+    html.kp-im-rahmen #bootscreen :is(.bw,.bsub){display:none;}
     @keyframes bootout{to{opacity:0;visibility:hidden;}}
     .bw{display:flex;gap:3px;align-items:center;height:44px;}
     .bl{position:relative;height:34px;display:flex;align-items:center;justify-content:center;
@@ -6045,7 +6047,7 @@ function BootScreenOverlay(p){
         );
       })
     ),
-    React.createElement("div",{style:{fontSize:"var(--fs-xs)",color:"var(--c-text-light)",letterSpacing:1.4,
+    React.createElement("div",{className:"bsub",style:{fontSize:"var(--fs-xs)",color:"var(--c-text-light)",letterSpacing:1.4,
       marginTop:10,fontWeight:700}},"CAPACITY PLANNING"),
     React.createElement("div",{className:"bq"},"Wer plant heute?"),
     React.createElement("div",{className:"bmorph done"},
