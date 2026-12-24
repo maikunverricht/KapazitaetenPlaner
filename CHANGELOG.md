@@ -2,6 +2,10 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.84.1
+
+- Sicherheit: Das Hinweisfeld am Balken in der Auslastung zeigt Titel, BC, FC und Vorgänger aus der Planungsdatei immer als reinen Text. (Maik)
+
 ## v3.84.0
 
 - Weiche Übergänge bei jeder Aktion, auch in der Zeiterfassung: Ansichten blenden ineinander, Fenster und Menüs blenden beim Öffnen ein und beim Schließen aus, Verschobenes gleitet an seinen Platz. Die Aktion selbst wirkt sofort. Bei „Bewegung reduzieren“ entfällt das. (Maik)
@@ -97,7 +101,7 @@ Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.h
 ## v3.66.0
 
 - Auslastung nach Mitarbeiter, Issue-Ebene: Auch hier stehen unter BC bzw. FC jetzt die Issues als eigene Zeilen (Titel umbrechend, RQONE-Nummer, Klammer im Zeitstrahl), darunter die Workitems nur mit Präfix; ohne Issue unter „Ohne Issue“. Der Schalter „Issue“ in der Kopfzeile wirkt in beiden Gruppierungen (Maik).
-- Präfix-Erkennung an echten ClearQuest-Namen geprüft („SWE1_SW_Req_Review - ##[SupCh-75019784] ReUse…“, „FC : Name - SWE3_Func_Spec_Review - …“): Ein Bindestrich ohne Leerzeichen, etwa in „[SupCh-75019784]“, trennt nicht mehr; führende „#“ im Titel stören den Vergleich nicht (Maik).
+- Präfix-Erkennung an echten ClearQuest-Namen geprüft („SWE1_SW_Req_Review - ##[SupCh-12345678] ReUse…“, „FC : Name - SWE3_Func_Spec_Review - …“): Ein Bindestrich ohne Leerzeichen, etwa in „[SupCh-12345678]“, trennt nicht mehr; führende „#“ im Titel stören den Vergleich nicht (Maik).
 
 ## v3.65.0
 
