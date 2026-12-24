@@ -3218,7 +3218,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.85.0";
+var APP_VERSION="3.86.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -5204,6 +5204,9 @@ function sprListe(cfg,bis){
   var s=cfg.start,len=(Number(cfg.wochen)||2)*7;
   for(var i=1;i<=520;i++){var e=(cfg.ende&&cfg.ende[i])||sprTag(s,len-1);if(e<s)e=s;out.push({nr:i,start:s,ende:e});if(s>bis)break;s=sprTag(e,1);}
   return out;}
+/* v3.86.0 (Maik): Lesekopien lesen alle Werkzeuge. Der Grund einer Abwesenheit (krank usw.)
+   bleibt im Planer; nach aussen geht nur "urlaub" oder "abwesend". */
+function abwOhneGrund(t){return !t?"":t==="urlaub"||t==="feiertag"?t:"abwesend";}
 /* v3.50.0: aktuelle Woche Mo-Fr (ISO-KW) fuer die Lesekopien wb-kapa-woche und wb-kapa-bc */
   function kwWoche(jetzt){var d=new Date(jetzt.getFullYear(),jetzt.getMonth(),jetzt.getDate()),wt=(d.getDay()+6)%7;
     var mo=new Date(d);mo.setDate(d.getDate()-wt);var tage=[];for(var i=0;i<5;i++){var t=new Date(mo);t.setDate(mo.getDate()+i);tage.push(dateStr(t));}
@@ -8131,7 +8134,7 @@ function Planungstool(){
         var von=dateStr(new Date(Date.now()-400*864e5)),bis=dateStr(new Date(Date.now()+200*864e5)),abw={},ft=[];
         Object.keys(holidayMap||{}).forEach(function(k){if(k>=von&&k<=bis)ft.push(k);});
         (employees||[]).forEach(function(e){if(!e)return;var m=baseAbsMap[e.id]||{},o={};
-          Object.keys(m).forEach(function(k){if(k>=von&&k<=bis&&m[k]!=="feiertag")o[k]=m[k];});abw[e.name]=o;});
+          Object.keys(m).forEach(function(k){if(k>=von&&k<=bis&&m[k]!=="feiertag")o[k]=abwOhneGrund(m[k]);});abw[e.name]=o;});
         lk.zeit={wis:zw,abw:abw,ft:ft.sort(),land:((BUNDESLAENDER.filter(function(b){return b.key===holCfg.land;})[0]||{}).name)||""};
       }catch(e){}
       // v3.80.0 (Maik): Kann starten -- frei gewordene Nachfolge-Workitems fuer den Arbeitsplatz
@@ -8695,7 +8698,7 @@ function Planungstool(){
         return {id:e.id,name:e.name,rolle:e.role||"",team:sprTeamVon(sprCfg,e),wochenStd:e.weeklyHours||35,
           kap:wo.tage.map(function(d){return am[d]?0:r1(hpd);}),
           plan:wo.tage.map(function(d){return r1(m[d]||0);}),
-          abw:wo.tage.map(function(d){return am[d]?String(am[d]):"";}),wis:wis};
+          abw:wo.tage.map(function(d){return abwOhneGrund(am[d]);}),wis:wis};
       });
       localStorage.setItem("wb-kapa-woche",JSON.stringify({quelle:"kapazitaetenplaner",version:APP_VERSION,updated:new Date().toISOString(),
         heute:wo.heute,kw:wo.kw,tage:wo.tage,teams:sprTeams(sprCfg,alle),leute:leute}));
