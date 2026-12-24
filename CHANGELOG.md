@@ -2,6 +2,10 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.85.0
+
+- Sicherheit: Die eingebaute Excel-Bibliothek ist auf dem aktuellen Stand (SheetJS 0.20.3 statt 0.18.5), auch in der Zeiterfassung. Datumswerte aus CSV-Dateien haben keinen Versatz durch die Zeitzone mehr. (Maik)
+
 ## v3.84.1
 
 - Sicherheit: Das Hinweisfeld am Balken in der Auslastung zeigt Titel, BC, FC und Vorgänger aus der Planungsdatei immer als reinen Text. (Maik)
