@@ -2,6 +2,10 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.86.0
+
+- Datenschutz: Der Grund einer Abwesenheit (krank, Gleitzeit, Sonstiges) bleibt im Planer. Die anderen Werkzeuge bekommen nur noch „Urlaub“ oder „abwesend“. (Maik)
+
 ## v3.85.0
 
 - Sicherheit: Die eingebaute Excel-Bibliothek ist auf dem aktuellen Stand (SheetJS 0.20.3 statt 0.18.5), auch in der Zeiterfassung. Datumswerte aus CSV-Dateien haben keinen Versatz durch die Zeitzone mehr. (Maik)
