@@ -2432,6 +2432,9 @@ var { useState, useMemo, useRef, useCallback, useEffect, Fragment, memo } = Reac
 
 // ── DOM Tooltip (kein React-State bei Mausbewegung) ────────
 var _tipEl=null;
+// v3.84.1: Das Hinweisfeld wird als HTML gesetzt. Titel, BC und FC kommen aus der
+// Planungsdatei und duerfen dort nur Text sein, nie Code.
+function tipEsc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function showDomTip(html,mx,my){
   if(!_tipEl){_tipEl=document.createElement("div");_tipEl.id="domtip";Object.assign(_tipEl.style,{position:"fixed",zIndex:"500",pointerEvents:"none",display:"none"});document.body.appendChild(_tipEl);}
   _tipEl.innerHTML=html;
@@ -3115,7 +3118,7 @@ function wtEnde(s,n){
   return dateStr(d);
 }
 // Rueckwaerts auf den vorherigen Werktag ziehen (fuer das rechte Balkenende).
-// v2.67.0: Produkt und Version aus einem BC-Namen wie "BC : EGSDia / 1.120.0".
+// v2.67.0: Produkt und Version aus einem BC-Namen wie "BC : ProdA / 1.120.0".
 // Wird fuer die Gruppierung im Filtermenue gebraucht und liegt deshalb global
 // (die BC-Planung hat eine eigene, gleichartige Funktion in ihrem Scope).
 function parseBcLabel(name){
@@ -3214,7 +3217,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.84.0";
+var APP_VERSION="3.84.1";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -5834,7 +5837,7 @@ function wiPraefix(title,iss){
       }
       if(v>sc)sc=v;
     });
-    // v3.66.0: Ein Bindestrich ohne Leerzeichen (z. B. in "[SupCh-75019784]") trennt nur bei
+    // v3.66.0: Ein Bindestrich ohne Leerzeichen (z. B. in "[SupCh-12345678]") trennt nur bei
     // wortgleichem Rest -- sonst zerlegte er Kennungen im Issue-Titel.
     if(sc<4&&!/^\s.*\s$/.test(m[0]))continue;
     if(sc&&sc>=bestS){bestS=sc;bestV=vor;}
@@ -8024,20 +8027,20 @@ function Planungstool(){
     var totalH=Math.max(pk.hours||0,rem); // Sicherheitsnetz: Gesamt ≥ Remaining
     var remH=rem;
     var done=totalH>0?Math.max(0,Math.min(100,Math.round((1-(rem/totalH))*100))):0;
-    var depNames=(pk.dependencies||[]).map(function(dId){var d=pkgById[dId];return d?d.title:"?";});
-    var newEnd=tAnalysis&&tAnalysis.computedEnd!==pk.end?'<div class="tt-row" style="font-weight:700;color:'+(tAnalysis.endShifted?"var(--c-green)":"var(--c-amber)")+'">'+(tAnalysis.endShifted?"▲ Früher: ":"▼ Neues Ende: ")+tAnalysis.capEnd+'</div>':"";
+    var depNames=(pk.dependencies||[]).map(function(dId){var d=pkgById[dId];return d?tipEsc(d.title):"?";});
+    var newEnd=tAnalysis&&tAnalysis.computedEnd!==pk.end?'<div class="tt-row" style="font-weight:700;color:'+(tAnalysis.endShifted?"var(--c-green)":"var(--c-amber)")+'">'+(tAnalysis.endShifted?"▲ Früher: ":"▼ Neues Ende: ")+tipEsc(tAnalysis.capEnd)+'</div>':"";
     var deps=depNames.length>0?'<div class="tt-row" style="color:var(--c-violet);font-weight:600">Vorgänger: '+depNames.join(", ")+'</div>':"";
     var abs=tAbsDays>0?'<div class="tt-row" style="color:var(--c-sky);font-weight:600">'+tAbsDays+' Abwesenheitstag'+(tAbsDays>1?"e":"")+'</div>':"";
     var fcSt=deadlineStatus(pk.end,pk.fcDueDate);
     var bcSt=deadlineStatus(pk.end,pk.bcDueDate);
-    var fcWarn=pk.fcDueDate&&fcSt!=="ok"?'<div class="tt-row" style="font-weight:700;color:'+(fcSt==="overdue"?"var(--c-coral)":"var(--c-amber)")+'">'+(fcSt==="overdue"?"🔴 FC-Deadline überschritten: ":"⚠ FC-Deadline kritisch: ")+pk.fcDueDate+'</div>':"";
-    var bcWarn=pk.bcDueDate&&bcSt!=="ok"?'<div class="tt-row" style="font-weight:700;color:'+(bcSt==="overdue"?"var(--c-coral)":"var(--c-amber)")+'">'+(bcSt==="overdue"?"🔴 BC-Deadline überschritten: ":"⚠ BC-Deadline kritisch: ")+pk.bcDueDate+'</div>':"";
-    return '<div class="tt-title"><span class="tt-dot" style="background:'+(pk.rc||"var(--c-text-light)")+'"></span>'+pk.title+'</div>'
-      +'<div class="tt-row">'+pk.start+' → '+pk.end+'</div>'
-      +'<div class="tt-row">Gesamt: '+totalH+'h &nbsp;·&nbsp; Rest: <strong style="color:var(--c-text)">'+remH+'h</strong> ('+done+'% erledigt)</div>'
-      +(pk._rEffH!=null||pk._remEffH!=null?'<div class="tt-row" style="font-size:10px;color:var(--c-text-light)">R_Eff: '+(pk._rEffH!=null?pk._rEffH+'h':'–')+' · Rem_Eff: '+(pk._remEffH!=null?pk._remEffH+'h':'–')+' · EstEff: '+(pk._estH||0)+'h</div>':'')
+    var fcWarn=pk.fcDueDate&&fcSt!=="ok"?'<div class="tt-row" style="font-weight:700;color:'+(fcSt==="overdue"?"var(--c-coral)":"var(--c-amber)")+'">'+(fcSt==="overdue"?"🔴 FC-Deadline überschritten: ":"⚠ FC-Deadline kritisch: ")+tipEsc(pk.fcDueDate)+'</div>':"";
+    var bcWarn=pk.bcDueDate&&bcSt!=="ok"?'<div class="tt-row" style="font-weight:700;color:'+(bcSt==="overdue"?"var(--c-coral)":"var(--c-amber)")+'">'+(bcSt==="overdue"?"🔴 BC-Deadline überschritten: ":"⚠ BC-Deadline kritisch: ")+tipEsc(pk.bcDueDate)+'</div>':"";
+    return '<div class="tt-title"><span class="tt-dot" style="background:'+tipEsc(pk.rc||"var(--c-text-light)")+'"></span>'+tipEsc(pk.title)+'</div>'
+      +'<div class="tt-row">'+tipEsc(pk.start)+' → '+tipEsc(pk.end)+'</div>'
+      +'<div class="tt-row">Gesamt: '+tipEsc(totalH)+'h &nbsp;·&nbsp; Rest: <strong style="color:var(--c-text)">'+tipEsc(remH)+'h</strong> ('+done+'% erledigt)</div>'
+      +(pk._rEffH!=null||pk._remEffH!=null?'<div class="tt-row" style="font-size:10px;color:var(--c-text-light)">R_Eff: '+(pk._rEffH!=null?tipEsc(pk._rEffH)+'h':'–')+' · Rem_Eff: '+(pk._remEffH!=null?tipEsc(pk._remEffH)+'h':'–')+' · EstEff: '+tipEsc(pk._estH||0)+'h</div>':'')
       +abs+fcWarn+bcWarn+newEnd+deps
-      +'<div class="tt-badge">'+pk.rn+' · '+pk.cn+'</div>'
+      +'<div class="tt-badge">'+tipEsc(pk.rn)+' · '+tipEsc(pk.cn)+'</div>'
       +'<div class="tt-hint">Klick zum Bearbeiten</div>';
   }
 
@@ -9624,7 +9627,7 @@ function Planungstool(){
       {id:"TL-A-3",g:"Z – Zeiterfassung",ty:"Auto",s:"Bestanden",r:"Teilwoerter bleiben unangetastet",c:"Titel 'APIs pruefen', FC 'API'",e:"Anzeige unveraendert"},
       {id:"TL-A-4",g:"Z – Zeiterfassung",ty:"Auto",s:"Bestanden",r:"Kurze Namen werden nicht entfernt",c:"FC 'UI' im Titel",e:"Anzeige unveraendert"},
       {id:"TL-A-5",g:"Z – Zeiterfassung",ty:"Auto",s:"Bestanden",r:"Bliebe nichts uebrig, gilt der Originaltitel",c:"Titel gleich dem FC-Namen",e:"Originaltitel"},
-      {id:"TL-A-6",g:"Z – Zeiterfassung",ty:"Auto",s:"Bestanden",r:"Praefix 'BC :' wird mitbetrachtet",c:"BC 'BC : EGSDia / 1.120.0' im Titel",e:"Kern entfernt"},
+      {id:"TL-A-6",g:"Z – Zeiterfassung",ty:"Auto",s:"Bestanden",r:"Praefix 'BC :' wird mitbetrachtet",c:"BC 'BC : ProdA / 1.120.0' im Titel",e:"Kern entfernt"},
       {id:"TL-A-7",g:"Z – Zeiterfassung",ty:"Auto",s:"Bestanden",r:"Uebrige Trenner werden aufgeraeumt",c:"Titel mit doppeltem Schraegstrich nach der Kuerzung",e:"Keine fuehrenden oder doppelten Trenner"},
       {id:"TL-B-1",g:"Z – Zeiterfassung",ty:"Auto",s:"Bestanden",r:"Export enthaelt den Originaltitel",c:"Buchung exportieren",e:"WI-Titel unveraendert"},
       {id:"TL-B-2",g:"Z – Zeiterfassung",ty:"Auto",s:"Bestanden",r:"Die Suche findet weiterhin ueber den Originaltitel",c:"Nach dem entfernten FC-Namen suchen",e:"Workitem wird gefunden"},
@@ -13674,7 +13677,7 @@ function Planungstool(){
 
     // ── BC-Name parsen: {product, major, version} ──────────────────────
     function parseBcName(name){
-      // "BC : EGSDia / 1.120.0" oder "BC : EGSDia / 4.30.0"
+      // "BC : ProdA / 1.120.0" oder "BC : ProdA / 4.30.0"
       var m=String(name||"").match(/([A-Za-z0-9_]+)\s*\/\s*(\d+)\.(\S*)/);
       if(!m)return{product:name,major:0,version:[0]};
       var parts=m[2]+"."+m[3];
