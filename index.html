@@ -718,6 +718,7 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E;--rot-text:#B3
       'padding:7px 8px 7px 14px;border-radius:999px;font:600 12.5px/1.25 var(--display,system-ui,sans-serif);' +
       'color:#1A1204;background:var(--amber,var(--accent,#F2B33D));' +
       'box-shadow:0 10px 30px -10px rgba(0,0,0,.55),0 0 0 3px color-mix(in srgb,var(--amber,var(--accent,#F2B33D)) 28%,transparent)}' +
+      '.wbb.wbb-weich{transition:bottom .35s cubic-bezier(.2,.8,.2,1)}@media (prefers-reduced-motion:reduce){.wbb.wbb-weich{transition:none}}' +
       '.wbb .wbb-p{width:8px;height:8px;border-radius:50%;background:#1A1204;flex:none;animation:wbbP 1.8s ease-in-out infinite}' +
       '.wbb b{letter-spacing:.08em;text-transform:uppercase;font-size:11.5px}' +
       '.wbb .wbb-t{font-weight:500;opacity:.85;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:min(30vw,380px)}' +
@@ -748,6 +749,49 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E;--rot-text:#B3
       var f = o[b.getAttribute('data-wbb')]; if (typeof f === 'function') f();
     });
     document.body.appendChild(el);
+  }
+  /* Seit 26.12.2026 (Testfälle, Maik): das Band verdeckt keinen Knopf. Es steht unten links; liegt dort etwas
+     Bedienbares, das man nicht wegscrollen kann, rückt es nach oben bis zur ersten freien Stelle (höchstens halbe
+     Fensterhöhe, sonst dorthin, wo es am wenigsten verdeckt) und kehrt zurück, sobald unten wieder frei ist. */
+  var uhr = 0, RASTER = 8, BEDIEN = 'button,a[href],input,select,textarea,summary,label,[tabindex="0"],[role=slider],[role=status],[role=alert],[role=button],[role=tab],[role=link],[role=menuitem],[role=switch],[role=checkbox]';
+  function bedienbar(e, oben) {
+    var z = e.closest(BEDIEN) || (getComputedStyle(e).cursor === 'pointer' ? e : null);
+    if (!z || el.contains(z)) return false;
+    var r = z.getBoundingClientRect(); if (r.width * r.height > innerWidth * innerHeight * .2) return false;
+    for (var p = z; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+      var s = getComputedStyle(p); if (s.position === 'fixed') return true;
+      if (p !== z && /auto|scroll/.test(s.overflowY) && p.scrollHeight - p.clientHeight - p.scrollTop > r.bottom - oben) return false;
+    }
+    var d = document.scrollingElement || document.documentElement;
+    if (/hidden|clip/.test(getComputedStyle(document.body).overflowY + getComputedStyle(document.documentElement).overflowY)) return true;
+    return d.scrollHeight - d.clientHeight - d.scrollTop <= r.bottom - oben;
+  }
+  function platz() {
+    if (!el || document.hidden) return;
+    var alt = el.style.bottom; el.classList.remove('wbb-weich'); el.style.bottom = '';
+    var grund = parseFloat(getComputedStyle(el).bottom) || 14, w = el.offsetWidth, h = el.offsetHeight, links = el.offsetLeft, reihen = {};
+    el.style.bottom = alt; void el.offsetHeight; el.classList.add('wbb-weich');
+    function reihe(k, oben) { /* belegte Punkte einer Zeile, je Durchgang einmal gemessen */
+      if (reihen[k] != null) return reihen[k];
+      var n = 0, y = innerHeight - k * RASTER - RASTER / 2;
+      for (var x = links + 2; x < links + w; x += 18) {
+        var l = document.elementsFromPoint(x, y);
+        for (var i = 0; i < l.length && i < 6; i++) if (!el.contains(l[i]) && bedienbar(l[i], oben)) { n++; break; }
+      }
+      return (reihen[k] = n);
+    }
+    var best = grund, wenig = Infinity;
+    for (var b = grund; b + h < innerHeight * .5 + grund; b += RASTER) {
+      var n = 0; for (var k = Math.floor((b - 3) / RASTER); k <= Math.floor((b + h + 3) / RASTER); k++) n += reihe(k, innerHeight - b - h);
+      if (n < wenig) { wenig = n; best = b; } if (!n) break;
+    }
+    var neu = best === grund ? '' : Math.round(best) + 'px'; if (neu !== alt) el.style.bottom = neu;
+  }
+  function wache(an) {
+    if (!an) { clearInterval(uhr); uhr = 0; return; }
+    if (uhr) return;
+    uhr = setInterval(platz, 900); requestAnimationFrame(platz);
+    if (!wache.an) { wache.an = true; addEventListener('resize', platz); document.addEventListener('click', function () { setTimeout(platz, 250); }, true); }
   }
   /* Seit 18.12.2026 (Review): im Arbeitsplatz zeigt das Werkzeug kein eigenes Band mehr.
      Es meldet den Zustand nach oben; der Arbeitsplatz zeigt ihn schmal im Werkzeugkopf und
@@ -805,13 +849,14 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E;--rot-text:#B3
       document.documentElement.classList.toggle('wbb-an', an0);
       return;
     }
-    if (!an) { if (el) { el.remove(); el = null; } return; }
+    if (!an) { wache(false); if (el) { el.remove(); el = null; } return; }
     if (!document.body) { document.addEventListener('DOMContentLoaded', function () { setzen(an, o); }, { once: true }); return; }
     if (!el) bauen();
     var t = o.text || 'erfunden, zeigt, wofür das Werkzeug da ist · wird nicht gespeichert';
     el.querySelector('.wbb-t').textContent = t; el.title = 'Beispieldaten: ' + t;
     el.querySelector('[data-wbb="laden"]').hidden = typeof o.laden !== 'function';
     el.querySelector('[data-wbb="leeren"]').hidden = typeof o.leeren !== 'function';
+    wache(true);
   }
   window.WBBeispiel = { setzen: setzen, an: function () { return imAp ? an0 : !!el; },
     info: function () { return { an:imAp ? an0 : !!el, text:imAp ? t0 : (o.text || ''), laden:typeof o.laden === 'function', leeren:typeof o.leeren === 'function' }; },
@@ -1971,9 +2016,18 @@ WBTor({
   /* Anmeldung und Ansicht bleiben erlaubt – das sind keine Beispieldaten */
   var frei = { ptool_login_tag: 1, ptool_recent_names: 1, ptool_view: 1, ptool_zoom: 1 };
   function gesperrt(k) { return an && typeof k === 'string' && !frei[k] && (k.indexOf('ptool_') === 0 || k.indexOf('wb-kapa') === 0); }
+  /* v3.87.0 (Maik): Die Lesekopien des Beispiels bleiben im Speicher dieses Fensters. Im Arbeitsplatz gehen sie als
+     Nachricht nach oben, damit sein Dashboard dieselben Beispielzahlen zeigt wie der Planer. */
+  var kopien = {}, oben = false;
+  try { oben = /[?&]im=arbeitsplatz(&|$)/.test(location.search) && global.parent !== global; } catch (e) {}
+  function kopie(k, v) {
+    if (k.indexOf('wb-kapa') !== 0) return;
+    kopien[k] = String(v);
+    if (oben && /^wb-kapa-(woche|bc|stand)$/.test(k)) try { global.parent.postMessage({ typ: 'wb-kapa-beispiel', k: k, v: kopien[k] }, location.origin); } catch (e) {}
+  }
   if (P) {
     var vSet = P.setItem, vDel = P.removeItem;
-    P.setItem = function (k, v) { if (this === localStorage && gesperrt(k)) return; return vSet.call(this, k, v); };
+    P.setItem = function (k, v) { if (this === localStorage && gesperrt(k)) { kopie(k, v); return; } return vSet.call(this, k, v); };
     P.removeItem = function (k) { if (this === localStorage && gesperrt(k)) return; return vDel.call(this, k); };
   }
   function band() {
@@ -1988,6 +2042,7 @@ WBTor({
     });
   }
   var KPB = global.KPB = {
+    kopien: kopien,
     an: function () { return an; },
     aus: function () { an = false; band(); },
     laden: null
@@ -3218,7 +3273,7 @@ function dayNum(d){
 function safeNum(v,fallback){return(typeof v==="number"&&isFinite(v))?v:fallback;}
 // v2.55.0: Eine Quelle fuer die Versionsnummer. Vorher stand sie in der
 // Seitenleiste fest verdrahtet und blieb 13 Versionen lang auf v2.41.0 stehen.
-var APP_VERSION="3.86.0";
+var APP_VERSION="3.87.0";
 // Versionsgeschichte: CHANGELOG.md im Repository (neueste Version oben). Neue Einträge dort, nicht hier.
 // ══════════════════════════════════════════════════════════════════════
 // v2.69.0 — MODULSCHALTUNG
@@ -3939,6 +3994,13 @@ if(typeof window!=="undefined")window.windowLoad=windowLoad;
 
 // ── Umplanungsanalyse ──────────────────────────────────────
 // Punkt 2: Nur Workitems unter evaluated/committed Issues zählen für Aufwände
+// v3.87.0 (Maik): Auslastung in Prozent. Wer keine Kapazitaet hat (ganze Woche Urlaub oder
+// Feiertag) und trotzdem verplant ist, ist ueberlastet und nicht bei 0 %: dann zaehlt die Last
+// gegen die normalen Stunden (soll), mindestens 101 %. Last an freien Tagen zaehlt immer mit.
+function lastPct(load,cap,soll){
+  if(cap>0)return Math.round(load/cap*100);
+  return load>0.05&&soll>0?Math.max(101,Math.round(load/soll*100)):0;
+}
 function countsForEffort(pkg){
   var il=(pkg&&pkg.issueLcs||"").toLowerCase();
   if(!il)return true; // unbekannt → mitzählen (rückwärtskompatibel mit Demodaten)
@@ -8548,19 +8610,18 @@ function Planungstool(){
       var mo=new Date();mo.setHours(0,0,0,0);mo.setDate(mo.getDate()-((mo.getDay()+6)%7));
       var wochen=[],jetzt=[];
       for(var w=0;w<6;w++){
-        var cap=0,load=0;
+        var cap=0,load=0,soll=0;
         emps.forEach(function(e){
           var c=(e.weeklyHours||35)/5,am=absenceMap[e.id]||{},lm=loadMap[e.id]||{},ec=0,el=0;
           for(var i=0;i<5;i++){
             var d=new Date(mo);d.setDate(mo.getDate()+w*7+i);
-            var k=dateStr(d);if(am[k])continue;
-            ec+=c;el+=lm[k]||0;
+            var k=dateStr(d);el+=lm[k]||0;if(!am[k])ec+=c; // v3.87.0: Last an freien Tagen zaehlt mit
           }
-          cap+=ec;load+=el;
-          if(w===0&&ec>0)jetzt.push({n:e.name,p:Math.round(el/ec*100)});
+          cap+=ec;load+=el;soll+=c*5;
+          if(w===0&&(ec>0||el>0.05))jetzt.push({n:e.name,p:lastPct(el,ec,c*5)});
         });
         var st=new Date(mo);st.setDate(mo.getDate()+w*7);
-        wochen.push({kw:isoWeek(st),von:dateStr(st),pct:cap>0?Math.round(load/cap*100):0});
+        wochen.push({kw:isoWeek(st),von:dateStr(st),pct:lastPct(load,cap,soll)});
       }
       jetzt.sort(function(a,b){return b.p-a.p;});
       localStorage.setItem("wb-kapa-stand",JSON.stringify({app:"werkbank-kapazitaetenplaner",version:1,
@@ -8697,7 +8758,7 @@ function Planungstool(){
         }).filter(function(w){return w.h>0;}).sort(function(a,b){return b.h-a.h;});
         return {id:e.id,name:e.name,rolle:e.role||"",team:sprTeamVon(sprCfg,e),wochenStd:e.weeklyHours||35,
           kap:wo.tage.map(function(d){return am[d]?0:r1(hpd);}),
-          plan:wo.tage.map(function(d){return r1(m[d]||0);}),
+          plan:wo.tage.map(function(d){return Math.round((m[d]||0)*100)/100;}), // v3.87.0: zwei Stellen, sonst weicht die Prozentzahl im Arbeitsplatz ab
           abw:wo.tage.map(function(d){return abwOhneGrund(am[d]);}),wis:wis};
       });
       localStorage.setItem("wb-kapa-woche",JSON.stringify({quelle:"kapazitaetenplaner",version:APP_VERSION,updated:new Date().toISOString(),
@@ -11552,7 +11613,7 @@ function Planungstool(){
       return cap;
     }
     function cellColor(pct,cap){
-      if(cap===0)return{bg:"var(--c-bg)",fg:"var(--c-text-light)"};       // ganze Woche abwesend
+      if(cap===0&&!pct)return{bg:"var(--c-bg)",fg:"var(--c-text-light)"}; // ganze Woche abwesend, nichts geplant
       if(pct>100)return{bg:"var(--c-coral-light)",fg:"var(--c-coral-ink)"};
       if(pct>=80)return{bg:"var(--c-amber-light)",fg:"var(--c-amber-ink)"};
       if(pct>0)return{bg:"var(--c-green-light)",fg:"var(--c-green-ink)"};
@@ -11605,9 +11666,9 @@ function Planungstool(){
               weeks.map(function(w,i){
                 var load=weekLoad(emp,w);
                 var cap=weekCap(emp,w);
-                var pct=cap>0?Math.round(load/cap*100):0;
+                var pct=lastPct(load,cap,dailyCapacity(emp)*5),abwLast=cap===0&&pct>0; // v3.87.0
                 var col=cellColor(pct,cap);
-                var label=cap===0?"Abw.":(load>0?pct+"%":"–");
+                var label=cap===0&&!abwLast?"Abw.":(load>0?pct+"%":"–");
                 // v2.74.0: Ein Klick fuehrt in den Zeitstrahl dieser Woche. Die
                 // Matrix zeigt, DASS eine Woche eng wird -- die Frage danach ist
                 // immer, WORAN es liegt, und die beantwortet nur der Gantt.
@@ -11618,7 +11679,7 @@ function Planungstool(){
                     setAuslMode("ma");
                     setExEmp(function(p2){var n={...p2};n[emp.id]=true;return n;});
                   },
-                  title:emp.name+" · KW "+kwNum(w)+"\nLast: "+Math.round(load*10)/10+"h / Kapazität: "+Math.round(cap)+"h\n\nKlicken öffnet den Zeitstrahl dieser Woche",
+                  title:emp.name+" · KW "+kwNum(w)+"\nLast: "+Math.round(load*10)/10+"h / Kapazität: "+Math.round(cap)+"h"+(abwLast?"\nDie ganze Woche abwesend und trotzdem verplant":"")+"\n\nKlicken öffnet den Zeitstrahl dieser Woche",
                   style:{padding:"6px 4px",textAlign:"center",borderLeft:"1px solid "+A.border,background:col.bg,color:col.fg,fontWeight:pct>100?800:600,cursor:"pointer"}},label);
               })
             );
@@ -11627,13 +11688,13 @@ function Planungstool(){
           React.createElement("tr",{style:{borderTop:"2px solid "+A.borderMid}},
             React.createElement("td",{style:{position:"sticky",left:0,zIndex:2,background:A.bg,padding:"8px 14px",fontWeight:800,color:A.text,borderRight:"2px solid "+A.border}},"Σ Team"),
             weeks.map(function(w,i){
-              var tl=0,tc=0;
-              emps.forEach(function(emp){tl+=weekLoad(emp,w);tc+=weekCap(emp,w);});
-              var pct=tc>0?Math.round(tl/tc*100):0;
+              var tl=0,tc=0,ts=0;
+              emps.forEach(function(emp){tl+=weekLoad(emp,w);tc+=weekCap(emp,w);ts+=dailyCapacity(emp)*5;});
+              var pct=lastPct(tl,tc,ts);
               var col=cellColor(pct,tc);
               return React.createElement("td",{key:i,
                 title:"Team · KW "+kwNum(w)+"\nLast: "+Math.round(tl)+"h / Kapazität: "+Math.round(tc)+"h",
-                style:{padding:"6px 4px",textAlign:"center",borderLeft:"1px solid "+A.border,background:col.bg,color:col.fg,fontWeight:800}},tc>0?pct+"%":"–");
+                style:{padding:"6px 4px",textAlign:"center",borderLeft:"1px solid "+A.border,background:col.bg,color:col.fg,fontWeight:800}},tc>0||pct>0?pct+"%":"–");
             })
           )
         )
@@ -11824,34 +11885,34 @@ function Planungstool(){
           (zoom==="day"?units.map(function(d,i){
             var k=dateStr(d),we=isWE(d);
             var load=teamLoadOn(members,k),cap=teamCapOn(members,d);
-            var pct=cap>0?Math.round(load/cap*100):0;
+            var pct=we?0:lastPct(load,cap,teamWeeklyH/5),zeig=!we&&(cap>0||pct>0); // v3.87.0
             var col=we?"transparent":pct>100?A.coral:pct>85?A.amber:A.green;
-            var fillH=cap>0?Math.min(load/cap*(BAR_H-4),BAR_H-4):0;
+            var fillH=Math.min(pct/100*(BAR_H-4),BAR_H-4);
             return React.createElement("div",{key:i,style:{width:cw,height:BAR_H+2,position:"relative",
               borderRight:"1px solid "+A.border,display:"flex",flexDirection:"column",alignItems:"center",
               justifyContent:"flex-end",paddingBottom:2,background:we?"rgb(var(--c-border-rgb) / 0.5)":"transparent",flexShrink:0}},
-              !we&&cap>0&&React.createElement("div",{style:{position:"absolute",bottom:2,left:3,right:3,height:fillH,
+              zeig&&React.createElement("div",{style:{position:"absolute",bottom:2,left:3,right:3,height:fillH,
                 background:col,borderRadius:"var(--r-xs) var(--r-xs) 0 0",opacity:0.85}}),
-              !we&&cap>0&&React.createElement("span",{style:{position:"relative",fontSize:"var(--fs-micro)",fontWeight:700,color:fillH>=12?A.onLight:A.text,zIndex:2}},pct+"%")
+              zeig&&React.createElement("span",{style:{position:"relative",fontSize:"var(--fs-micro)",fontWeight:700,color:fillH>=12?A.onLight:A.text,zIndex:2}},pct+"%")
             );
           }):units.map(function(u,i){
-            var sumLoad=0,sumCap=0;
+            var sumLoad=0,sumCap=0,tageN=0;
             if(zoom==="month"){
               var mStart=new Date(u),mEnd=new Date(mStart);mEnd.setMonth(mEnd.getMonth()+1);
               var day=new Date(mStart);
-              while(day<mEnd){if(!isWE(day)){sumLoad+=teamLoadOn(members,dateStr(day));sumCap+=teamCapOn(members,day);}day.setDate(day.getDate()+1);}
+              while(day<mEnd){if(!isWE(day)){tageN++;sumLoad+=teamLoadOn(members,dateStr(day));sumCap+=teamCapOn(members,day);}day.setDate(day.getDate()+1);}
             } else {
               var wkStart=new Date(u);
               for(var dd=0;dd<7;dd++){var d2=new Date(wkStart);d2.setDate(d2.getDate()+dd);
-                if(!isWE(d2)){sumLoad+=teamLoadOn(members,dateStr(d2));sumCap+=teamCapOn(members,d2);}}
+                if(!isWE(d2)){tageN++;sumLoad+=teamLoadOn(members,dateStr(d2));sumCap+=teamCapOn(members,d2);}}
             }
-            var pct=sumCap>0?Math.round(sumLoad/sumCap*100):0;
+            var pct=lastPct(sumLoad,sumCap,teamWeeklyH/5*tageN);
             var col=pct>100?A.coral:pct>85?A.amber:A.green;
-            var fillH=sumCap>0?Math.min(sumLoad/sumCap*(BAR_H-4),BAR_H-4):0;
+            var fillH=Math.min(pct/100*(BAR_H-4),BAR_H-4);
             return React.createElement("div",{key:i,style:{width:cw,height:BAR_H+2,position:"relative",
               borderRight:"1px solid "+A.border,display:"flex",flexDirection:"column",alignItems:"center",
               justifyContent:"flex-end",paddingBottom:2,flexShrink:0}},
-              sumCap>0&&React.createElement("div",{style:{position:"absolute",bottom:2,left:4,right:4,height:fillH,
+              pct>0&&React.createElement("div",{style:{position:"absolute",bottom:2,left:4,right:4,height:fillH,
                 background:col,borderRadius:"var(--r-xs) var(--r-xs) 0 0",opacity:0.85}}),
               React.createElement("span",{style:{position:"relative",fontSize:"var(--fs-sm)",fontWeight:800,color:fillH>=26?A.onLight:A.text,zIndex:2}},pct+"%"),
               React.createElement("span",{style:{position:"relative",fontSize:"var(--fs-micro)",color:fillH>=12?alpha(A.onLight,"B3"):A.textLight,zIndex:2}},Math.round(sumLoad)+"h")
@@ -13375,10 +13436,9 @@ function Planungstool(){
           var d=new Date(monday);d.setDate(d.getDate()+i);
           if(isWE(d))continue;
           var k=dateStr(d);
-          if(absMap[k])continue;
-          capSum+=cap;load+=(loadMap[empId]||{})[k]||0;
+          load+=(loadMap[empId]||{})[k]||0;if(!absMap[k])capSum+=cap; // v3.87.0
         }
-        return capSum>0?Math.round(load/capSum*100):0;
+        return lastPct(load,capSum,cap*5);
       }
       function heatCol(v){
         return v>110?A.coral:v>100?"var(--c-heat-high)":v>85?A.amber:v>60?A.mint:A.greenLight;
@@ -13558,12 +13618,12 @@ function Planungstool(){
     if(employees.length&&!kpChips.length)kpChips.push(["tuerkis","","Alles im Plan"]);
     var kpMode=s_ring[0];
     var kpWoche=(function(){
-      var mo=addDays(todayStr,-((new Date(todayStr).getDay()+6)%7)),plan=0,cap=0;
+      var mo=addDays(todayStr,-((new Date(todayStr).getDay()+6)%7)),plan=0,cap=0,soll=0;
       (me?[me]:employees).forEach(function(e){
         var am=absenceMap[e.id]||{},lm=loadMap[e.id]||{},h=hpdOf(e);
-        for(var i=0;i<5;i++){var k=dateStr(addDays(mo,i));if(am[k])continue;cap+=h;plan+=lm[k]||0;}
+        for(var i=0;i<5;i++){var k=dateStr(addDays(mo,i));plan+=lm[k]||0;soll+=h;if(!am[k])cap+=h;} // v3.87.0: Last an freien Tagen zaehlt mit
       });
-      return {plan:plan,cap:cap};
+      return {plan:plan,cap:cap,soll:soll};
     })();
     var kpHeute=(function(){
       var sec=0;
@@ -13574,7 +13634,7 @@ function Planungstool(){
       });
       return {sec:sec+activeElapsed(timeActive),soll:(me?hpdOf(me):8)*3600};
     })();
-    var kpQ=kpWoche.cap>0?kpWoche.plan/kpWoche.cap:0;
+    var kpQ=kpWoche.cap>0?kpWoche.plan/kpWoche.cap:lastPct(kpWoche.plan,0,kpWoche.soll)/100;
     var kpR=kpMode==="heute"
       ?{p:Math.min(1,kpHeute.sec/Math.max(1,kpHeute.soll)),ton:"",zust:"Heute gebucht",gross:kpHM(kpHeute.sec),einheit:" h",
         sub:"Soll "+kpHrs(kpHeute.soll/3600)}
@@ -13713,6 +13773,12 @@ function Planungstool(){
         var effWi=allWi.filter(countsForEffort); // Punkt 2
         var totalH=effWi.reduce(function(s,p){return s+(p.hours||0);},0);
         var remH=effWi.reduce(function(s,p){return s+(p.remainingHours!=null?p.remainingHours:p.hours||0);},0);
+        // v3.87.0 (Maik): erledigte Workitems zaehlen in "% fertig" mit, wie im Flow und in der Auswertung
+        var drin={},zuH=0;
+        (r.directPackages||[]).concat(r.components.flatMap(function(c){return c.packages;})).forEach(function(p){
+          drin[p.id]=true;if(p.lcs==="closed")zuH+=Number(p.hours)||0;});
+        (closedWis||[]).forEach(function(c){if(c.bc===r.name&&!drin[c.id]){drin[c.id]=true;zuH+=Number(c.h)||0;}});
+        totalH+=zuH;
         var doneH=Math.max(0,totalH-remH);
         var devSet={};
         allWi.forEach(function(p){if(p.employee)devSet[p.employee]=true;});
@@ -13775,7 +13841,7 @@ function Planungstool(){
           if(!b.dueDate)return -1;
           return a.dueDate<b.dueDate?-1:a.dueDate>b.dueDate?1:0;
         });
-    },[activeReleases,capEndMap,analysis]);
+    },[activeReleases,capEndMap,analysis,closedWis]);
 
     // ── Geteilte FCs ──────────────────────────────────────────────────
     var sharedFcMap=useMemo(function(){
@@ -15450,8 +15516,8 @@ function Planungstool(){
           if(p)wis.push(p);
         });
         // v3.14.0: geschlossene Workitems des Issues zaehlen in Gesamt (Rest 0)
-        var closedH=0,schon={};wis.forEach(function(p){schon[p.id]=true;});
-        (closedWis||[]).forEach(function(c){if(c.iss===iss.id&&!schon[c.id]){closedH+=c.h||0;schon[c.id]=true;}});
+        var closedH=0,zuN=0,schon={};wis.forEach(function(p){schon[p.id]=true;});
+        (closedWis||[]).forEach(function(c){if(c.iss===iss.id&&!schon[c.id]){zuN++;closedH+=c.h||0;schon[c.id]=true;}});
         var totalHours=closedH,remainingHours=0,predStart="",predDelivery="";
         var hasStartedWI=false;
         var devSet={};
@@ -15490,10 +15556,14 @@ function Planungstool(){
           predStart:predStart,predDelivery:predDelivery,
           hasStartedWI:hasStartedWI,
           developers:developers,
-          wis:wis,wiCount:wis.length,
+          wis:wis,wiCount:wis.length+zuN,zuN:zuN, // v3.87.0: geschlossene Workitems zaehlen als vorhanden
           missing:missing,
           pver:iss.pver,pvName:iss.pvName,
         };
+      }).filter(function(r){
+        // v3.87.0 (Maik): erledigte Issues ohne offenes Workitem gehoeren nicht unter "Neu / ohne Workitem"
+        if(!/^(closed|canceled)$/i.test(r.lcs||""))return true;
+        return r.wis.some(function(p){return !/^(closed|canceled)$/i.test(p.lcs||"");});
       }).reduce(expandPver,[]).filter(function(r){return flowZeigeAus||!flowAus[r.id];}) // v3.4.0
         // v3.41.0: nur Issues ohne Workitems oder mit mindestens einem Workitem
         // eines eingeblendeten Mitarbeiters (Maik). Workitems ohne Mitarbeiter
@@ -15552,7 +15622,8 @@ function Planungstool(){
       }
       if(iss.predStart&&iss.predStart<todayStr&&!iss.hasStartedWI&&iss.wis.length)
         out.push({sev:3,kind:"start",t:"Start \u00fcberf\u00e4llig",tip:"Geplanter Start "+iss.predStart+", noch kein Workitem auf started"});
-      if(!iss.wis.length)out.push({sev:3,kind:"zuordnung",t:"ohne Workitem",tip:"Zum Issue gibt es kein Workitem"});
+      if(!iss.wis.length&&iss.zuN)out.push({sev:2,kind:"zuordnung",t:"alle Workitems erledigt",tip:"Alle "+iss.zuN+" Workitems sind geschlossen, das Issue ist noch offen"});
+      else if(!iss.wis.length)out.push({sev:3,kind:"zuordnung",t:"ohne Workitem",tip:"Zum Issue gibt es kein Workitem"});
       else{
         var ohneMa=iss.wis.filter(function(p){return !p.employee||!employees.some(function(e){return e.id===p.employee;});}).length;
         if(ohneMa)out.push({sev:3,kind:"zuordnung",t:iss.isWi?"ohne MA":ohneMa+" WI ohne MA",tip:ohneMa+" von "+iss.wis.length+" Workitems ohne Mitarbeiter"});
@@ -15747,7 +15818,7 @@ function Planungstool(){
       });
       var ws=XLSX.utils.aoa_to_sheet(rows);
       var wb=XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb,"Flow-Ansicht",ws);
+      XLSX.utils.book_append_sheet(wb,ws,"Flow-Ansicht");
       XLSX.writeFile(wb,"FlowAnsicht.xlsx");
     }
 

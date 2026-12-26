@@ -2,6 +2,14 @@
 
 Neueste Version oben. Bis v3.38.3 stand die Geschichte als Kommentar in `index.html` (früher „CAPLAN“ bzw. „Planungstool“); der Wortlaut ist unverändert übernommen, nur nach Version sortiert.
 
+## v3.87.0
+
+- Auslastung: Wer in einer Woche ganz abwesend und trotzdem verplant ist, steht rot über 100 % statt bei 0 %. Last an freien Tagen zählt überall mit: Dashboard, Matrix, Zeitstrahl und Arbeitsplatz zeigen denselben Wert.
+- BC-Planung: „% fertig“ zählt erledigte Workitems mit, wie der Flow und die Auswertung.
+- Flow: Erledigte Issues stehen nicht mehr unter „Neu“, ein offenes Issue mit nur geschlossenen Workitems heißt „alle Workitems erledigt“ statt „ohne Workitem“. „Excel“ lädt die Ansicht wieder herunter.
+- Zeiterfassung: Beim Nachbuchen steht ein Hinweis, wenn der Zeitraum schon gebucht ist.
+- Das gelbe Band „Beispieldaten“ rückt nach oben, wenn es einen Knopf verdecken würde. (Maik)
+
 ## v3.86.0
 
 - Datenschutz: Der Grund einer Abwesenheit (krank, Gleitzeit, Sonstiges) bleibt im Planer. Die anderen Werkzeuge bekommen nur noch „Urlaub“ oder „abwesend“. (Maik)
